@@ -5,6 +5,9 @@
  *
  *   npx tsx scripts/backfill-past-papers.ts            preview: how many questions would be filed, by exam
  *   npx tsx scripts/backfill-past-papers.ts --apply    do it
+ *   ... --live                                          on the live database instead (after a schema change that adds
+ *                                                       these columns, so both sides file their questions the same way
+ *                                                       and the content sync sees them as in step)
  *
  * Safe to run again: it only changes questions whose tags now name a different paper than the one on file, and never
  * clears a paper set by hand on a question whose tags name none.
@@ -13,6 +16,7 @@ import { readDatabaseUrls } from '../e2e/test-database';
 import { problemsWithTestDatabase } from '../src/lib/test-database-guard';
 
 const APPLY = process.argv.includes('--apply');
+const LIVE = process.argv.includes('--live');
 
 async function main() {
   const { stagingUrl, liveUrl } = readDatabaseUrls();
@@ -21,7 +25,8 @@ async function main() {
     console.error(`Staging database not usable:\n  - ${problems.join('\n  - ') || 'STAGING_DATABASE_URL is missing'}`);
     process.exit(1);
   }
-  process.env.DATABASE_URL = stagingUrl;
+  process.env.DATABASE_URL = LIVE ? liveUrl! : stagingUrl;
+  console.log(`On the ${LIVE ? 'LIVE' : 'staging'} database.`);
   const { default: prisma } = await import('../src/lib/prisma');
   const { pastPaperFields } = await import('../src/lib/past-paper');
 
