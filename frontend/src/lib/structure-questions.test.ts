@@ -285,3 +285,13 @@ describe('completeJsonPrompt', () => {
     await expect(completeJsonPrompt('prompt', usable)).rejects.toThrow(/No language model could be reached/);
   });
 });
+
+describe('messageText', () => {
+  it('joins a reply sent as a list of parts, and keeps a plain string', async () => {
+    const { messageText } = await import('./structure-questions');
+    expect(messageText('{"questions":[]}')).toBe('{"questions":[]}');
+    expect(messageText([{ type: 'text', text: '{"questions"' }, { type: 'text', text: ':[]}' }])).toBe('{"questions":[]}');
+    expect(messageText(null)).toBe('');
+    expect(messageText({ text: 'x' })).toBe('');
+  });
+});

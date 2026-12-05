@@ -61,7 +61,8 @@ export function repairJson(s: string): string {
  * whole batch.
  */
 export function parseLLMJson<T = unknown>(raw: string | null | undefined): T | null {
-  if (!raw) return null;
+  // A provider that sent something other than text (an object, a list of parts) has no JSON to read here.
+  if (!raw || typeof raw !== 'string') return null;
   const stripped = stripFences(raw);
 
   try {

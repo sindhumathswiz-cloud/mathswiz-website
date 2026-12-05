@@ -72,6 +72,20 @@ ${rawText}
 `;
 }
 
+/**
+ * A chat reply's text. Most models send a string; some (Mistral's newer models among them) send a list of parts,
+ * [{ type: 'text', text: '...' }, ...], which is joined here so the rest of the code always gets a string.
+ */
+export function messageText(content: unknown): string {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    return content
+      .map((part) => (typeof part === 'string' ? part : part && typeof part === 'object' && typeof (part as { text?: unknown }).text === 'string' ? (part as { text: string }).text : ''))
+      .join('');
+  }
+  return '';
+}
+
 function geminiKeys(): string[] {
   return [
     process.env.GEMINI_API_KEY,
@@ -137,7 +151,7 @@ async function callGroq(prompt: string): Promise<string> {
       throw new Error(`Groq error: ${err.error?.message || response.statusText}`);
     }
     const data = await response.json();
-    return data.choices?.[0]?.message?.content ?? '';
+    return messageText(data.choices?.[0]?.message?.content);
   } finally {
     clearTimeout(timeout);
   }
@@ -169,7 +183,7 @@ async function callMistral(prompt: string): Promise<string> {
       throw new Error(`Mistral error: ${err.error?.message || err.message || response.statusText}`);
     }
     const data = await response.json();
-    return data.choices?.[0]?.message?.content ?? '';
+    return messageText(data.choices?.[0]?.message?.content);
   } finally {
     clearTimeout(timeout);
   }

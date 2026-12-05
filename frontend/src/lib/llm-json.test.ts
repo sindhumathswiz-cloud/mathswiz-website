@@ -59,3 +59,11 @@ describe('helpers', () => {
     expect(JSON.parse(repaired)).toEqual({ q: '\\sqrt' });
   });
 });
+
+describe('parseLLMJson with a reply that is not text', () => {
+  it('returns null instead of throwing', async () => {
+    const { parseLLMJson } = await import('./llm-json');
+    expect(parseLLMJson([{ type: 'text', text: '{}' }] as unknown as string)).toBeNull();
+    expect(parseLLMJson({ a: 1 } as unknown as string)).toBeNull();
+  });
+});
