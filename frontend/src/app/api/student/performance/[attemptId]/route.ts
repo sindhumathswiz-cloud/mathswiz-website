@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { classifyErrorType, deriveConfidence, COMMON_MISTAKE_MIN_COUNT } from '@/lib/response-insight';
 import { mistakesFromCards, isDueForReview } from '@/lib/mistake-queue';
 import { analyseAttempt } from '@/lib/exam-analysis';
+import { ntaPercentile, estimateFromTable } from '@/lib/percentile';
 
 export const dynamic = 'force-dynamic';
 
@@ -76,17 +77,33 @@ export async function GET(req: Request, { params }: { params: Promise<{ attemptI
 
     let rank: number | null = null;
     let totalTakers = 0;
+    let mathswizPercentile: number | null = null;
     if (attempt.testId) {
       const cohortWhere = {
         testId: attempt.testId,
         status: { in: ['COMPLETED', 'SUBMITTED', 'AUTO_SUBMITTED'] },
       };
-      const [higherScores, takers] = await Promise.all([
+      const [higherScores, takers, atOrBelow] = await Promise.all([
         prisma.testAttempt.count({ where: { ...cohortWhere, totalScore: { gt: attempt.totalScore } } }),
         prisma.testAttempt.count({ where: cohortWhere }),
+        prisma.testAttempt.count({ where: { ...cohortWhere, totalScore: { lte: attempt.totalScore } } }),
       ]);
       rank = higherScores + 1;
       totalTakers = takers;
+      mathswizPercentile = ntaPercentile(atOrBelow, takers);
+    }
+
+    // An all-India estimate, only for a test modelled on an exam that an admin has entered a published
+    // marks-to-percentile table for. Always shown as an estimate, with its source.
+    let percentileEstimate: { label: string; sourceName: string; sourceUrl: string | null; maxMarks: number; equivalentMarks: number; percentile: number } | null = null;
+    const examPattern = (attempt.test as any)?.examPattern as string | null | undefined;
+    const testTotal = Number((attempt.test as any)?.totalMarks) || 0;
+    if (examPattern && testTotal > 0) {
+      const table = await prisma.percentileTable.findFirst({ where: { exam: examPattern, isActive: true }, orderBy: { updatedAt: 'desc' } });
+      const estimate = table ? estimateFromTable(attempt.totalScore, testTotal, table) : null;
+      if (table && estimate) {
+        percentileEstimate = { label: table.label, sourceName: table.sourceName, sourceUrl: table.sourceUrl, maxMarks: table.maxMarks, ...estimate };
+      }
     }
 
     // Per-response error type + confidence (Roadmap Phase 3 -- deterministic
@@ -179,7 +196,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ attemptI
       })),
     }) : null;
 
-    return NextResponse.json({ attempt, behavioral: stats, rank, totalTakers, responseInsights, recommendedAction, examAnalysis });
+    return NextResponse.json({ attempt, behavioral: stats, rank, totalTakers, mathswizPercentile, percentileEstimate, responseInsights, recommendedAction, examAnalysis });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

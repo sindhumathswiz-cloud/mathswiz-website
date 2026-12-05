@@ -10,7 +10,8 @@ import type { QAIssue } from './question-qa';
 // that needs to inspect what was sent to Mathpix.
 type MathpixFetchResponse = {
   ok: boolean;
-  json: () => Promise<{ text: string; confidence: number | null; line_data?: unknown }>;
+  status?: number;
+  json: () => Promise<{ text?: string; confidence?: number | null; line_data?: unknown; error?: string; error_info?: { id: string; message: string } }>;
 };
 type MathpixFetch = (input: string, init: RequestInit) => Promise<MathpixFetchResponse>;
 
@@ -145,6 +146,27 @@ describe('extractQuestionsFromPage', () => {
     expect(result.ocrImagePath).toBe('/private/page-2-processed.png');
   });
 
+  it('reads the page from its image when the book is set to, even with a long, trusted-looking text layer', async () => {
+    const { extractQuestionsFromPage } = await import('./extract-book-page');
+    const fetchSpy = vi.fn<MathpixFetch>(async () => ({ ok: true, json: async () => ({ text: 'If $A=\\{5,6,7\\}$, find $P(A)$.', confidence: 0.95 }) }));
+    global.fetch = fetchSpy as unknown as typeof fetch;
+    structureQuestions.mockResolvedValue([]);
+
+    const result = await extractQuestionsFromPage({
+      pageNumber: 58,
+      // A damaged text layer: the font dropped the "=" signs.
+      nativeText: '10. If A{5,6,7}, find P(A). 11. If A{2,{2}}, find P(A). 12. Prove that A+(A,B)l.',
+      pageImagePath: '/private/page-58.jpg',
+      processedImagePath: null,
+      requiresVisionSegmentation: false,
+      readFromImage: true,
+    });
+
+    expect(result.provider).toBe('MATHPIX_OCR');
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(result.rawText).toContain('A=');
+  });
+
   it('requests Mathpix line data and parses returned diagram regions', async () => {
     const { extractQuestionsFromPage } = await import('./extract-book-page');
     const fetchSpy = vi.fn<MathpixFetch>(async () => ({
@@ -224,6 +246,32 @@ describe('extractQuestionsFromPage', () => {
     expect(result.rawText).toBe('');
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(structureQuestions).not.toHaveBeenCalled();
+  });
+
+  it('treats a blank page Mathpix finds nothing on as an empty page, not a failure', async () => {
+    const { extractQuestionsFromPage } = await import('./extract-book-page');
+    global.fetch = vi.fn<MathpixFetch>(async () => ({
+      ok: true,
+      json: async () => ({ error: 'Content not found', error_info: { id: 'image_no_content', message: 'Content not found' } }),
+    })) as unknown as typeof fetch;
+    structureQuestions.mockResolvedValue([]);
+
+    const result = await extractQuestionsFromPage({
+      pageNumber: 3, nativeText: '', pageImagePath: '/private/page-3.jpg', processedImagePath: null, requiresVisionSegmentation: true,
+    });
+
+    expect(result.provider).toBe('MATHPIX_OCR');
+    expect(result.rawText).toBe('');
+    expect(result.questions).toEqual([]);
+  });
+
+  it('still fails a page on any other Mathpix error', async () => {
+    const { extractQuestionsFromPage } = await import('./extract-book-page');
+    global.fetch = vi.fn<MathpixFetch>(async () => ({ ok: false, status: 429, json: async () => ({ error: 'Rate limit exceeded' }) })) as unknown as typeof fetch;
+
+    await expect(extractQuestionsFromPage({
+      pageNumber: 4, nativeText: '', pageImagePath: '/private/page-4.jpg', processedImagePath: null, requiresVisionSegmentation: true,
+    })).rejects.toThrow(/Rate limit exceeded/);
   });
 
   it('throws a clear error when Mathpix credentials are missing but OCR is required', async () => {

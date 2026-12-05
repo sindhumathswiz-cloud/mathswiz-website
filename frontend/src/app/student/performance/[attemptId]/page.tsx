@@ -30,6 +30,8 @@ import { decodeImageRefs } from '@/lib/answer-images';
 import QuestionTrustBadge from '@/components/QuestionTrustBadge';
 import ExamQualityPanel from './ExamQualityPanel';
 import toast from 'react-hot-toast';
+import AskDoubtButton from '@/components/doubts/AskDoubtButton';
+import { MISTAKE_TYPES, tallyMistakes } from '@/lib/mistake-types';
 
 export default function PerformanceAnalytics() {
     const params = useParams();
@@ -68,8 +70,24 @@ export default function PerformanceAnalytics() {
 
     if (!data) return <div className="min-h-screen bg-slate-50 dark:bg-background text-slate-900 dark:text-foreground p-8">Error loading data.</div>;
 
-    const { attempt, behavioral, rank, totalTakers, responseInsights, recommendedAction, examAnalysis } = data;
+    const { attempt, behavioral, rank, totalTakers, mathswizPercentile, percentileEstimate, responseInsights, recommendedAction, examAnalysis } = data;
     const insightByResponseId = new Map((responseInsights || []).map((ri: any) => [ri.responseId, ri]));
+    const mistakeSummary = tallyMistakes(attempt.responses.map((r: any) => r.mistakeType));
+
+    // The student says why they got a question wrong; saved at once, and the summary above updates.
+    const setMistake = async (responseId: string, mistakeType: string | null) => {
+        const previous = data;
+        setData({ ...data, attempt: { ...attempt, responses: attempt.responses.map((r: any) => (r.id === responseId ? { ...r, mistakeType } : r)) } });
+        const res = await fetch(`/api/student/performance/${attemptId}/mistake`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ responseId, mistakeType }),
+        });
+        if (!res.ok) {
+            setData(previous);
+            toast.error('Could not save that. Try again.');
+        }
+    };
 
     const ERROR_TYPE_LABEL: Record<string, string> = {
         SKIPPED: 'Skipped',
@@ -181,6 +199,32 @@ export default function PerformanceAnalytics() {
                     </div>
                 )}
 
+                {rank && totalTakers > 0 && (
+                    <section aria-labelledby="standing-title" className="bg-white dark:bg-surface p-8 rounded-[40px] border border-slate-200 dark:border-white/10 shadow-sm">
+                        <h2 id="standing-title" className="font-display text-xl font-black text-slate-900 dark:text-white flex items-center gap-2"><Trophy className="w-5 h-5 text-amber-500" /> Where you stand</h2>
+                        <dl className="mt-6 grid gap-6 sm:grid-cols-3">
+                            <div>
+                                <dt className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Rank among Mathswiz students</dt>
+                                <dd className="mt-1 text-3xl font-black tabular-nums text-slate-900 dark:text-white">{rank} <span className="text-base font-bold text-slate-500">of {totalTakers}</span></dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Mathswiz percentile</dt>
+                                <dd className="mt-1 text-3xl font-black tabular-nums text-indigo-600 dark:text-brand">{mathswizPercentile != null ? mathswizPercentile : '—'}</dd>
+                                <dd className="mt-1 text-xs text-slate-500 dark:text-slate-400">{mathswizPercentile != null ? 'Share of students who took this test and scored the same as you or less, worked out the way NTA does it.' : 'Shown once at least 5 students have taken this test.'}</dd>
+                            </div>
+                            {percentileEstimate && (
+                                <div>
+                                    <dt className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">All-India estimate</dt>
+                                    <dd className="mt-1 text-3xl font-black tabular-nums text-amber-600 dark:text-accent-warm">≈ {percentileEstimate.percentile}</dd>
+                                    <dd className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                        An estimate, not official. If you scored the same share of marks in the full paper ({percentileEstimate.equivalentMarks} of {percentileEstimate.maxMarks}), from {percentileEstimate.sourceUrl ? <a href={percentileEstimate.sourceUrl} target="_blank" rel="noreferrer" className="underline">{percentileEstimate.sourceName}</a> : percentileEstimate.sourceName}: {percentileEstimate.label}.
+                                    </dd>
+                                </div>
+                            )}
+                        </dl>
+                    </section>
+                )}
+
                 {examAnalysis && <ExamQualityPanel analysis={examAnalysis} />}
 
                 {/* Behavioral & Time Analytics */}
@@ -275,11 +319,19 @@ export default function PerformanceAnalytics() {
                             <h3 className="font-display text-lg font-black text-slate-900 dark:text-white uppercase tracking-tighter">Response Audit</h3>
                             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Step-by-step review of all attempted vectors.</p>
                         </div>
-                        <div className="flex gap-2">
-                             <button className="px-5 py-2.5 bg-indigo-50 dark:bg-brand/10 text-indigo-700 dark:text-brand rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-indigo-100 dark:hover:bg-brand/20 transition shadow-sm">Filter: Incorrect</button>
-                             <button className="px-5 py-2.5 bg-slate-900 dark:bg-white/10 dark:border dark:border-white/20 text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-lg">Download PDF Analysis</button>
-                        </div>
                     </div>
+                    {mistakeSummary.length > 0 && (
+                        <div className="px-8 py-6 border-b border-slate-100 dark:border-white/10 bg-amber-50/50 dark:bg-accent-warm/5">
+                            <p className="text-xs font-black uppercase tracking-widest text-amber-700 dark:text-accent-warm">Why you lost marks</p>
+                            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                                {mistakeSummary.map((m) => (
+                                    <li key={m.value} className="text-sm text-slate-700 dark:text-slate-300">
+                                        <span className="font-black text-slate-900 dark:text-white">{m.label}: {m.count}</span>. {m.fix}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
 
                     <div className="divide-y divide-slate-50 dark:divide-white/5">
                         {attempt.responses.map((r: any, i: number) => {
@@ -324,6 +376,12 @@ export default function PerformanceAnalytics() {
                                                     {r.reviewStatus === 'PENDING' ? 'Waiting for your teacher to mark this.' : r.reviewStatus === 'REVIEWED' ? `Marked: ${r.marksAwarded}` : 'Not marked.'}
                                                 </p>
                                                 {r.teacherFeedback && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{r.teacherFeedback}</p>}
+                                                {r.reviewStatus !== 'PENDING' && r.question.explanation && (
+                                                    <details className="mt-3">
+                                                        <summary className="cursor-pointer text-sm font-bold text-indigo-700 dark:text-brand">Compare with the printed solution</summary>
+                                                        <div className="mt-2 text-sm text-slate-700 dark:text-slate-300"><MathRenderer content={r.question.explanation} /></div>
+                                                    </details>
+                                                )}
                                             </div>
                                         )}
 
@@ -360,6 +418,26 @@ export default function PerformanceAnalytics() {
                                                 </div>
                                             </div>
                                         )}
+
+                                        {!r.isCorrect && r.status !== 'OVER_LIMIT' && !isWrittenType(r.question.type, r.question.options) && (
+                                            <fieldset>
+                                                <legend className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">Why did you {r.selectedOption ? 'get this wrong' : 'leave this'}?</legend>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {MISTAKE_TYPES.map((t) => {
+                                                        const chosen = r.mistakeType === t.value;
+                                                        return (
+                                                            <button key={t.value} type="button" aria-pressed={chosen}
+                                                                onClick={() => setMistake(r.id, chosen ? null : t.value)}
+                                                                className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${chosen ? 'border-amber-500 bg-amber-500 text-white' : 'border-slate-200 text-slate-600 hover:border-amber-300 dark:border-white/10 dark:text-slate-300'}`}>
+                                                                {t.label}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </fieldset>
+                                        )}
+
+                                        <AskDoubtButton questionId={r.questionId} />
                                     </div>
                                 </div>
                             </div>

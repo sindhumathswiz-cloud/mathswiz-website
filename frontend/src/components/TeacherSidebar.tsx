@@ -26,6 +26,9 @@ import {
     Lock,
     BookOpenText,
     Search,
+    PlaySquare,
+    CalendarCheck,
+    BellRing,
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 
@@ -86,6 +89,9 @@ export default function TeacherSidebar() {
         { href: dashboardHref('Platform Overview'), icon: <LayoutDashboard size={18} />, label: 'Dashboard', tab: 'Platform Overview' },
         { href: dashboardHref('User Directory'), icon: <Users size={18} />, label: 'Batch Management', tab: 'User Directory' },
         { href: dashboardHref('Live Classes'), icon: <Video size={18} />, label: 'Live Classes', tab: 'Live Classes', premium: true },
+        { href: '/teacher/lectures', icon: <PlaySquare size={18} />, label: 'Recorded Lectures', premium: true },
+        { href: '/teacher/attendance', icon: <CalendarCheck size={18} />, label: 'Attendance', premium: true },
+        { href: '/teacher/reminders', icon: <BellRing size={18} />, label: 'Reminders & Fees Due', premium: true },
         { href: dashboardHref('Question Bank'), icon: <BookOpen size={18} />, label: 'Question Bank', tab: 'Question Bank', premium: true },
         { href: '/teacher/question-bank/browse', icon: <Search size={18} />, label: 'Find Questions', premium: true },
         { href: dashboardHref('Test & Exam Engine'), icon: <ClipboardList size={18} />, label: 'Test & Exams', tab: 'Test & Exam Engine', premium: true },
@@ -105,7 +111,7 @@ export default function TeacherSidebar() {
         { href: dashboardHref('Fee Management'), icon: <CircleDollarSign size={18} />, label: 'Fee Management', tab: 'Fee Management', premium: true },
         { href: dashboardHref('Reports & Export'), icon: <BarChart3 size={18} />, label: 'Reports & Export', tab: 'Reports & Export', premium: true },
         { href: dashboardHref('AI Training Content'), icon: <Bot size={18} />, label: 'AI Content', tab: 'AI Training Content', premium: true },
-        { href: '/teacher/queries', icon: <MessageSquareQuote size={18} />, label: 'Student Queries', premium: true },
+        { href: '/teacher/queries', icon: <MessageSquareQuote size={18} />, label: 'Student Doubts', premium: true },
     ];
 
     const handleLogout = async () => {

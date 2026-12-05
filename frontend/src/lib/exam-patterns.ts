@@ -115,6 +115,8 @@ const mark = (value: number) => (Number.isInteger(value) ? String(value) : Strin
 
 /** "+4 correct · −1 wrong" or "+4 correct · no negative marking". */
 export function markingLabel(section: { marksPerQuestion: number; negativeMarks: number }): string {
+  // A section worth nothing (written answers in a student's own past-paper test) is practice, checked by the student.
+  if (section.marksPerQuestion <= 0 && section.negativeMarks <= 0) return 'Not marked: check against the solution';
   return section.negativeMarks > 0
     ? `+${mark(section.marksPerQuestion)} correct · −${mark(section.negativeMarks)} wrong`
     : `+${mark(section.marksPerQuestion)} correct · no negative marking`;

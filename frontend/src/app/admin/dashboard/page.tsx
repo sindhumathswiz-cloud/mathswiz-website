@@ -76,8 +76,8 @@ export default async function AdminDashboardPage() {
     const activeEnrolled = await (prisma as any).batchEnrollment.count({ where: { status: 'APPROVED' } });
     const suspendedStudents = await (prisma as any).batchEnrollment.count({ where: { status: 'SUSPENDED' } });
 
-    const totalTests = await prisma.test.count();
-    const publishedTests = await prisma.test.count({ where: { isPublished: true } });
+    const totalTests = await prisma.test.count({ where: { studentMade: false } });
+    const publishedTests = await prisma.test.count({ where: { isPublished: true, studentMade: false } });
 
     // Pending teacher questions for review queue
     const pendingReviewQuestions = await prisma.question.findMany({

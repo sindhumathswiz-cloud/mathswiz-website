@@ -29,7 +29,8 @@ function ExamResult() {
   };
   const { text: msgText, color: msgColor } = getMessage();
 
-  const [analytics, setAnalytics] = useState({ avg: Math.round(score * 0.8), topper: Math.round(score * 1.2 + 5) });
+  // Real batch figures only: until the analytics answer (or when nobody else has a score yet) the panel stays hidden.
+  const [analytics, setAnalytics] = useState<{ avg: number; topper: number } | null>(null);
   const testId = searchParams.get('testId');
 
   useEffect(() => {
@@ -40,9 +41,11 @@ function ExamResult() {
             if (data.success && data.topper > 0) {
                 setAnalytics({ avg: data.avg, topper: data.topper });
             }
-        });
+        })
+        .catch(() => {});
     }
   }, [testId]);
+  const scale = Math.max(analytics?.topper ?? 0, score, 1);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 dark:from-background dark:via-background dark:to-background flex items-center justify-center p-8">
@@ -100,7 +103,7 @@ function ExamResult() {
         </div>
 
         {/* Comparative Analytics */}
-        <div className="px-8 py-6 border-b border-slate-100 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02]">
+        {analytics && <div className="px-8 py-6 border-b border-slate-100 dark:border-white/10 bg-slate-50/50 dark:bg-white/[0.02]">
           <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-4">Topper Analytics</h3>
           <div className="space-y-4">
             <div>
@@ -109,7 +112,7 @@ function ExamResult() {
                 <span className="text-indigo-700 dark:text-brand">{score}</span>
               </div>
               <div className="h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
-                <div className="h-full bg-indigo-500 dark:bg-brand rounded-full transition-all" style={{ width: `75%` }} />
+                <div className="h-full bg-indigo-500 dark:bg-brand rounded-full transition-all" style={{ width: `${Math.max(0, Math.min(100, Math.round((score / scale) * 100)))}%` }} />
               </div>
             </div>
             <div>
@@ -118,7 +121,7 @@ function ExamResult() {
                 <span className="text-emerald-700 dark:text-emerald-400">{analytics.avg}</span>
               </div>
               <div className="h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
-                <div className="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full transition-all" style={{ width: `${Math.min(100, Math.round((analytics.avg / Math.max(analytics.topper, score, 1)) * 100))}%` }} />
+                <div className="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full transition-all" style={{ width: `${Math.min(100, Math.round((analytics.avg / scale) * 100))}%` }} />
               </div>
             </div>
             <div>
@@ -127,14 +130,19 @@ function ExamResult() {
                 <span className="text-amber-600 dark:text-accent-warm">{analytics.topper}</span>
               </div>
               <div className="h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
-                <div className="h-full bg-amber-400 dark:bg-accent-warm rounded-full transition-all" style={{ width: `${Math.min(100, Math.round((analytics.topper / Math.max(analytics.topper, score, 1)) * 100))}%` }} />
+                <div className="h-full bg-amber-400 dark:bg-accent-warm rounded-full transition-all" style={{ width: `${Math.min(100, Math.round((analytics.topper / scale) * 100))}%` }} />
               </div>
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* Actions */}
         <div className="px-8 py-6 flex flex-col gap-3">
+          {attemptId && (
+            <Link href={`/student/performance/${attemptId}`} className="flex items-center justify-center gap-2 border-2 border-indigo-600 text-indigo-700 dark:border-brand dark:text-brand font-black py-3 rounded-xl transition-all hover:bg-indigo-50 dark:hover:bg-brand/10">
+              See the full analysis <ChevronRight className="w-4 h-4" />
+            </Link>
+          )}
           <Link
             href="/student/dashboard"
             className="flex items-center justify-center gap-2 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white font-black py-3 rounded-xl transition-all"

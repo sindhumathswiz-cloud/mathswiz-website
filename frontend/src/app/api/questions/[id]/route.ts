@@ -8,6 +8,7 @@ import { structuralApprovalError } from "@/lib/question-qa";
 import { figureApprovalError } from "@/lib/question-figures";
 import { snapshotQuestionVersion } from "@/lib/question-version";
 import { isPremiumSubscription } from "@/lib/subscription";
+import { pastPaperFields } from "@/lib/past-paper";
 
 export const dynamic = 'force-dynamic';
 
@@ -113,7 +114,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         if (subject !== undefined) updateData.subject = subject;
         if (classLevel !== undefined) updateData.class = classLevel;
         if (examType !== undefined) updateData.examType = examType;
-        if (tags !== undefined) updateData.tags = tags;
+        if (tags !== undefined) {
+            updateData.tags = tags;
+            // Re-file it in the past-paper bank under whatever paper its tags now name.
+            Object.assign(updateData, pastPaperFields(Array.isArray(tags) ? tags : []));
+        }
         if (confidence !== undefined) updateData.confidence = confidence;
         if (reviewNotes !== undefined) updateData.reviewNotes = reviewNotes;
 

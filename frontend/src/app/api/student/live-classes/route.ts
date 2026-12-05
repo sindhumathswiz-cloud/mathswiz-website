@@ -39,7 +39,7 @@ export async function GET(req: Request) {
       success: true,
       classes: liveClasses,
       upcoming,
-      past: past.filter((c: any) => c.recordingUrl),
+      past: past.filter((c: any) => c.recordingUrl && !c.recordingHidden),
     });
   } catch (error: any) {
     console.error('Error fetching student live classes:', error);

@@ -33,7 +33,14 @@ export async function GET(req: Request) {
             orderBy: { createdAt: 'desc' }
         });
 
-        return NextResponse.json({ success: true, queries });
+        // The question each doubt is about, so the teacher sees it beside the doubt.
+        const questionIds = [...new Set(queries.map((q: any) => q.questionId).filter(Boolean))] as string[];
+        const questions = questionIds.length
+            ? await prisma.question.findMany({ where: { id: { in: questionIds } }, select: { id: true, content: true, options: true, correctAnswer: true, explanation: true, paperExam: true, paperYear: true, topic: true } })
+            : [];
+        const byId = new Map(questions.map((q) => [q.id, q]));
+
+        return NextResponse.json({ success: true, queries: queries.map((q: any) => ({ ...q, question: q.questionId ? byId.get(q.questionId) ?? null : null })) });
     } catch (error: any) {
         return NextResponse.json({ error: error.message }, { status: 500 });
     }

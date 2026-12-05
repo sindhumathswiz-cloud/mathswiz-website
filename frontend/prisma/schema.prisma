@@ -31,8 +31,8 @@ model User {
   id                  String        @id @default(cuid())
   // Present on the live database since before migrations were tracked; unused by the app today. Described here so
   // the staging copy matches live exactly (the content sync requires identical columns).
-  otp       String?
-  otpExpiry DateTime?
+  otp                 String?
+  otpExpiry           DateTime?
   firstName           String?
   lastName            String?
   password            String? // Hashed password for standard login
@@ -72,54 +72,54 @@ model User {
   sessions Session[]
 
   // App Relations
-  enrollments      BatchEnrollment[]
-  createdQuestions Question[]
-  createdTests     Test[]
-  studentProgress  StudentProgress[]
-  testAttempts     TestAttempt[]
-  teacherBatches   Batch[]           @relation("TeacherBatches")
-  feeStructures    FeeStructure[]    @relation("TeacherFeeStructures")
-  testAssignments  TestAssignment[]  @relation("StudentAssignments")
-  createdMaterials Material[]        @relation("TeacherMaterials")
-  studentGoal      StudentGoal?
-  teacherNotices   Notice[]          @relation("TeacherNotices")
-  leads            Lead[]            @relation("TeacherLeads")
-  knowledgeFolders KnowledgeFolder[]
-  createdChallenges ClassChallenge[] @relation("ChallengeCreator")
+  enrollments       BatchEnrollment[]
+  createdQuestions  Question[]
+  createdTests      Test[]
+  studentProgress   StudentProgress[]
+  testAttempts      TestAttempt[]
+  teacherBatches    Batch[]           @relation("TeacherBatches")
+  feeStructures     FeeStructure[]    @relation("TeacherFeeStructures")
+  testAssignments   TestAssignment[]  @relation("StudentAssignments")
+  createdMaterials  Material[]        @relation("TeacherMaterials")
+  studentGoal       StudentGoal?
+  teacherNotices    Notice[]          @relation("TeacherNotices")
+  leads             Lead[]            @relation("TeacherLeads")
+  knowledgeFolders  KnowledgeFolder[]
+  createdChallenges ClassChallenge[]  @relation("ChallengeCreator")
 
   // Gamification & Portals Relations
-  challengerOf              PeerChallenge[]     @relation("Challenger")
-  opponentOf                PeerChallenge[]     @relation("Opponent")
-  studentQueries            TeacherQuery[]      @relation("StudentQueries")
-  teacherQueries            TeacherQuery[]      @relation("TeacherReceivedQueries")
+  challengerOf              PeerChallenge[]        @relation("Challenger")
+  opponentOf                PeerChallenge[]        @relation("Opponent")
+  studentQueries            TeacherQuery[]         @relation("StudentQueries")
+  teacherQueries            TeacherQuery[]         @relation("TeacherReceivedQueries")
   queryReplies              QueryReply[]
-  parentLinks               ParentLink[]        @relation("ParentLinks")
-  studentLinks              ParentLink[]        @relation("StudentLinks")
+  parentLinks               ParentLink[]           @relation("ParentLinks")
+  studentLinks              ParentLink[]           @relation("StudentLinks")
   attendanceRecords         AttendanceRecord[]
   ingestionJobs             IngestionJob[]
   userBadges                UserBadge[]
   pointsTransactions        PointsTransaction[]
-  sentMessages              Message[]           @relation("MessageSender")
+  sentMessages              Message[]              @relation("MessageSender")
   notifications             Notification[]
-  ingestedDocuments         SourceDocument[]    @relation("AdminIngestedDocs")
-  ingestedPapers            SamplePaper[]       @relation("AdminIngestedPapers")
+  ingestedDocuments         SourceDocument[]       @relation("AdminIngestedDocs")
+  ingestedPapers            SamplePaper[]          @relation("AdminIngestedPapers")
   extractionSessions        ExtractionSession[]
   auditLogs                 AuditLog[]
-  reviewedHomeworkResponses TestResponse[]      @relation("HomeworkResponseReviewer")
-  teacherCourses            Course[]            @relation("TeacherCourses")
+  reviewedHomeworkResponses TestResponse[]         @relation("HomeworkResponseReviewer")
+  teacherCourses            Course[]               @relation("TeacherCourses")
   courseEnrollments         CourseEnrollment[]
   masteryEvents             MasteryEvent[]
-  assignedInterventions     Intervention[]      @relation("InterventionTeacher")
-  studentInterventions      Intervention[]      @relation("InterventionStudent")
-  createdBooks              Book[]              @relation("BookCreator")
+  assignedInterventions     Intervention[]         @relation("InterventionTeacher")
+  studentInterventions      Intervention[]         @relation("InterventionStudent")
+  createdBooks              Book[]                 @relation("BookCreator")
   bookIngestionRuns         BookIngestionRun[]
   mistakeNotebookEntries    MistakeNotebookEntry[]
   bookmarkLists             BookmarkList[]
   flashcards                StudentFlashcard[]
   learningPathProgress      LearningPathProgress[]
   spacedRepetitionCards     SpacedRepetitionCard[]
-  questionFlagsRaised       QuestionFlag[]          @relation("QuestionFlagsRaised")
-  questionFlagsResolved     QuestionFlag[]          @relation("QuestionFlagsResolved")
+  questionFlagsRaised       QuestionFlag[]         @relation("QuestionFlagsRaised")
+  questionFlagsResolved     QuestionFlag[]         @relation("QuestionFlagsResolved")
   bookUploadSessions        BookUploadSession[]
 }
 
@@ -160,14 +160,14 @@ model Batch {
   // can see a leaderboard, regardless of individual opt-in.
   leaderboardEnabled Boolean @default(false)
 
-  teacher       User              @relation("TeacherBatches", fields: [teacherId], references: [id])
-  enrollments   BatchEnrollment[]
-  assignments   TestAssignment[]
-  coupons       DiscountCoupon[]
-  liveClasses   LiveClass[]
-  notices       Notice[]
-  messages      Message[]
-  interventions Intervention[]
+  teacher         User              @relation("TeacherBatches", fields: [teacherId], references: [id])
+  enrollments     BatchEnrollment[]
+  assignments     TestAssignment[]
+  coupons         DiscountCoupon[]
+  liveClasses     LiveClass[]
+  notices         Notice[]
+  messages        Message[]
+  interventions   Intervention[]
   classChallenges ClassChallenge[]
 }
 
@@ -208,14 +208,18 @@ model ClassChallenge {
 }
 
 model LiveClass {
-  id           String   @id @default(cuid())
-  batchId      String
-  title        String
-  startTime    DateTime
-  endTime      DateTime
-  meetingUrl   String // Microsoft Teams Join Link
-  recordingUrl String? // Microsoft Teams Recording Link
-  eventId      String?  @unique // MS Graph Event ID for deduplication
+  id              String   @id @default(cuid())
+  batchId         String
+  title           String
+  startTime       DateTime
+  endTime         DateTime
+  meetingUrl      String // Microsoft Teams Join Link
+  recordingUrl    String? // Microsoft Teams Recording Link
+  // The chapter this class covered, set by the teacher, which files its recording in the lecture library.
+  chapter         String?
+  // The teacher hid this recording from students (a test call, a recording that failed).
+  recordingHidden Boolean  @default(false)
+  eventId         String?  @unique // MS Graph Event ID for deduplication
 
   batch      Batch              @relation(fields: [batchId], references: [id], onDelete: Cascade)
   attendance AttendanceRecord[]
@@ -257,15 +261,15 @@ model FeeStructure {
 }
 
 model BatchEnrollment {
-  id             String   @id @default(cuid())
-  batchId        String
-  studentId      String
-  feeStructureId String?
-  status         String   @default("PENDING") // PENDING, APPROVED, REJECTED
-  createdAt      DateTime @default(now())
+  id                   String   @id @default(cuid())
+  batchId              String
+  studentId            String
+  feeStructureId       String?
+  status               String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt            DateTime @default(now())
   // Teacher-set: hide this student's entry from batch-wide rankings
   // (leaderboard and class challenges) without unenrolling them.
-  excludedFromRankings Boolean @default(false)
+  excludedFromRankings Boolean  @default(false)
 
   batch        Batch           @relation(fields: [batchId], references: [id])
   student      User            @relation(fields: [studentId], references: [id])
@@ -514,14 +518,20 @@ model Question {
   contentHash String? // Hash of normalized content for fast duplicate lookup
 
   // Categorization & Taxonomy
-  type       QuestionType @default(SINGLE_CHOICE)
-  difficulty Difficulty   @default(MEDIUM)
-  subject    String? // e.g., "Math"
-  class      String? // e.g., "Class 12"
-  examType   String? // e.g., "NDA", "CUET", "Board"
-  topic      String? // e.g., "Calculus"
-  subTopic   String? // e.g., "Limits"
-  tags       String[] // Additional optional custom tags (legacy)
+  type         QuestionType @default(SINGLE_CHOICE)
+  difficulty   Difficulty   @default(MEDIUM)
+  subject      String? // e.g., "Math"
+  class        String? // e.g., "Class 12"
+  examType     String? // e.g., "NDA", "CUET", "Board"
+  // The official paper this question was set in (lib/past-paper.ts): "CBSE", "JEE Main", "JEE Advanced", "NDA" or
+  // "CUET", the year it was sat, and which paper of that year ("Delhi", "All India", "Foreign", "Sample paper",
+  // "Paper 1", "24 Jan Shift 1", ...). Null for a question that never appeared in an official paper.
+  paperExam    String?
+  paperYear    Int?
+  paperSession String?
+  topic        String? // e.g., "Calculus"
+  subTopic     String? // e.g., "Limits"
+  tags         String[] // Additional optional custom tags (legacy)
 
   // QA Workflow
   status          QuestionStatus @default(PENDING_REVIEW)
@@ -535,7 +545,7 @@ model Question {
   reviewNotes String? // Admin/teacher review comments
 
   // Source tracking
-  provenance           QuestionProvenance @default(MANUALLY_AUTHORED) // BOOK_SOURCED gates approval on source page + printed number; see enum doc
+  provenance           QuestionProvenance         @default(MANUALLY_AUTHORED) // BOOK_SOURCED gates approval on source page + printed number; see enum doc
   sourceDocumentId     String? // Link to book chapter ingestion
   samplePaperId        String? // Link to sample paper ingestion
   bookId               String?
@@ -566,17 +576,17 @@ model Question {
   masteryEvents   MasteryEvent[]
 
   // New relations
-  sourceDocument SourceDocument?     @relation(fields: [sourceDocumentId], references: [id])
-  samplePaper    SamplePaper?        @relation(fields: [samplePaperId], references: [id])
-  book           Book?               @relation(fields: [bookId], references: [id], onDelete: SetNull)
-  bookChapter    BookChapter?        @relation(fields: [bookChapterId], references: [id], onDelete: SetNull)
-  bookExercise   BookExercise?       @relation(fields: [bookExerciseId], references: [id], onDelete: SetNull)
-  solution       Solution?
-  images         QuestionImage[]
-  pageFigures    PageFigure[]
-  versions       QuestionVersion[]
-  questionTags   QuestionTag[]
-  embeddings     QuestionEmbedding[]
+  sourceDocument         SourceDocument?        @relation(fields: [sourceDocumentId], references: [id])
+  samplePaper            SamplePaper?           @relation(fields: [samplePaperId], references: [id])
+  book                   Book?                  @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  bookChapter            BookChapter?           @relation(fields: [bookChapterId], references: [id], onDelete: SetNull)
+  bookExercise           BookExercise?          @relation(fields: [bookExerciseId], references: [id], onDelete: SetNull)
+  solution               Solution?
+  images                 QuestionImage[]
+  pageFigures            PageFigure[]
+  versions               QuestionVersion[]
+  questionTags           QuestionTag[]
+  embeddings             QuestionEmbedding[]
   mistakeNotebookEntries MistakeNotebookEntry[]
   bookmarkItems          BookmarkItem[]
   spacedRepetitionCards  SpacedRepetitionCard[]
@@ -586,6 +596,7 @@ model Question {
   @@index([bookId, bookChapterId, bookExerciseId])
   @@index([bookExerciseId, printedNumber, printedSubpart])
   @@index([verificationStatus, status])
+  @@index([paperExam, paperYear])
 }
 
 enum TestMode {
@@ -594,21 +605,24 @@ enum TestMode {
 }
 
 model Test {
-  id          String   @id @default(cuid())
-  title       String
-  description String?
-  class       String? // e.g. "Class 12"
-  mode        TestMode @default(STRICT)
-  duration    Int      @default(60) // Duration in minutes
-  totalMarks  Float    @default(0)
-  isPublished Boolean  @default(false)
+  id           String            @id @default(cuid())
+  title        String
+  description  String?
+  class        String? // e.g. "Class 12"
+  mode         TestMode          @default(STRICT)
+  duration     Int               @default(60) // Duration in minutes
+  totalMarks   Float             @default(0)
+  isPublished  Boolean           @default(false)
   // Null = a live test/homework. Non-null = a reusable, unassigned template a
   // teacher can duplicate rather than an assignment in its own right.
   templateType TestTemplateType?
   // Id of the exam pattern (lib/exam-patterns.ts) this test was built from, so the
   // exam screen and the Mock Exams list can say what it is modelled on. Null for a
   // test built by hand.
-  examPattern String?
+  examPattern  String?
+  // Built by a student for themself from the past-paper bank ("Make my own test"): assigned only to them, and kept
+  // out of teachers' and admins' test lists.
+  studentMade  Boolean           @default(false)
 
   sections    TestSection[]
   attempts    TestAttempt[]
@@ -627,12 +641,12 @@ model TestAttempt {
   isPracticeArena Boolean @default(false) // Flags practice sessions
   userId          String
 
-  startTime DateTime  @default(now())
-  endTime   DateTime?
-  status    String    @default("IN_PROGRESS") // IN_PROGRESS, SUBMITTED, AUTO_SUBMITTED
+  startTime      DateTime  @default(now())
+  endTime        DateTime?
+  status         String    @default("IN_PROGRESS") // IN_PROGRESS, SUBMITTED, AUTO_SUBMITTED
   // The exam clock runs from the student pressing "Start Examination", not from the page
   // loading. Null on older attempts, which fall back to startTime.
-  examStartedAt DateTime?
+  examStartedAt  DateTime?
   // The last answers the browser sent while the clock was running. A submit that arrives
   // after the deadline plus grace is scored from this, not from the request.
   savedResponses Json?
@@ -669,10 +683,10 @@ model TestSection {
 }
 
 model TestQuestion {
-  id         String @id @default(cuid())
-  sectionId  String
-  questionId String
-  orderIndex Int    @default(0)
+  id          String  @id @default(cuid())
+  sectionId   String
+  questionId  String
+  orderIndex  Int     @default(0)
   // Internal choice: questions in a section that share a label are alternatives ("Q3 OR Q4"); the
   // student answers one of them. Null = an ordinary question.
   choiceGroup String?
@@ -712,8 +726,11 @@ model TestResponse {
   isCorrect    Boolean @default(false)
   marksAwarded Float   @default(0)
 
-  timeSpent Int    @default(0) // Seconds spent on this question
-  status    String @default("ANSWERED") // ANSWERED, MARKED_FOR_REVIEW, SKIPPED
+  timeSpent   Int     @default(0) // Seconds spent on this question
+  // Why the student got it wrong, chosen by them on the review screen (lib/mistake-types.ts): CARELESS, CONCEPT,
+  // CALCULATION, MISREAD, TIME_PRESSURE or GUESSED. Null until chosen.
+  mistakeType String?
+  status      String  @default("ANSWERED") // ANSWERED, MARKED_FOR_REVIEW, SKIPPED
 
   reviewStatus    HomeworkReviewStatus @default(NOT_REQUIRED)
   teacherFeedback String?
@@ -1213,13 +1230,20 @@ model PeerChallenge {
 }
 
 model TeacherQuery {
-  id         String   @id @default(cuid())
-  studentId  String
-  teacherId  String
-  questionId String?
-  content    String   @db.Text
-  status     String   @default("OPEN") // OPEN, RESOLVED
-  createdAt  DateTime @default(now())
+  id              String    @id @default(cuid())
+  studentId       String
+  teacherId       String
+  questionId      String?
+  content         String    @db.Text
+  // A photo of the student's working or of the question, when they attached one.
+  imageUrl        String?
+  status          String    @default("OPEN") // OPEN, RESOLVED
+  // A draft answer written by AI for the teacher to check. Never shown to the student: only what the teacher sends
+  // as a reply reaches them. Null when no draft could be made.
+  aiDraft         String?   @db.Text
+  aiDraftProvider String?
+  aiDraftedAt     DateTime?
+  createdAt       DateTime  @default(now())
 
   student User         @relation("StudentQueries", fields: [studentId], references: [id])
   teacher User         @relation("TeacherReceivedQueries", fields: [teacherId], references: [id])
@@ -1227,12 +1251,14 @@ model TeacherQuery {
 }
 
 model QueryReply {
-  id        String   @id @default(cuid())
-  queryId   String
-  senderId  String
-  content   String   @db.Text
-  imageUrl  String?
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  queryId     String
+  senderId    String
+  content     String   @db.Text
+  imageUrl    String?
+  // The teacher sent the AI draft, checked and possibly edited, as this reply.
+  fromAiDraft Boolean  @default(false)
+  createdAt   DateTime @default(now())
 
   query  TeacherQuery @relation(fields: [queryId], references: [id], onDelete: Cascade)
   sender User         @relation(fields: [senderId], references: [id])
@@ -1374,20 +1400,20 @@ model Message {
 // ═══════════════════════════════════════════════════════════════════════════
 
 model Book {
-  id              String  @id @default(cuid())
-  title           String
-  author          String?
-  publisher       String?
-  edition         String?
-  publicationYear Int?
-  isbn            String?
-  board           String?
-  className       String
-  subject         String  @default("Mathematics")
-  language        String  @default("English")
-  description     String? @db.Text
-  coverImageUrl   String?
-  isActive        Boolean @default(true)
+  id                   String    @id @default(cuid())
+  title                String
+  author               String?
+  publisher            String?
+  edition              String?
+  publicationYear      Int?
+  isbn                 String?
+  board                String?
+  className            String
+  subject              String    @default("Mathematics")
+  language             String    @default("English")
+  description          String?   @db.Text
+  coverImageUrl        String?
+  isActive             Boolean   @default(true)
   // Set when an admin publishes the book as a Smartbook: students of its class can read its pages beside its
   // approved questions, and its pages are kept out of the 60-day draft clean-up (lib/draft-retention.ts).
   smartbookPublishedAt DateTime?
@@ -1396,7 +1422,7 @@ model Book {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  createdBy       User               @relation("BookCreator", fields: [createdById], references: [id])
+  createdBy       User                @relation("BookCreator", fields: [createdById], references: [id])
   chapters        BookChapter[]
   revisionItems   RevisionItem[]
   sourceDocuments SourceDocument[]
@@ -1487,7 +1513,7 @@ model BookChapter {
 }
 
 model BookExercise {
-  id                      String   @id @default(cuid())
+  id                      String    @id @default(cuid())
   chapterId               String
   code                    String?
   title                   String?
@@ -1496,9 +1522,9 @@ model BookExercise {
   startPage               Int?
   endPage                 Int?
   expectedQuestionCount   Int?
-  extractedQuestionCount  Int      @default(0)
-  matchedQuestionCount    Int      @default(0)
-  unresolvedQuestionCount Int      @default(0)
+  extractedQuestionCount  Int       @default(0)
+  matchedQuestionCount    Int       @default(0)
+  unresolvedQuestionCount Int       @default(0)
   // Set every time lib/exercise-reconciliation.ts recomputes the four counts
   // above from this exercise's confirmed page range -- null means "never
   // reconciled", not "reconciled and clean". See that file and
@@ -1514,16 +1540,16 @@ model BookExercise {
   answerKeyEndPage        Int?
   solutionsStartPage      Int?
   solutionsEndPage        Int?
-  inlineAnswers           Boolean  @default(false)
-  noAnswers               Boolean  @default(false)
+  inlineAnswers           Boolean   @default(false)
+  noAnswers               Boolean   @default(false)
   // How much of the section a separate block covers. null == "ALL" when the
   // matching range is set. match-* uses this so an unmatched printed number in
   // a SELECTED / HINTS section is expected, not reported as a gap.
   answerKeyCoverage       String? // ALL | SELECTED
   solutionCoverage        String? // ALL | SELECTED | HINTS
   metadata                Json?
-  createdAt               DateTime @default(now())
-  updatedAt               DateTime @updatedAt
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
 
   chapter   BookChapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   questions Question[]
@@ -1833,7 +1859,7 @@ model QuestionImage {
 // in from the old QuestionImage-only pipeline has no recorded coordinates,
 // only the already-cropped file.
 model PageFigure {
-  id             String  @id @default(cuid())
+  id             String @id @default(cuid())
   bookId         String
   documentPageId String
   pageNumber     Int
@@ -1841,9 +1867,9 @@ model PageFigure {
   y              Int?
   width          Int?
   height         Int?
-  imageType      String  @default("diagram") // diagram, chart, picture, figure, graph, image
+  imageType      String @default("diagram") // diagram, chart, picture, figure, graph, image
   imageUrl       String
-  orderIndex     Int     @default(0)
+  orderIndex     Int    @default(0)
 
   // null = not yet assigned to any question (awaiting auto-match or manual
   // review). matchedAutomatically distinguishes the vertical-position
@@ -1999,25 +2025,25 @@ enum RevisionItemStatus {
 // closely it matches the source page it was taken from, and nothing reaches
 // students until an admin approves it.
 model RevisionItem {
-  id              String             @id @default(cuid())
-  bookId          String
-  chapterId       String
-  kind            RevisionItemKind
-  title           String
-  body            String             @db.Text
-  contentHash     String
-  sourcePage      Int
-  verbatimScore   Float?
-  status          RevisionItemStatus @default(DRAFT)
-  reviewNotes     String?            @db.Text
-  reviewedById    String?
-  reviewedAt      DateTime?
-  orderIndex      Int                @default(0)
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
+  id            String             @id @default(cuid())
+  bookId        String
+  chapterId     String
+  kind          RevisionItemKind
+  title         String
+  body          String             @db.Text
+  contentHash   String
+  sourcePage    Int
+  verbatimScore Float?
+  status        RevisionItemStatus @default(DRAFT)
+  reviewNotes   String?            @db.Text
+  reviewedById  String?
+  reviewedAt    DateTime?
+  orderIndex    Int                @default(0)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
 
-  book      Book               @relation(fields: [bookId], references: [id], onDelete: Cascade)
-  chapter   BookChapter        @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  book       Book               @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  chapter    BookChapter        @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   flashcards StudentFlashcard[]
 
   @@unique([chapterId, contentHash])
@@ -2053,4 +2079,36 @@ model ContentSyncRun {
   error       String?
 
   @@index([startedAt])
+}
+
+/// A marks-to-percentile table for an exam, entered by an admin from a published source. Used only to show a
+/// student an ESTIMATE of their all-India percentile, always with the source named; never presented as official.
+model PercentileTable {
+  id          String   @id @default(cuid())
+  exam        String // "JEE Main"
+  label       String // e.g. "JEE Main 2026 (January), estimate"
+  maxMarks    Float // the paper's full marks, e.g. 300 for the whole JEE Main paper
+  // Points of the curve: [{ "marks": 250, "percentile": 99.9 }, ...]. Marks between points are interpolated.
+  points      Json
+  sourceName  String
+  sourceUrl   String?
+  isActive    Boolean  @default(true)
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([exam, isActive])
+}
+
+/// A photo a student attached to a doubt (their working, or the question). Kept in the database like answer photos,
+/// served by /api/doubt-images/[id] to that student and their teacher only.
+model DoubtImage {
+  id        String   @id @default(cuid())
+  userId    String
+  mimeType  String
+  size      Int
+  bytes     Bytes
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

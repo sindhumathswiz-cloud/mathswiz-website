@@ -36,7 +36,8 @@ export default function ExamInstructions({
           {[
             ['Duration', `${durationMinutes} min`],
             ['Questions', String(totalQuestions)],
-            ['Maximum marks', String(maxMarks)],
+            // A paper of only unmarked practice questions has no marks to show.
+            ['Maximum marks', maxMarks > 0 ? String(maxMarks) : 'Not marked'],
           ].map(([label, value]) => (
             <div key={label} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-surface-muted">
               <dt className="text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</dt>

@@ -6,6 +6,9 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import {
     LayoutDashboard,
+    FileClock,
+    HelpCircle,
+    PlaySquare,
     BookOpen,
     ClipboardList,
     FileText,
@@ -81,6 +84,9 @@ export default function StudentSidebar({ active }: { active?: string }) {
         { href: dashboardTab('live-classes'), icon: <Video size={18} />, label: 'Live Classes', isActive: onDashboard && currentTab === 'live-classes' },
         { href: '/student/tests', icon: <ClipboardList size={18} />, label: 'My Tests', isActive: pathname === '/student/tests' },
         { href: '/student/mock-tests', icon: <Trophy size={18} />, label: 'Mock Exams', isActive: pathname === '/student/mock-tests' },
+        { href: '/student/past-papers', icon: <FileClock size={18} />, label: 'Past Papers', isActive: pathname === '/student/past-papers' },
+        { href: '/student/lectures', icon: <PlaySquare size={18} />, label: 'Recorded Lectures', isActive: pathname === '/student/lectures' },
+        { href: '/student/doubts', icon: <HelpCircle size={18} />, label: 'My Doubts', isActive: pathname === '/student/doubts' },
         { href: '/student/leaderboard', icon: <Trophy size={18} />, label: 'Leaderboard', isActive: pathname === '/student/leaderboard' },
         { href: '/student/challenges/class', icon: <Swords size={18} />, label: 'Class Challenge', isActive: pathname === '/student/challenges/class' },
         { href: '/student/practice', icon: <Target size={18} />, label: 'Practice Arena', isActive: pathname === '/student/practice' },

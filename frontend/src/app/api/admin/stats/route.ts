@@ -11,9 +11,9 @@ export async function GET() {
         const byClass = await prisma.question.groupBy({ by: ['class'], _count: { class: true }, where: { status: 'APPROVED', class: { not: null } } });
         const byType = await prisma.question.groupBy({ by: ['type'], _count: { type: true }, where: { status: 'APPROVED' } });
         // @ts-ignore: test model added in recent db push
-        const totalTests = await prisma.test.count();
+        const totalTests = await prisma.test.count({ where: { studentMade: false } });
         // @ts-ignore
-        const publishedTests = await prisma.test.count({ where: { isPublished: true } });
+        const publishedTests = await prisma.test.count({ where: { isPublished: true, studentMade: false } });
         return NextResponse.json({ totalApproved, totalPending, subjects: bySubject, classes: byClass, formats: byType, totalTests, publishedTests });
     } catch (error: any) { return NextResponse.json({ error: error.message }, { status: 500 }); }
 }

@@ -13,7 +13,8 @@ export async function GET() {
     if (!guard.ok) return guard.response;
     // @ts-ignore: Prisma client types not yet refreshed for new relations
     const tests = await prisma.test.findMany({
-      where: guard.role === "ADMIN" ? {} : { createdById: guard.userId },
+      // A test a student built for themself (past-paper bank) is theirs alone, never in an admin's list.
+      where: guard.role === "ADMIN" ? { studentMade: false } : { createdById: guard.userId },
       orderBy: { createdAt: 'desc' },
       // @ts-ignore
       include: {

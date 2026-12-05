@@ -93,7 +93,9 @@ describe('POST /api/admin/books/[id]/ingestions/[runId]/extract-questions', () =
       .mockResolvedValueOnce([{ question: { questionContent: 'Q1', type: 'SUBJECTIVE', difficulty: 'EASY', options: [], correctAnswer: '', explanation: 'sol', tags: [], topic: 'Integration by parts basics', method: 'Integration by parts', printedNumber: '', explanationType: 'FULL' }, contentHash: 'hash-1', qaIssues: [] }])
       .mockResolvedValueOnce([{ question: { questionContent: 'Q2', type: 'INTEGER', difficulty: 'HARD', options: [], correctAnswer: '5', explanation: '', tags: [], topic: '', method: '', printedNumber: '', explanationType: 'NONE' }, contentHash: 'hash-2', qaIssues: [{ severity: 'error', code: 'X', message: 'bad' }] }]);
     // hash-2 already exists as an APPROVED question elsewhere -> duplicate, not saved.
-    question.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([{ contentHash: 'hash-2' }]);
+    question.findMany.mockImplementation(async ({ where }: { where: { contentHash?: { in: string[] } } }) => (
+      where.contentHash?.in.includes('hash-2') ? [{ contentHash: 'hash-2' }] : []
+    ));
 
     const { POST } = await import('./route');
     const response = (await POST(post({ startPage: 1, batchSize: 5 }), { params })) as Response;
@@ -190,6 +192,133 @@ describe('POST /api/admin/books/[id]/ingestions/[runId]/extract-questions', () =
         data: expect.objectContaining({ tags: [] }),
       }));
     });
+  });
+
+  it('reads pages from their images once the book is set to, and keeps the setting on the run', async () => {
+    documentPage.findMany.mockResolvedValue([
+      { id: 'page-1', pageNumber: 1, nativeText: 'a long but damaged text layer', pageImagePath: '/p1.png', processedImagePath: null, layoutData: null },
+    ]);
+    getPageRawText.mockResolvedValue({ provider: 'MATHPIX_OCR', rawText: 'page one text', ocrConfidence: 0.9 });
+    structurePageQuestions.mockResolvedValue([]);
+
+    const { POST } = await import('./route');
+    expect(((await POST(post({ startPage: 1, readFromPageImages: true }), { params })) as Response).status).toBe(200);
+
+    expect(getPageRawText).toHaveBeenCalledWith(expect.objectContaining({ pageNumber: 1, readFromImage: true }));
+    expect(bookIngestionRun.update).toHaveBeenCalledWith({ where: { id: 'run-1' }, data: { providerConfig: { readFromPageImages: true } } });
+    // Every later write of the run's settings keeps it.
+    for (const [call] of bookIngestionRun.update.mock.calls) {
+      const config = (call as { data: { providerConfig?: Record<string, unknown> } }).data.providerConfig;
+      if (config) expect(config.readFromPageImages).toBe(true);
+    }
+  });
+
+  it('keeps reading from the page images on a later batch that does not mention it', async () => {
+    bookIngestionRun.findFirst.mockResolvedValue({ id: 'run-1', sourceDocumentId: 'doc-1', totalPages: 2, extractedQuestions: 0, reviewRequired: 0, providerConfig: { readFromPageImages: true } });
+    documentPage.findMany.mockResolvedValue([
+      { id: 'page-2', pageNumber: 2, nativeText: 'text', pageImagePath: '/p2.png', processedImagePath: null, layoutData: null },
+    ]);
+    getPageRawText.mockResolvedValue({ provider: 'MATHPIX_OCR', rawText: 'page two text', ocrConfidence: 0.9 });
+    structurePageQuestions.mockResolvedValue([]);
+
+    const { POST } = await import('./route');
+    await POST(post({ startPage: 2 }), { params });
+    expect(getPageRawText).toHaveBeenCalledWith(expect.objectContaining({ readFromImage: true }));
+  });
+
+  it('skips a question that is an approved question of the same book read again, but saves a look-alike with other numbers', async () => {
+    documentPage.findMany.mockResolvedValue([
+      { id: 'page-5', pageNumber: 5, nativeText: 'text', pageImagePath: '/p5.png', processedImagePath: null, layoutData: null },
+    ]);
+    getPageRawText.mockResolvedValue({ provider: 'MATHPIX_OCR', rawText: 'page five text', ocrConfidence: 0.9 });
+    const base = { type: 'SUBJECTIVE', difficulty: 'EASY', options: [], correctAnswer: '', explanation: '', tags: [], topic: '', method: '', printedNumber: '', explanationType: 'NONE' };
+    structurePageQuestions.mockResolvedValue([
+      // The approved question, read again with different spacing and LaTeX.
+      { question: { ...base, questionContent: 'If $A = \\{5, 6, 7\\}$, find $P(A)$, the power set of A.' }, contentHash: 'hash-reread', qaIssues: [] },
+      // Reads almost the same but is a different question: different numbers.
+      { question: { ...base, questionContent: 'If $A = \\{5, 6, 8\\}$, find $P(A)$, the power set of A.' }, contentHash: 'hash-other', qaIssues: [] },
+    ]);
+    question.findMany.mockImplementation(async ({ where }: { where: { status?: string } }) => (
+      where.status === 'APPROVED' ? [{ id: 'approved-1', content: 'If A={5,6,7}, find P(A), the power set of A.' }] : []
+    ));
+
+    const { POST } = await import('./route');
+    const data = await ((await POST(post({ startPage: 5 }), { params })) as Response).json();
+
+    expect(question.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { bookId: 'book-1', status: 'APPROVED', sourcePageStart: { gte: 2, lte: 8 } },
+    }));
+    expect(question.create).toHaveBeenCalledTimes(1);
+    expect(question.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ contentHash: 'hash-other' }) }));
+    expect(data.batch.duplicates).toBe(1);
+  });
+
+  it('files every question of an uploaded official paper under its exam, year and sitting, and keeps the setting', async () => {
+    documentPage.findMany.mockResolvedValue([
+      { id: 'page-1', pageNumber: 1, nativeText: 'text', pageImagePath: '/p1.png', processedImagePath: null, layoutData: null },
+    ]);
+    getPageRawText.mockResolvedValue({ provider: 'MATHPIX_OCR', rawText: 'page one text', ocrConfidence: 0.9 });
+    structurePageQuestions.mockResolvedValue([{ question: { questionContent: 'Q1', type: 'SINGLE_CHOICE', difficulty: 'MEDIUM', options: ['1', '2'], correctAnswer: 'A', explanation: '', tags: [], topic: '', method: '', printedNumber: '1', explanationType: 'NONE' }, contentHash: 'hash-p1', qaIssues: [] }]);
+
+    const { POST } = await import('./route');
+    await POST(post({ startPage: 1, pastPaper: { exam: 'JEE Main', year: 2025, session: '22 Jan Shift 1' } }), { params });
+
+    expect(question.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        paperExam: 'JEE Main', paperYear: 2025, paperSession: '22 Jan Shift 1',
+        tags: expect.arrayContaining(['PYQ', 'JEE Main 2025 · 22 Jan Shift 1']),
+      }),
+    }));
+    expect(bookIngestionRun.update).toHaveBeenCalledWith({ where: { id: 'run-1' }, data: { providerConfig: { pastPaper: { exam: 'JEE Main', year: 2025, session: '22 Jan Shift 1' } } } });
+  });
+
+  it('ignores a past-paper setting that names no known exam', async () => {
+    documentPage.findMany.mockResolvedValue([
+      { id: 'page-1', pageNumber: 1, nativeText: 'text', pageImagePath: '/p1.png', processedImagePath: null, layoutData: null },
+    ]);
+    getPageRawText.mockResolvedValue({ provider: 'MATHPIX_OCR', rawText: 'page one text', ocrConfidence: 0.9 });
+    structurePageQuestions.mockResolvedValue([{ question: { questionContent: 'Q1', type: 'SINGLE_CHOICE', difficulty: 'MEDIUM', options: ['1', '2'], correctAnswer: 'A', explanation: '', tags: [], topic: '', method: '', printedNumber: '1', explanationType: 'NONE' }, contentHash: 'hash-p2', qaIssues: [] }]);
+
+    const { POST } = await import('./route');
+    await POST(post({ startPage: 1, pastPaper: { exam: 'Olympiad', year: 2025 } }), { params });
+
+    expect(question.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ paperExam: null, paperYear: null }) }));
+  });
+
+  it('does not count a draft archived as superseded by a re-read as a duplicate', async () => {
+    documentPage.findMany.mockResolvedValue([
+      { id: 'page-1', pageNumber: 1, nativeText: 'text', pageImagePath: '/p1.png', processedImagePath: null, layoutData: null },
+    ]);
+    getPageRawText.mockResolvedValue({ provider: 'MATHPIX_OCR', rawText: 'page one text', ocrConfidence: 0.9 });
+    structurePageQuestions.mockResolvedValue([{ question: { questionContent: 'Q1', type: 'SUBJECTIVE', difficulty: 'EASY', options: [], correctAnswer: '', explanation: '', tags: [], topic: '', method: '', printedNumber: '', explanationType: 'NONE' }, contentHash: 'hash-1', qaIssues: [] }]);
+
+    const { POST } = await import('./route');
+    await POST(post({ startPage: 1 }), { params });
+
+    expect(question.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: {
+        contentHash: { in: ['hash-1'] },
+        OR: [{ bookId: 'book-1', NOT: { status: 'ARCHIVED', tags: { has: 'Superseded: book re-read from page images' } } }, { status: 'APPROVED' }],
+      },
+    }));
+  });
+
+  it('keeps a page\'s Mathpix read when structuring it fails, so the retry does not pay for it again', async () => {
+    documentPage.findMany.mockResolvedValue([
+      { id: 'page-7', pageNumber: 7, nativeText: 'damaged', pageImagePath: '/p7.png', processedImagePath: null, layoutData: null, rawMarkdown: null },
+    ]);
+    getPageRawText.mockResolvedValue({ provider: 'MATHPIX_OCR', rawText: '1. If $A=\\{5,6,7\\}$, find $P(A)$.', ocrConfidence: 0.95 });
+    structurePageQuestions.mockRejectedValue(new Error('structureQuestions: all 3 providers failed (429 daily limit)'));
+
+    const { POST } = await import('./route');
+    const data = await ((await POST(post({ startPage: 7 }), { params })) as Response).json();
+
+    expect(data.batch.failures).toHaveLength(1);
+    expect(documentPage.update).toHaveBeenCalledWith({
+      where: { id: 'page-7' },
+      data: { rawMarkdown: '1. If $A=\\{5,6,7\\}$, find $P(A)$.', ocrProvider: 'MATHPIX_OCR', ocrConfidence: 0.95 },
+    });
+    expect(documentPage.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'page-7' }, data: expect.objectContaining({ status: 'FAILED' }) }));
   });
 
   it('marks a page FAILED and continues the batch when extraction throws', async () => {
@@ -289,7 +418,9 @@ describe('POST /api/admin/books/[id]/ingestions/[runId]/extract-questions', () =
       getPageRawText.mockResolvedValueOnce({ provider: 'MATHPIX_OCR', rawText: CASE_STUDY_PASSAGE, ocrConfidence: 0.9 });
       structurePageQuestions.mockResolvedValueOnce([]);
       // The connection to the database drops while page 25 is being saved: the request fails before the batch ends.
-      documentPage.update.mockResolvedValueOnce({}).mockRejectedValue(new Error('Connection terminated unexpectedly'));
+      // (Each Mathpix page is written twice: its read as soon as it is paid for, then its result. Page 24's two
+      // writes and page 25's read succeed; saving page 25's result fails.)
+      documentPage.update.mockResolvedValueOnce({}).mockResolvedValueOnce({}).mockResolvedValueOnce({}).mockRejectedValue(new Error('Connection terminated unexpectedly'));
       getPageRawText.mockResolvedValueOnce({ provider: 'MATHPIX_OCR', rawText: CASE_STUDY_SUBQUESTIONS, ocrConfidence: 0.92 });
       structurePageQuestions.mockResolvedValueOnce([]);
 

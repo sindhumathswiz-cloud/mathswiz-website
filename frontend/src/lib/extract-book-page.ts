@@ -42,6 +42,9 @@ export interface PageForExtraction {
   pageImagePath: string | null;
   processedImagePath: string | null;
   requiresVisionSegmentation: boolean;
+  // Read the page from its image even when it has a text layer: the book's text layer is damaged (a font that drops
+  // maths symbols, or columns run together), so it is not a faithful copy of the printed page.
+  readFromImage?: boolean;
   // Pixel size of the rendered page image; lets OCR line positions be stored
   // as page fractions (the selectable text layer). Optional: without it the
   // text still extracts, it just gets no positioned layer.
@@ -145,6 +148,11 @@ export async function ocrPageWithMathpix(imagePath: string, imageSize?: { width?
     signal: AbortSignal.timeout(90_000),
   });
   const output = await response.json();
+  // A blank page: Mathpix answers "Content not found" (error id image_no_content). That is a page with nothing on it,
+  // not a failed read, so it comes back empty instead of being retried and paid for again.
+  if (output.error_info?.id === 'image_no_content' || /content not found/i.test(String(output.error ?? ''))) {
+    return { text: '', confidence: null, diagramRegions: [], textLines: [], textLayer: null, safeImagePath: safePath };
+  }
   if (!response.ok || output.error) throw new Error(output.error || `Mathpix returned ${response.status}`);
   const text = typeof output.text === 'string' ? output.text : '';
   return {
@@ -171,7 +179,7 @@ export async function ocrPageWithMathpix(imagePath: string, imageSize?: { width?
  */
 export async function getPageRawText(page: PageForExtraction): Promise<PageRawText> {
   const nativeText = (page.nativeText || '').trim();
-  const trustNativeText = !page.requiresVisionSegmentation && nativeText.length >= MIN_NATIVE_TEXT_CHARS;
+  const trustNativeText = !page.readFromImage && !page.requiresVisionSegmentation && nativeText.length >= MIN_NATIVE_TEXT_CHARS;
 
   if (trustNativeText) {
     // A trustworthy native text layer means no image goes to Mathpix, so the figures come from the layout check that

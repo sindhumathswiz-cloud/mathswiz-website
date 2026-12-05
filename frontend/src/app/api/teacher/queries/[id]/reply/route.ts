@@ -13,7 +13,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
     }
 
     try {
-        const { content, imageUrl } = await req.json();
+        const { content, imageUrl, fromAiDraft } = await req.json();
         const { id: queryId } = await context.params;
 
         if (!content) {
@@ -48,6 +48,8 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
                 senderId: session.user.id,
                 content,
                 imageUrl: imageUrl || null,
+                // Only the teacher sends a draft, after checking it.
+                fromAiDraft: session.user.id === query.teacherId && fromAiDraft === true,
             },
             include: {
                 sender: { select: { firstName: true, lastName: true, role: true, image: true } },
@@ -58,6 +60,14 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
             await (prisma as any).teacherQuery.update({
                 where: { id: queryId },
                 data: { status: 'RESOLVED' },
+            });
+            await (prisma as any).notification.create({
+                data: {
+                    userId: query.studentId,
+                    title: 'Your doubt has a reply',
+                    message: content.length > 140 ? `${content.slice(0, 140)}…` : content,
+                    type: 'MESSAGE',
+                },
             });
         }
 

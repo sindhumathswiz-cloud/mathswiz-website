@@ -24,6 +24,7 @@ import {
     Zap,
     Send,
     Search,
+    Percent
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 
@@ -87,6 +88,7 @@ export default function AdminSidebar() {
         { href: '/admin/question-bank/browse', icon: <Search size={18} />, label: 'Find Questions' },
         { href: '/admin/ingestion', icon: <FileStack size={18} />, label: 'Book Ingestion' },
         { href: '/admin/content-sync', icon: <Send size={18} />, label: 'Publish to Live' },
+        { href: '/admin/percentile-tables', icon: <Percent size={18} />, label: 'Percentile Tables' },
         { href: '/admin/curriculum', icon: <Library size={18} />, label: 'Curriculum Manager' },
         { href: '/admin/knowledge-base', icon: <Library size={18} />, label: 'Knowledge Base' },
         { href: '/admin/manage-website', icon: <Globe size={18} />, label: 'Manage Website' },

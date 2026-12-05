@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { pastPaperFields } from "@/lib/past-paper";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { deriveProvenance, provenanceApprovalError } from "@/lib/question-provenance";
@@ -278,6 +279,7 @@ export async function POST(req: Request) {
                         correctAnswer,
                         explanation,
                         tags: Array.isArray(q.tags) ? q.tags : [],
+                        ...pastPaperFields(Array.isArray(q.tags) ? q.tags : []),
                         type,
                         difficulty: mapDifficulty(q.difficulty),
                         subject: q.subject || "Mathematics",
