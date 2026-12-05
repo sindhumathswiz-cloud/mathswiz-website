@@ -41,8 +41,17 @@ Start-ScheduledTask -TaskName 'Mathswiz Live Site'; Start-ScheduledTask -TaskNam
 While plugged in, the PC is set never to sleep (`powercfg /change standby-timeout-ac 0`; it was 5 minutes) and never
 to turn the screen off (`powercfg /change monitor-timeout-ac 0`; it was 5 minutes). Both are needed. This laptop
 uses Modern Standby, so when the screen turns off on its own, the laptop goes into standby and the site goes offline.
-Turning the brightness down is fine. On battery it still sleeps after 3 minutes, so keep it plugged in and the lid
-open; closing the lid or pressing the power button also puts it into standby.
+Turning the brightness down is fine. Closing the lid does nothing, plugged in or not
+(`powercfg /setacvalueindex` and `/setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0`; it was Sleep plugged in
+and Hibernate on battery).
+
+On battery it also stays awake with the screen on (`powercfg /change standby-timeout-dc 0` and
+`monitor-timeout-dc 0`; both were 3 minutes), so a power cut no longer takes the site offline while the battery lasts,
+provided the router has power too. When the battery is critically low Windows still hibernates (the critical-battery
+action is left at Hibernate), which stops the site but protects the laptop. Before this change, running on battery
+took the site down twice: about 39 hours on 26–27 Nov 2026, and from 29 Nov 23:51 to 5 Dec 15:46, when it switched to
+battery (a power cut or an unplugged charger) and slept until power came back. Pressing the power button still puts it
+into standby.
 
 ## Database backups
 
