@@ -25,11 +25,8 @@ export async function POST() {
                         }
                     },
                     stats: {
-                        items: [
-                            { label: "Students", value: "10,000+" },
-                            { label: "Success Rate", value: "98%" },
-                            { label: "Study Hours", value: "50k+" }
-                        ],
+                        // Empty: the homepage shows live counts until real figures are entered.
+                        items: [],
                         style: {
                             backgroundColor: "#f9fafb",
                             textColor: "#111827",

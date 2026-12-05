@@ -59,20 +59,17 @@ export async function seedSitePagesAction() {
     const defaultSchema = {
         hero: { 
             isVisible: true, 
-            badge: "India's #1 Math Learning Platform", 
-            title: "Master Mathematics Without the Fear.", 
-            subtitle: "Empowering students with AI-driven insights, flawless mathematics, and expert guidance. Join thousands cracking CBSE Boards, NDA, and CUET.", 
-            primaryButton: { text: "Start Learning Free", link: "/signup" }, 
-            heroImage: "https://images.unsplash.com/photo-1632516643720-e7f5d7d6eca8?q=80&w=800&auto=format&fit=crop",
+            badge: "Class 11 · Class 12 · Maths",
+            title: "Class 11 & 12 maths, taught by Sindhu.",
+            subtitle: "Small batches for the CBSE boards, JEE, NDA and CUET, with your textbooks, practice, tests and progress together in one app.",
+            primaryButton: { text: "Join a batch", link: "/register" },
             style: { backgroundColor: "#ffffff", titleColor: "#111827", titleFontSize: "48px", titleFontFamily: "Inter" } 
         },
         testimonialsBlock: {
             isVisible: true,
             title: "Success Stories",
-            testimonials: [
-                { id: "t1", name: "Rahul S.", quote: "This changed my life! The mock tests are exactly like the real NDA exam.", photoUrl: "/boy.png" },
-                { id: "t2", name: "Priya M.", quote: "I scored 98 in my CBSE boards thanks to Sindhu Ma'am's clear explanations.", photoUrl: "/girl.png" }
-            ],
+            // Only real students' words belong here; the homepage hides the section while it is empty.
+            testimonials: [],
             style: { backgroundColor: "#ffffff", titleColor: "#111827", cardBgColor: "#f3f4f6" }
         },
         footer: {

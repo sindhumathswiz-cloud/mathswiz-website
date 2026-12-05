@@ -19,35 +19,29 @@ export async function seedSiteData() {
 
     const defaultHomeContent = {
         hero: {
-            title: "Master Mathematics Without the Fear.",
-            subtitle: "Empowering students with AI-driven insights, flawless mathematics, and expert guidance. Join thousands cracking CBSE Boards, NDA, and CUET.",
-            ctaText: "Start Learning Free",
-            ctaLink: "/signup",
-            imageUrl: "https://images.unsplash.com/photo-1632516643720-e7f5d7d6eca8?q=80&w=800&auto=format&fit=crop",
+            title: "Class 11 & 12 maths, taught by Sindhu.",
+            subtitle: "Small batches for the CBSE boards, JEE, NDA and CUET, with your textbooks, practice, tests and progress together in one app.",
+            ctaText: "Join a batch",
+            ctaLink: "/register",
             showBadge: true,
-            badgeText: "India's #1 Math Learning Platform"
+            badgeText: "Class 11 · Class 12 · Maths"
         },
-        stats: [
-            { label: "Students", value: "10,000+" },
-            { label: "Success Rate", value: "98%" },
-            { label: "Study Hours", value: "50k+" }
-        ],
+        // Left empty: the homepage shows live counts (questions, textbooks) until real figures are entered.
+        stats: [],
         features: [
             { title: "Doubt Buddy AI", description: "Get answers to any math problem instantly with our intelligent companion.", icon: "Sparkles" },
             { title: "Adaptive Practice", description: "Questions that adapt to your skill level for maximum growth.", icon: "Target" },
             { title: "Expert Support", description: "Direct access to Sindhu Mam's world-class teaching methodology.", icon: "Users" }
         ],
-        testimonials: [
-            { id: "t1", name: "Rahul S.", role: "Class 12 Student", comment: "This changed my life! The mock tests are exactly like the real NDA exam.", avatar: "/boy.png" },
-            { id: "t2", name: "Priya M.", role: "JEE Aspirant", comment: "I scored 98 in my CBSE boards thanks to Sindhu Ma'am's clear explanations.", avatar: "/girl.png" }
-        ],
+        // Only real students' words, added in the website editor; the homepage hides the section while empty.
+        testimonials: [],
         faq: [
             { question: "How do I join a batch?", answer: "Go to your dashboard and enter the batch code provided by your teacher." },
             { question: "Is the Doubt Buddy available 24/7?", answer: "Yes! Our AI tutor is always online to help you with your math problems." }
         ],
         footer: {
             about: "Empowering students through AI-driven mathematics coaching.",
-            contact: { address: "123 Education Lane", phone: "+91 98765 43210", email: "info@mathswiz.com" }
+            contact: { address: "Greenwood Residency, Yapral, Secunderabad, Telangana 500087", phone: "+91 8919057248 / +91 9434289963", email: "sindhu.mathswiz@gmail.com" }
         }
     };
 

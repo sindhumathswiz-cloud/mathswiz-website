@@ -1,40 +1,64 @@
 import React from 'react';
 import prisma from '@/lib/prisma';
-import HomePageClient from '@/components/home/HomePageClient';
+import HomePageClient, { type HomeFacts } from '@/components/home/HomePageClient';
+
+// Counts and batches change as content is published and batches open, so the page is built for each visit.
+export const dynamic = 'force-dynamic';
+
+/**
+ * A batch name carries its academic year ("XI Panache 26-27", "XII Excellence ( 2026-27 )"). It is open when that
+ * year is the current one or later; a name without a year counts as open. The academic year starts in April.
+ */
+function academicYear(name: string): { start: number; label: string } | null {
+  const match = name.match(/(20)?(\d{2})\s*[-–]\s*(20)?(\d{2})/);
+  if (!match) return null;
+  const start = 2000 + Number(match[2]);
+  return { start, label: `${start}–${String(start + 1).slice(2)}` };
+}
+
+function classFromName(name: string): string | null {
+  if (/^\s*XII\b/i.test(name)) return 'Class 12';
+  if (/^\s*XI\b/i.test(name)) return 'Class 11';
+  return null;
+}
+
+async function loadHomeFacts(): Promise<HomeFacts | undefined> {
+  try {
+    const now = new Date();
+    const currentStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+    const [approvedQuestions, publishedBooks, batches] = await Promise.all([
+      prisma.question.count({ where: { status: 'APPROVED' } }),
+      prisma.book.count({ where: { isActive: true, smartbookPublishedAt: { not: null } } }),
+      prisma.batch.findMany({ select: { name: true, class: true }, orderBy: { name: 'asc' } }),
+    ]);
+    const openBatches = batches
+      .filter((b) => !/^\s*e2e\b/i.test(b.name))
+      .map((b) => ({ batch: b, year: academicYear(b.name) }))
+      .filter(({ year }) => !year || year.start >= currentStart)
+      .map(({ batch, year }) => ({
+        // "XII Excellence ( 2026-27 )" reads as "XII Excellence" on the card, with the year shown beside it.
+        name: batch.name.replace(/\(?\s*(20)?\d{2}\s*[-–]\s*(20)?\d{2}\s*\)?/, '').trim(),
+        classLabel: batch.class || classFromName(batch.name),
+        year: year?.label ?? null,
+      }));
+    return { approvedQuestions, publishedBooks, openBatches };
+  } catch (error) {
+    // The homepage must still show if the database is briefly unreachable; the counts and batches are left out.
+    console.error('Homepage facts unavailable:', error instanceof Error ? error.message : error);
+    return undefined;
+  }
+}
 
 export default async function Home() {
-  const homePage = await prisma.sitePage.findUnique({
-    where: { slug: 'home' }
-  });
+  const [homePage, facts] = await Promise.all([
+    prisma.sitePage.findUnique({ where: { slug: 'home' } }).catch(() => null),
+    loadHomeFacts(),
+  ]);
 
-  const baseDefaults = {
-    hero: {
-      isVisible: true,
-      badge: "India's #1 Math Learning Platform",
-      title: "Master Mathematics Without the Fear.",
-      subtitle: "Join thousands of students cracking CBSE Boards, NDA, and CUET with our result-driven approach.",
-      primaryButton: { text: "Start Learning Free", link: "/register" },
-      heroImage: "https://images.unsplash.com/photo-1632516643720-e7f5d7d6eca8?q=80&w=800&auto=format&fit=crop"
-    },
-    testimonialsBlock: {
-      isVisible: true,
-      title: "Success Stories",
-      testimonials: [
-        { id: "t1", name: "Aarav Sharma", quote: "Sindhu ma'am's shortcut techniques for calculus saved me at least 15 minutes in the NDA math paper.", photoUrl: "/boy.png" },
-        { id: "t2", name: "Priya Patel", quote: "I was struggling with 3D Geometry before joining. The visual resources completely changed my perspective.", photoUrl: "/girl.png" }
-      ]
-    }
-  };
-
-  // Keep the page CMS-editable, while retaining a complete public homepage
-  // before the home record has been configured.
+  // Text set in the admin's website editor overrides the homepage's own defaults. Testimonials appear only when
+  // real ones have been added there.
   const dbContent = homePage?.content as any || {};
-  const resolvedContent = {
-    ...baseDefaults,
-    ...dbContent,
-    hero: { ...baseDefaults.hero, ...(dbContent.hero || {}) },
-  };
   const globalSettings = (homePage as any)?.globalSettings || {};
 
-  return <HomePageClient content={resolvedContent} globalSettings={globalSettings} />;
+  return <HomePageClient content={dbContent} globalSettings={globalSettings} facts={facts} />;
 }
