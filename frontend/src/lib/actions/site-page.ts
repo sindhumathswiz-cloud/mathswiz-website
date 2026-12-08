@@ -61,7 +61,7 @@ export async function seedSitePagesAction() {
             isVisible: true, 
             badge: "Class 11 · Class 12 · Maths",
             title: "Class 11 & 12 maths, taught by Sindhu.",
-            subtitle: "Small batches for the CBSE boards, JEE, NDA and CUET, with your textbooks, practice, tests and progress together in one app.",
+            subtitle: "Small batches for the CBSE boards, JEE, NDA and CUET, with past papers, practice, tests and progress together in one app.",
             primaryButton: { text: "Join a batch", link: "/register" },
             style: { backgroundColor: "#ffffff", titleColor: "#111827", titleFontSize: "48px", titleFontFamily: "Inter" } 
         },

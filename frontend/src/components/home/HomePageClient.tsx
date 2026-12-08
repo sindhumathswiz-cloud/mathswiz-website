@@ -26,7 +26,7 @@ interface HomePageClientProps { content?: any; globalSettings?: any; isPreview?:
 const EXAMS = ['CBSE boards', 'JEE Main & Advanced', 'NDA', 'CUET'];
 
 const defaultFeatures = [
-  { Icon: BookOpen, title: 'Your textbook, page by page', description: 'Read the class books inside the app and work on any page with the whiteboard, just as in class.' },
+  { Icon: BookOpen, title: 'Real past papers', description: 'Board and entrance questions by year and chapter, with their solutions. Build your own timed test from them.' },
   { Icon: ClipboardCheck, title: 'Practice and mock tests', description: 'Chapter practice, a timed practice arena and full mock tests, marked the moment you finish.' },
   { Icon: MessageCircleQuestion, title: 'Doubts, any time', description: 'Ask the doubt helper while you study, or send the question to Sindhu.' },
   { Icon: NotebookPen, title: 'A notebook of your mistakes', description: 'Every wrong answer is saved, so revision starts with what you actually got wrong.' },
@@ -37,7 +37,7 @@ const defaultFeatures = [
 const reasons = [
   { title: 'One teacher, from the first class to the exam', description: 'Sindhu teaches every class in your batch, and her dashboard shows her which topics each student is stuck on.' },
   { title: 'Practice for the exam you are sitting', description: 'Boards, JEE, NDA and CUET ask in different ways. Practice and tests follow the paper you are preparing for.' },
-  { title: 'Nothing lost between class and home', description: 'The book pages, practice, tests and doubts from class are all in the app, so you carry on exactly where class left off.' },
+  { title: 'Nothing lost between class and home', description: 'Practice, tests, recorded classes and doubts are all in the app, so you carry on exactly where class left off.' },
 ];
 
 const faqs = [
@@ -70,7 +70,7 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
   const ctaStyle = brand ? { backgroundColor: brand, color: '#fff' } : undefined;
 
   const title = hero.title || 'Class 11 & 12 maths, taught by Sindhu.';
-  const subtitle = hero.subtitle || 'Small batches for the CBSE boards, JEE, NDA and CUET, with your textbooks, practice, tests and progress together in one app.';
+  const subtitle = hero.subtitle || 'Small batches for the CBSE boards, JEE, NDA and CUET, with past papers, practice, tests and progress together in one app.';
   const badge = hero.badgeText || hero.badge || 'Class 11 · Class 12 · Maths';
   const ctaText = hero.ctaText || hero.primaryButton?.text || 'Join a batch';
   const requestedCtaLink = hero.ctaLink || hero.primaryButton?.link || '/register';
@@ -95,7 +95,7 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
     ? teacher.bio.split(/\n\s*\n/)
     : [
         'I teach mathematics to Class 11 and 12 students preparing for their CBSE boards, JEE Main and Advanced, NDA and CUET.',
-        'Each batch learns together with me. Everything we cover, from your textbook pages to practice, tests and doubts, is in this app, so you can pick up exactly where class left off.',
+        'Each batch learns together with me. Practice, tests, recorded classes and doubts are all in this app, so you can pick up exactly where class left off.',
       ];
   const teacherName: string = teacher.name || 'Sindhu Nair';
   const initials = teacherName.split(/\s+/).map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -191,7 +191,7 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
                     <h3 className={`${slab.className} text-2xl font-bold`}>{batch.name}</h3>
                     <ul className="mt-4 flex-1 space-y-2 text-slate-600 dark:text-slate-300">
                       <li>Taught by Sindhu</li>
-                      <li>Textbooks, practice and tests in the app</li>
+                      <li>Past papers, practice and tests in the app</li>
                       <li>Progress parents can see</li>
                     </ul>
                     <Link href={ctaLink} style={ctaStyle} className="mt-6 inline-flex items-center justify-center gap-2 rounded-md bg-amber-400 px-5 py-3 text-sm font-bold uppercase tracking-wider text-slate-900 transition hover:bg-amber-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500">
