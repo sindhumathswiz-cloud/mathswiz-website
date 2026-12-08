@@ -339,9 +339,11 @@ describe('choosing providers and counting usage', () => {
     mockGenerateContent.mockRejectedValue(new Error('[429 Too Many Requests] Generate content requests per day limit exceeded on Free Tier'));
     fetchOk(VALID_ONE_QUESTION);
     fetchOk(VALID_ONE_QUESTION);
-    const { structureQuestions } = await import('./structure-questions');
+    const { structureQuestions, geminiDailyLimitReached } = await import('./structure-questions');
 
+    expect(geminiDailyLimitReached()).toBe(false);
     await structureQuestions('page one');
+    expect(geminiDailyLimitReached()).toBe(true);
     const geminiAttempts = mockGenerateContent.mock.calls.length;
     expect(geminiAttempts).toBeGreaterThan(0);
     await structureQuestions('page two');
@@ -354,9 +356,10 @@ describe('choosing providers and counting usage', () => {
     mockGenerateContent.mockRejectedValue(new Error('Gemini network error'));
     fetchOk(VALID_ONE_QUESTION);
     fetchOk(VALID_ONE_QUESTION);
-    const { structureQuestions } = await import('./structure-questions');
+    const { structureQuestions, geminiDailyLimitReached } = await import('./structure-questions');
 
     await structureQuestions('page one');
+    expect(geminiDailyLimitReached()).toBe(false);
     const geminiAttempts = mockGenerateContent.mock.calls.length;
     await structureQuestions('page two');
     expect(mockGenerateContent.mock.calls.length).toBe(geminiAttempts * 2);

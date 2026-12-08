@@ -26,6 +26,8 @@
  * stopped. A page that every language model failed on is left FAILED and its Mathpix read kept, so a later run retries
  * it without paying Mathpix again. Each batch's result is printed as it finishes, with the Mathpix reads and model
  * requests so far. The models asked, and their order, come from QB_STRUCTURE_PROVIDERS (lib/structure-questions).
+ * With QB_STRUCTURE_PROVIDERS=gemini (free only), the run stops as soon as Gemini says its daily free allowance is
+ * used up, rather than reading further pages it cannot structure; the pages it did not reach stay for the next run.
  */
 import { parse } from 'dotenv';
 import { existsSync, readFileSync } from 'node:fs';
@@ -80,7 +82,8 @@ async function main() {
   const { runExtractQuestionsBatch, SUPERSEDED_BY_REREAD_TAG } = await import('../src/lib/extract-questions-batch');
   const { recordAuditLog } = await import('../src/lib/audit-log');
   const { mathpixRequests } = await import('../src/lib/extract-book-page');
-  const { structureUsage, structureProviders } = await import('../src/lib/structure-questions');
+  const { structureUsage, structureProviders, geminiDailyLimitReached } = await import('../src/lib/structure-questions');
+  const onlyGemini = structureProviders().every((p) => p.name === 'gemini');
   console.log(`${stamp()} Models asked, in order: ${structureProviders().map((p) => p.name).join(', ')}${MATHPIX_BUDGET != null ? `; Mathpix budget ${MATHPIX_BUDGET} page reads` : ''}`);
 
   const usageLine = () => {
@@ -89,10 +92,10 @@ async function main() {
     return `Mathpix ${mathpixRequests()} reads; ${models || 'no model requests'}`;
   };
   const summaries: string[] = [];
-  let budgetReached = false;
+  let stopReason: string | null = null;
 
   for (const BOOK_ID of BOOK_IDS) {
-    if (budgetReached) break;
+    if (stopReason) break;
     const book = await prisma.book.findUnique({ where: { id: BOOK_ID }, select: { id: true, title: true, className: true } });
     if (!book) throw new Error(`No book ${BOOK_ID} in the staging database`);
     const startedAt = new Date();
@@ -137,7 +140,7 @@ async function main() {
       let start = FROM;
       while (start <= to) {
         if (MATHPIX_BUDGET != null && mathpixRequests() + BATCH_SIZE > MATHPIX_BUDGET) {
-          budgetReached = true;
+          stopReason = 'stopped at the Mathpix budget';
           console.log(`${stamp()} Stopping before page ${start}: the next batch could take Mathpix past its budget of ${MATHPIX_BUDGET} page reads (${mathpixRequests()} used).`);
           break;
         }
@@ -159,8 +162,13 @@ async function main() {
         console.log(`${stamp()} ${passName} p${batch.startPage}-${batch.endPage}: +${batch.saved} saved, ${batch.duplicates} duplicates` +
           `${batch.failures.length ? `, FAILED ${batch.failures.join(' | ').slice(0, 300)}` : ''}   [total ${totals.saved} saved over ${totals.pages} pages; ${usageLine()}]`);
         start = batch.endPage + 1;
+        if (onlyGemini && geminiDailyLimitReached()) {
+          stopReason = "stopped at Gemini's daily free allowance";
+          console.log(`${stamp()} Stopping after page ${batch.endPage}: Gemini's daily free allowance is used up. Run the same command again after it resets to carry on.`);
+          break;
+        }
       }
-      if (budgetReached) break;
+      if (stopReason) break;
     }
 
     const failed = await prisma.documentPage.count({ where: { documentId: run.sourceDocumentId, pageNumber: { gte: FROM, lte: to }, status: 'FAILED' } });
@@ -172,7 +180,7 @@ async function main() {
     summaries.push(`${book.title} (${book.className}): ${totals.pages} pages read this run, ${fromImages}/${run.totalPages} done from their images, ${newDrafts} new drafts, ${failed} pages failed`);
   }
 
-  console.log(`\n${stamp()} Summary${budgetReached ? ' (stopped at the Mathpix budget)' : ''}:\n  ${summaries.join('\n  ')}\n  ${usageLine()}`);
+  console.log(`\n${stamp()} Summary${stopReason ? ` (${stopReason})` : ''}:\n  ${summaries.join('\n  ')}\n  ${usageLine()}`);
   await prisma.$disconnect();
 }
 

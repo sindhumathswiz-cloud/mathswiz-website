@@ -104,6 +104,11 @@ let geminiDailyLimitUntil = 0;
 const GEMINI_DAILY_LIMIT_PAUSE_MS = 60 * 60_000;
 const isDailyLimitError = (e: unknown) => /per day|PerDay/i.test(e instanceof Error ? e.message : String(e));
 
+/** True once every Gemini key and model has refused for its daily free allowance (and until the pause above ends). */
+export function geminiDailyLimitReached(): boolean {
+  return Date.now() < geminiDailyLimitUntil;
+}
+
 // PRIMARY: Gemini 3.5 Flash with model + key rotation (large free-tier quota).
 async function callGemini(prompt: string): Promise<string> {
   const keys = geminiKeys();
