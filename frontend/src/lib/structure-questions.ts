@@ -98,11 +98,21 @@ function geminiKeys(): string[] {
 // Newest GA flash first; fall back to the prior GA flash if a key/model is busy.
 const GEMINI_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash'];
 
+// When every key and model has used up its daily free allowance, Gemini is not asked again until this time: each page
+// would otherwise spend several refused requests before reaching the next provider.
+let geminiDailyLimitUntil = 0;
+const GEMINI_DAILY_LIMIT_PAUSE_MS = 60 * 60_000;
+const isDailyLimitError = (e: unknown) => /per day|PerDay/i.test(e instanceof Error ? e.message : String(e));
+
 // PRIMARY: Gemini 3.5 Flash with model + key rotation (large free-tier quota).
 async function callGemini(prompt: string): Promise<string> {
   const keys = geminiKeys();
   if (keys.length === 0) throw new Error('No GEMINI_API_KEY configured');
+  if (Date.now() < geminiDailyLimitUntil) {
+    throw new Error(`Gemini's daily free allowance is used up; not asking it again until ${new Date(geminiDailyLimitUntil).toLocaleTimeString()}`);
+  }
   let lastErr: unknown;
+  let allDailyLimit = true;
   for (const modelName of GEMINI_MODELS) {
     for (const key of keys) {
       try {
@@ -112,7 +122,11 @@ async function callGemini(prompt: string): Promise<string> {
           generationConfig: { responseMimeType: 'application/json', temperature: 0 },
         });
         const result = await Promise.race([
-          model.generateContent(prompt).then(r => r.response.text()),
+          model.generateContent(prompt).then((r) => {
+            const meta = (r.response as { usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } }).usageMetadata;
+            recordTokens('gemini', meta?.promptTokenCount, meta?.candidatesTokenCount);
+            return r.response.text();
+          }),
           new Promise<never>((_, reject) =>
             setTimeout(() => reject(new Error('Gemini request timed out after 60s')), 60000)
           ),
@@ -120,9 +134,11 @@ async function callGemini(prompt: string): Promise<string> {
         return result;
       } catch (e) {
         lastErr = e;
+        if (!isDailyLimitError(e)) allDailyLimit = false;
       }
     }
   }
+  if (lastErr && allDailyLimit) geminiDailyLimitUntil = Date.now() + GEMINI_DAILY_LIMIT_PAUSE_MS;
   throw lastErr ?? new Error('Gemini failed');
 }
 
@@ -151,6 +167,7 @@ async function callGroq(prompt: string): Promise<string> {
       throw new Error(`Groq error: ${err.error?.message || response.statusText}`);
     }
     const data = await response.json();
+    recordTokens('groq', data.usage?.prompt_tokens, data.usage?.completion_tokens);
     return messageText(data.choices?.[0]?.message?.content);
   } finally {
     clearTimeout(timeout);
@@ -162,7 +179,8 @@ async function callGroq(prompt: string): Promise<string> {
 async function callMistral(prompt: string): Promise<string> {
   if (!process.env.MISTRAL_API_KEY) throw new Error('MISTRAL_API_KEY not set');
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 60000);
+  // Longer than the others: Mistral Large has been seen to take over a minute on a dense page.
+  const timeout = setTimeout(() => controller.abort(), 120000);
   try {
     const response = await fetch('https://api.mistral.ai/v1/chat/completions', {
       method: 'POST',
@@ -183,17 +201,59 @@ async function callMistral(prompt: string): Promise<string> {
       throw new Error(`Mistral error: ${err.error?.message || err.message || response.statusText}`);
     }
     const data = await response.json();
+    recordTokens('mistral', data.usage?.prompt_tokens, data.usage?.completion_tokens);
     return messageText(data.choices?.[0]?.message?.content);
   } finally {
     clearTimeout(timeout);
   }
 }
 
-const PROVIDERS: Array<{ name: string; call: (prompt: string) => Promise<string> }> = [
+type Provider = { name: string; call: (prompt: string) => Promise<string> };
+
+const ALL_PROVIDERS: Provider[] = [
   { name: 'gemini', call: callGemini },
   { name: 'groq', call: callGroq },
   { name: 'mistral', call: callMistral },
 ];
+
+/**
+ * The providers asked, in order. QB_STRUCTURE_PROVIDERS picks and orders them by name ("gemini,mistral" leaves Groq
+ * out); unset or empty keeps the full default chain. An unknown name is refused rather than dropped, so a typo cannot
+ * quietly leave a run with fewer providers than intended.
+ */
+export function structureProviders(): Provider[] {
+  const names = (process.env.QB_STRUCTURE_PROVIDERS || '').split(',').map((n) => n.trim().toLowerCase()).filter(Boolean);
+  if (names.length === 0) return ALL_PROVIDERS;
+  return names.map((name) => {
+    const provider = ALL_PROVIDERS.find((p) => p.name === name);
+    if (!provider) throw new Error(`QB_STRUCTURE_PROVIDERS names an unknown provider "${name}" (known: ${ALL_PROVIDERS.map((p) => p.name).join(', ')})`);
+    return provider;
+  });
+}
+
+/** Requests and tokens per provider since the process started, so a long run can report what it spent. */
+export interface ProviderUsage { calls: number; failures: number; promptTokens: number; completionTokens: number }
+const usage: Record<string, ProviderUsage> = {};
+function usageFor(name: string): ProviderUsage {
+  return (usage[name] ??= { calls: 0, failures: 0, promptTokens: 0, completionTokens: 0 });
+}
+function recordTokens(name: string, prompt?: number, completion?: number) {
+  const u = usageFor(name);
+  u.promptTokens += Number(prompt) || 0;
+  u.completionTokens += Number(completion) || 0;
+}
+export function structureUsage(): Record<string, ProviderUsage> {
+  return JSON.parse(JSON.stringify(usage));
+}
+async function callProvider(provider: Provider, prompt: string): Promise<string> {
+  usageFor(provider.name).calls++;
+  try {
+    return await provider.call(prompt);
+  } catch (e) {
+    usageFor(provider.name).failures++;
+    throw e;
+  }
+}
 
 export interface StructureQuestionsOptions {
   /**
@@ -218,11 +278,12 @@ export async function structureQuestions(rawText: string, opts: StructureQuestio
   // unparseable content it returned. Only used if every provider fails --
   // see the throw at the bottom of this function.
   const attempts: string[] = [];
+  const providers = structureProviders();
 
-  for (const provider of PROVIDERS) {
+  for (const provider of providers) {
     let content: string;
     try {
-      content = await provider.call(prompt);
+      content = await callProvider(provider, prompt);
     } catch (e) {
       // Hard failure (network/auth/timeout/no key/rate-limit) -- try the next provider.
       attempts.push(`${provider.name} threw: ${e instanceof Error ? e.message : String(e)}`);
@@ -294,7 +355,7 @@ export async function structureQuestions(rawText: string, opts: StructureQuestio
   // up as a visible failure to investigate rather than a quiet "0 detected"
   // that looks identical to a real empty page.
   throw new Error(
-    `structureQuestions: all ${PROVIDERS.length} providers failed to produce usable JSON for this page. ` +
+    `structureQuestions: all ${providers.length} providers failed to produce usable JSON for this page. ` +
     attempts.map((a, i) => `[${i + 1}] ${a}`).join(' | ')
   );
 }
@@ -311,9 +372,9 @@ export async function structureQuestions(rawText: string, opts: StructureQuestio
 export async function completeJsonPrompt(prompt: string, isUsable: (reply: string) => boolean): Promise<{ content: string; provider: string }> {
   const attempts: string[] = [];
   let lastReply: { content: string; provider: string } | null = null;
-  for (const provider of PROVIDERS) {
+  for (const provider of structureProviders()) {
     try {
-      const content = await provider.call(prompt);
+      const content = await callProvider(provider, prompt);
       lastReply = { content, provider: provider.name };
       if (isUsable(content)) return lastReply;
       attempts.push(`${provider.name} returned an unusable reply`);

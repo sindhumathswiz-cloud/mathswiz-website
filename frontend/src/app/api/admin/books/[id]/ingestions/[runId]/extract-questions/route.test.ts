@@ -226,7 +226,33 @@ describe('POST /api/admin/books/[id]/ingestions/[runId]/extract-questions', () =
     expect(getPageRawText).toHaveBeenCalledWith(expect.objectContaining({ readFromImage: true }));
   });
 
-  it('skips a question that is an approved question of the same book read again, but saves a look-alike with other numbers', async () => {
+  it('on a book read from its page images, also picks pages done earlier from the PDF text layer, but not pages already read from their image', async () => {
+    bookIngestionRun.findFirst.mockResolvedValue({ id: 'run-1', sourceDocumentId: 'doc-1', totalPages: 2, extractedQuestions: 0, reviewRequired: 0, providerConfig: { readFromPageImages: true } });
+    documentPage.findMany.mockResolvedValue([]);
+
+    const { POST } = await import('./route');
+    await POST(post({ startPage: 1 }), { params });
+
+    expect(documentPage.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({
+        OR: [
+          { status: { not: 'COMPLETED' } },
+          { status: 'COMPLETED', OR: [{ ocrProvider: null }, { ocrProvider: { not: 'MATHPIX_OCR' } }] },
+        ],
+      }),
+    }));
+  });
+
+  it('on a book read from its PDF text layer, picks only pages not done yet', async () => {
+    documentPage.findMany.mockResolvedValue([]);
+
+    const { POST } = await import('./route');
+    await POST(post({ startPage: 1 }), { params });
+
+    expect(documentPage.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ status: { not: 'COMPLETED' } }) }));
+  });
+
+  it('skips a question the book already has (here a draft from an earlier read) read again, but saves a look-alike with other numbers', async () => {
     documentPage.findMany.mockResolvedValue([
       { id: 'page-5', pageNumber: 5, nativeText: 'text', pageImagePath: '/p5.png', processedImagePath: null, layoutData: null },
     ]);
@@ -238,15 +264,15 @@ describe('POST /api/admin/books/[id]/ingestions/[runId]/extract-questions', () =
       // Reads almost the same but is a different question: different numbers.
       { question: { ...base, questionContent: 'If $A = \\{5, 6, 8\\}$, find $P(A)$, the power set of A.' }, contentHash: 'hash-other', qaIssues: [] },
     ]);
-    question.findMany.mockImplementation(async ({ where }: { where: { status?: string } }) => (
-      where.status === 'APPROVED' ? [{ id: 'approved-1', content: 'If A={5,6,7}, find P(A), the power set of A.' }] : []
+    question.findMany.mockImplementation(async ({ where }: { where: { sourcePageStart?: unknown } }) => (
+      where.sourcePageStart ? [{ id: 'draft-1', content: 'If A={5,6,7}, find P(A), the power set of A.' }] : []
     ));
 
     const { POST } = await import('./route');
     const data = await ((await POST(post({ startPage: 5 }), { params })) as Response).json();
 
     expect(question.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { bookId: 'book-1', status: 'APPROVED', sourcePageStart: { gte: 2, lte: 8 } },
+      where: { bookId: 'book-1', status: { not: 'ARCHIVED' }, sourcePageStart: { gte: 2, lte: 8 } },
     }));
     expect(question.create).toHaveBeenCalledTimes(1);
     expect(question.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ contentHash: 'hash-other' }) }));

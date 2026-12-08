@@ -110,6 +110,13 @@ function imageMime(filePath: string): string {
   return 'image/jpeg';
 }
 
+// Mathpix page reads requested since the process started (each one is billed), so a long run can report and cap
+// what it spends.
+let mathpixRequestCount = 0;
+export function mathpixRequests(): number {
+  return mathpixRequestCount;
+}
+
 // Exported for reuse beyond whole-page OCR -- the PDF snip-and-paste tool
 // (PageSnipTool.tsx / .../pages/[pageNumber]/snip/route.ts) OCRs a small
 // cropped region the exact same way; this function doesn't care whether the
@@ -141,6 +148,7 @@ export async function ocrPageWithMathpix(imagePath: string, imageSize?: { width?
     // saved/duplicate/needsReview counts, not per-page failures).
     include_line_data: true,
   }));
+  mathpixRequestCount++;
   const response = await fetch('https://api.mathpix.com/v3/text', {
     method: 'POST',
     headers: { app_id: process.env.MATHPIX_APP_ID, app_key: process.env.MATHPIX_APP_KEY },

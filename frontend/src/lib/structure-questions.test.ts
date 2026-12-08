@@ -295,3 +295,85 @@ describe('messageText', () => {
     expect(messageText({ text: 'x' })).toBe('');
   });
 });
+
+describe('choosing providers and counting usage', () => {
+  const originalEnv = { ...process.env };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // A fresh copy of the module each time: it remembers usage and a used-up Gemini allowance for the whole process.
+    vi.resetModules();
+    process.env.GEMINI_API_KEY = 'gemini-key';
+    process.env.GROQ_API_KEY = 'groq-key';
+    process.env.MISTRAL_API_KEY = 'mistral-key';
+  });
+
+  afterEach(() => {
+    process.env = { ...originalEnv };
+    mockGenerateContent.mockReset();
+    vi.resetModules();
+  });
+
+  it('asks only the providers QB_STRUCTURE_PROVIDERS names, in that order, leaving Groq out', async () => {
+    process.env.QB_STRUCTURE_PROVIDERS = 'gemini, mistral';
+    geminiThrows();
+    fetchOk(VALID_ONE_QUESTION); // Mistral, straight after Gemini
+    const { structureQuestions, structureProviders } = await import('./structure-questions');
+
+    expect(structureProviders().map((p) => p.name)).toEqual(['gemini', 'mistral']);
+    const result = await structureQuestions('page text');
+    expect(result).toHaveLength(1);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch.mock.calls[0][0]).toBe('https://api.mistral.ai/v1/chat/completions');
+  });
+
+  it('keeps the full default chain when the setting is unset, and refuses an unknown provider name', async () => {
+    const { structureProviders } = await import('./structure-questions');
+    expect(structureProviders().map((p) => p.name)).toEqual(['gemini', 'groq', 'mistral']);
+    process.env.QB_STRUCTURE_PROVIDERS = 'gemini,mistrall';
+    expect(() => structureProviders()).toThrow(/unknown provider "mistrall"/);
+  });
+
+  it('stops asking Gemini once its daily free allowance is used up, going straight to the next provider', async () => {
+    process.env.QB_STRUCTURE_PROVIDERS = 'gemini,mistral';
+    mockGenerateContent.mockRejectedValue(new Error('[429 Too Many Requests] Generate content requests per day limit exceeded on Free Tier'));
+    fetchOk(VALID_ONE_QUESTION);
+    fetchOk(VALID_ONE_QUESTION);
+    const { structureQuestions } = await import('./structure-questions');
+
+    await structureQuestions('page one');
+    const geminiAttempts = mockGenerateContent.mock.calls.length;
+    expect(geminiAttempts).toBeGreaterThan(0);
+    await structureQuestions('page two');
+    expect(mockGenerateContent.mock.calls.length).toBe(geminiAttempts);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps asking Gemini after an ordinary failure', async () => {
+    process.env.QB_STRUCTURE_PROVIDERS = 'gemini,mistral';
+    mockGenerateContent.mockRejectedValue(new Error('Gemini network error'));
+    fetchOk(VALID_ONE_QUESTION);
+    fetchOk(VALID_ONE_QUESTION);
+    const { structureQuestions } = await import('./structure-questions');
+
+    await structureQuestions('page one');
+    const geminiAttempts = mockGenerateContent.mock.calls.length;
+    await structureQuestions('page two');
+    expect(mockGenerateContent.mock.calls.length).toBe(geminiAttempts * 2);
+  });
+
+  it('counts each provider\'s requests, failures and tokens', async () => {
+    process.env.QB_STRUCTURE_PROVIDERS = 'gemini,mistral';
+    geminiThrows();
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: VALID_ONE_QUESTION } }], usage: { prompt_tokens: 1200, completion_tokens: 300 } }),
+    });
+    const { structureQuestions, structureUsage } = await import('./structure-questions');
+
+    await structureQuestions('page text');
+    const used = structureUsage();
+    expect(used.gemini).toMatchObject({ calls: 1, failures: 1 });
+    expect(used.mistral).toEqual({ calls: 1, failures: 0, promptTokens: 1200, completionTokens: 300 });
+  });
+});

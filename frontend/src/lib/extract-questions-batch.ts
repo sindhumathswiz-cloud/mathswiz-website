@@ -45,14 +45,15 @@ function respond(json: Record<string, unknown>, init?: { status?: number }): Ext
 export const SUPERSEDED_BY_REREAD_TAG = 'Superseded: book re-read from page images';
 
 /**
- * A newly read question this close to an APPROVED question of the same book filed within a few pages of it, with the
- * same numbers in it, is that question read again (the same question, OCR'd or worded a little differently), not a new
- * one: it is counted as a duplicate rather than saved as a draft beside the approved copy. A few pages, not just the
- * same page: questions read from the PDF text layer were sometimes filed two pages early, when an empty page's text
- * was held over and joined to the pages after it.
+ * A newly read question this close to a question the book already has (approved, draft or any other status but
+ * archived) filed within a few pages of it, with the same numbers in it, is that question read again (OCR'd or worded
+ * a little differently), not a new one: it is counted as a duplicate rather than saved as a second copy. This is what
+ * lets a book be read again from its page images while every question from the earlier read is kept. A few pages, not
+ * just the same page: questions read from the PDF text layer were sometimes filed two pages early, when an empty
+ * page's text was held over and joined to the pages after it.
  */
-const APPROVED_NEAR_COPY_SIMILARITY = 0.9;
-const APPROVED_NEAR_COPY_PAGES = 3;
+const EXISTING_NEAR_COPY_SIMILARITY = 0.9;
+const EXISTING_NEAR_COPY_PAGES = 3;
 
 /** { exam, year, session } naming an official paper, or null when the value isn't one. */
 function readPastPaper(value: unknown): { exam: PaperExam; year: number; session: string | null } | null {
@@ -300,6 +301,18 @@ export async function runExtractQuestionsBatch({ bookId: id, runId, body, actorI
     }
   }
 
+  // A book set to read from its page images is not done with a page until the page has been read that way: a page
+  // completed earlier from the PDF text layer is read again (its questions are kept; near-copies of them are skipped).
+  // So running the book again picks up exactly the pages not yet read from their image, and the ones that failed.
+  const notDone: Prisma.DocumentPageWhereInput = readFromPageImages
+    ? {
+        OR: [
+          { status: { not: 'COMPLETED' } },
+          { status: 'COMPLETED', OR: [{ ocrProvider: null }, { ocrProvider: { not: 'MATHPIX_OCR' } }] },
+        ],
+      }
+    : { status: { not: 'COMPLETED' } };
+
   const pageWindow = {
     gte: Math.max(1, requestedStart),
     ...(endPage != null ? { lte: endPage } : {}),
@@ -317,11 +330,11 @@ export async function runExtractQuestionsBatch({ bookId: id, runId, body, actorI
         : recoverableEmptyPages.length
           ? {
               OR: [
-                { status: { not: 'COMPLETED' as const } },
+                notDone,
                 { status: 'COMPLETED' as const, detectedQuestions: 0, pageNumber: { in: recoverableEmptyPages } },
               ],
             }
-          : { status: { not: 'COMPLETED' as const } }),
+          : notDone),
     },
     orderBy: { pageNumber: 'asc' },
     take: batchSize,
@@ -550,18 +563,18 @@ export async function runExtractQuestionsBatch({ bookId: id, runId, body, actorI
         });
         for (const e of existing) if (e.contentHash) seenHashes.add(e.contentHash);
       }
-      // Approved questions of this book filed on or near these pages: a question read again from a cleaner source (the
+      // Questions this book already has, filed on or near these pages: a question read again from a cleaner source (the
       // page image) comes out a little different, so its hash no longer matches.
-      const approvedNearby = structured.length > 0
+      const existingNearby = structured.length > 0
         ? ((await prisma.question.findMany({
-            where: { bookId: id, status: 'APPROVED', sourcePageStart: { gte: sourcePageStart - APPROVED_NEAR_COPY_PAGES, lte: sourcePageEnd + APPROVED_NEAR_COPY_PAGES } },
+            where: { bookId: id, status: { not: 'ARCHIVED' }, sourcePageStart: { gte: sourcePageStart - EXISTING_NEAR_COPY_PAGES, lte: sourcePageEnd + EXISTING_NEAR_COPY_PAGES } },
             select: { id: true, content: true },
           })) ?? []).map((q) => ({ ...toMatchable(q.id, q.content), content: q.content }))
         : [];
-      const isNearCopyOfApproved = (content: string) => {
-        if (approvedNearby.length === 0) return false;
+      const isNearCopyOfExisting = (content: string) => {
+        if (existingNearby.length === 0) return false;
         const candidate = toMatchable('new', content);
-        return approvedNearby.some((a) => dice(candidate.grams, a.grams) >= APPROVED_NEAR_COPY_SIMILARITY && sameNumbers(content, a.content));
+        return existingNearby.some((a) => dice(candidate.grams, a.grams) >= EXISTING_NEAR_COPY_SIMILARITY && sameNumbers(content, a.content));
       };
 
       // Which of this page's captured figures belong to which question. For
@@ -620,7 +633,7 @@ export async function runExtractQuestionsBatch({ bookId: id, runId, body, actorI
           }
           continue;
         }
-        if (isNearCopyOfApproved(question.questionContent)) {
+        if (isNearCopyOfExisting(question.questionContent)) {
           duplicateCount++;
           continue;
         }
