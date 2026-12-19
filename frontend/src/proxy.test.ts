@@ -99,6 +99,13 @@ describe("API authorization proxy", () => {
     expect(checkRateLimit).toHaveBeenCalledWith("user:student-1", tier);
   });
 
+  it("rate-limits the public enquiry form per address, like sign-up", async () => {
+    getToken.mockResolvedValue(null);
+    const { proxy } = await import("./proxy");
+    await proxy(new NextRequest("http://localhost/api/enquiries", { method: "POST", headers: { "cf-connecting-ip": "203.0.113.9" } }));
+    expect(checkRateLimit).toHaveBeenCalledWith("ip:203.0.113.9", "auth");
+  });
+
   it("fails safely when protection is unavailable for authentication", async () => {
     vi.stubEnv("NODE_ENV", "production");
     getToken.mockResolvedValue(null);

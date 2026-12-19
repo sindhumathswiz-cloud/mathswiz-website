@@ -27,6 +27,8 @@ const AUTH_PATHS = [
   "/api/auth/signin",
   "/api/auth/register",
   "/api/register",
+  // The public enquiry form: 5 a minute per address, like sign-up, so it cannot be used to flood the Lead CRM.
+  "/api/enquiries",
 ];
 
 export async function proxy(req: NextRequest) {

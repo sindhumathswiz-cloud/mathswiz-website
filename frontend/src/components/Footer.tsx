@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Calculator, Mail, Phone, MapPin, Facebook, Twitter, Instagram, Youtube } from 'lucide-react';
 import { Montserrat } from 'next/font/google';
+import { DEFAULT_CONTACT } from '@/lib/site-contact';
 
 const montserrat = Montserrat({ subsets: ['latin'], weight: '800' });
 
@@ -93,15 +94,15 @@ export default function Footer() {
                         <ul className="space-y-4">
                             <li className="flex items-start gap-3">
                                 <MapPin className="w-5 h-5 text-indigo-600 shrink-0" />
-                                <span className="text-sm font-medium opacity-80">{footerData?.contact?.address || "Greenwood Residency, Yapral, Secunderabad, Telangana 500087"}</span>
+                                <span className="text-sm font-medium opacity-80">{footerData?.contact?.address || DEFAULT_CONTACT.address}</span>
                             </li>
                             <li className="flex items-center gap-3">
                                 <Phone className="w-5 h-5 text-indigo-600 shrink-0" />
-                                <span className="text-sm font-medium opacity-80">{footerData?.contact?.phone || "+91 8919057248 / +91 9434289963"}</span>
+                                <span className="text-sm font-medium opacity-80">{footerData?.contact?.phone || DEFAULT_CONTACT.phone}</span>
                             </li>
                             <li className="flex items-center gap-3">
                                 <Mail className="w-5 h-5 text-indigo-600 shrink-0" />
-                                <span className="text-sm font-medium opacity-80">{footerData?.contact?.email || "sindhu.mathswiz@gmail.com"}</span>
+                                <span className="text-sm font-medium opacity-80">{footerData?.contact?.email || DEFAULT_CONTACT.email}</span>
                             </li>
                         </ul>
                     </div>

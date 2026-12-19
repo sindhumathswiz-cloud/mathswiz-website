@@ -6,6 +6,8 @@ describe("API authorization policy", () => {
     expect(authorizeApiPath("/api/auth/session", null).allowed).toBe(true);
     expect(authorizeApiPath("/api/auth/register", null).allowed).toBe(true);
     expect(authorizeApiPath("/api/site-page/home", null).allowed).toBe(true);
+    expect(authorizeApiPath("/api/enquiries", null, "POST").allowed).toBe(true);
+    expect(authorizeApiPath("/api/enquiries-export", null)).toMatchObject({ allowed: false, status: 401 });
     expect(authorizeApiPath("/api/payments/verify", null)).toMatchObject({ allowed: false, status: 401 });
     expect(authorizeApiPath("/api/register-attacker", null)).toMatchObject({ allowed: false, status: 401 });
     expect(authorizeApiPath("/api/admin/stats", null)).toMatchObject({ allowed: false, status: 401 });

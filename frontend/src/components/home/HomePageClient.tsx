@@ -6,12 +6,15 @@ import {
   ArrowRight, BookOpen, BrainCircuit, CalendarDays, ChevronDown, ClipboardCheck, GraduationCap, HeartHandshake,
   LineChart, MessageCircleQuestion, NotebookPen, Users,
 } from 'lucide-react';
+import EnquirySection from '@/components/home/EnquirySection';
+import { siteContact } from '@/lib/site-contact';
 
 /**
  * The public homepage, laid out after the single-instructor homepage of Eduma, the best-selling education template
  * (themeforest.net/item/eduma-education-wordpress-theme/14058034): a dark hero with one clear call to action, a
  * "Hello, I'm ..." introduction, the open batches as course cards, a band of counts, a grid of what the app does,
- * "why learn with me", students' words, questions people ask, and a last call to action.
+ * "why learn with me", students' words, a form to ask about joining (with call, WhatsApp and email), questions people
+ * ask, and a last call to action.
  *
  * Everything shown is real: counts and batches come from the database (see app/page.tsx), and the admin's website
  * editor can override the text. Testimonials appear only once real ones are added there; none are made up here.
@@ -98,6 +101,8 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
         'Each batch learns together with me. Practice, tests, recorded classes and doubts are all in this app, so you can pick up exactly where class left off.',
       ];
   const teacherName: string = teacher.name || 'Sindhu Nair';
+  // The same contact details the site footer shows (it reads them from content.content.footer).
+  const contact = siteContact(content.content?.footer?.contact ?? content.footer?.contact);
   const initials = teacherName.split(/\s+/).map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
 
   return (
@@ -295,6 +300,9 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
         </section>
       )}
 
+      {/* Ask about joining: saved to the Lead CRM, with call, WhatsApp and email beside it. */}
+      <EnquirySection contact={contact} headingClass={slab.className} brandStyle={ctaStyle} />
+
       {/* Questions people ask. */}
       <section className="px-4 py-20 sm:px-8 lg:py-28">
         <div className="mx-auto max-w-3xl">
@@ -319,6 +327,7 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
             <p className="flex items-center gap-2 text-sm font-semibold text-amber-300"><Users className="h-4 w-4" />{institute}</p>
             <h2 className={`${slab.className} mt-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl`}>Ready to start maths with Sindhu?</h2>
             <p className="mt-3 text-lg text-slate-300">Create your account, then join your batch with the code Sindhu gives you.</p>
+            <p className="mt-2 text-slate-300">Not sure yet? <a href="#enquire" className="font-bold text-white underline underline-offset-4 hover:text-amber-300">Ask Sindhu a question first</a>.</p>
           </div>
           <Link href={ctaLink} style={ctaStyle} className="inline-flex shrink-0 items-center gap-2 rounded-md bg-amber-400 px-7 py-4 text-sm font-bold uppercase tracking-wider text-slate-900 transition hover:bg-amber-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300">
             {ctaText}<ArrowRight className="h-4 w-4" />
