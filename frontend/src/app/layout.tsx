@@ -4,6 +4,7 @@ import "./globals.css";
 import 'katex/dist/katex.min.css';
 
 import { getEnv } from "@/lib/env";
+import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site-meta";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AuthProvider from "@/components/AuthProvider";
@@ -35,9 +36,17 @@ const plexSans = IBM_Plex_Sans({
   weight: ["400", "500", "600", "700"],
 });
 
+// Titles, descriptions and link previews: lib/site-meta. Each public page sets its own title and description; the
+// share image is app/opengraph-image.tsx.
 export const metadata: Metadata = {
-  title: "Sindhu's Mathswiz Classes",
-  description: "AI-Powered EdTech Platform for Mathematics Mastery",
+  metadataBase: new URL(siteUrl()),
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_IN", title: SITE_NAME, description: SITE_DESCRIPTION, url: "/" },
+  twitter: { card: "summary_large_image" },
+  // Phone numbers in the page are links already; stop iOS Safari turning other digit runs into call links.
+  formatDetection: { telephone: false },
 };
 
 export default function RootLayout({
@@ -46,7 +55,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-IN" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${sora.variable} ${plexSans.variable} antialiased min-h-screen flex flex-col`}
       >

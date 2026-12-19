@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { Check, ShieldCheck, Sparkles } from 'lucide-react';
+import { pageMetadata } from '@/lib/site-meta';
+
+export const metadata = pageMetadata('/pricing');
 
 const included = ['Complete Class 11 or Class 12 Maths learning paths', 'Chapter practice, mistake notebook and revision lists', 'All timed tests and detailed test reports', 'Teacher-guided feedback and progress insight'];
 

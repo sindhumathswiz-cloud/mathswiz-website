@@ -52,13 +52,16 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
+            // Cloudflare (which serves the live site) adds its Web Analytics script to each page: visits, pages,
+            // referrers and devices, without cookies. It loads from static.cloudflareinsights.com and reports to
+            // cloudflareinsights.com, so both are allowed here; the figures are in the Cloudflare dashboard.
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.google.com https://*.azure.com https://*.microsoft.com",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.google.com https://*.azure.com https://*.microsoft.com https://static.cloudflareinsights.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "img-src 'self' blob: data: https://*.googleusercontent.com https://*.azureedge.net https://*.microsoft.com https://*.mathpix.com",
               "font-src 'self' https://fonts.gstatic.com",
-              "connect-src 'self' https://*.google.com https://*.azure.com https://*.mathpix.com https://*.groq.com https://*.googleapis.com https://*.openai.com https://*.together.xyz https://*.vercel-insights.com",
+              "connect-src 'self' https://*.google.com https://*.azure.com https://*.mathpix.com https://*.groq.com https://*.googleapis.com https://*.openai.com https://*.together.xyz https://*.vercel-insights.com https://cloudflareinsights.com",
               "frame-src 'self' https://*.youtube.com https://*.google.com https://*.microsoft.com",
               "media-src 'self'",
               "object-src 'none'",

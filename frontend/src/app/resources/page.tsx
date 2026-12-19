@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import { ArrowRight, ClipboardCheck, Files, Lightbulb } from 'lucide-react';
+import { pageMetadata } from '@/lib/site-meta';
+
+export const metadata = pageMetadata('/resources');
 
 export default function ResourcesPage() {
     const resources = [

@@ -1,6 +1,9 @@
 import React from 'react';
 import prisma from '@/lib/prisma';
 import HomePageClient, { type HomeFacts } from '@/components/home/HomePageClient';
+import { organizationJsonLd, pageMetadata } from '@/lib/site-meta';
+
+export const metadata = pageMetadata('/');
 
 // Counts and batches change as content is published and batches open, so the page is built for each visit.
 export const dynamic = 'force-dynamic';
@@ -60,5 +63,13 @@ export default async function Home() {
   const dbContent = homePage?.content as any || {};
   const globalSettings = (homePage as any)?.globalSettings || {};
 
-  return <HomePageClient content={dbContent} globalSettings={globalSettings} facts={facts} />;
+  // Who teaches, where and how to reach her, for Google's business panel: the contact details the footer shows.
+  const jsonLd = organizationJsonLd(dbContent.content?.footer?.contact ?? dbContent.footer?.contact);
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <HomePageClient content={dbContent} globalSettings={globalSettings} facts={facts} />
+    </>
+  );
 }
