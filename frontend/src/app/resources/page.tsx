@@ -1,14 +1,60 @@
-import Link from 'next/link';
-import { ArrowRight, ClipboardCheck, Files, Lightbulb } from 'lucide-react';
 import { pageMetadata } from '@/lib/site-meta';
+import { JoinClose, PageBanner } from '@/components/site/PublicPage';
 
 export const metadata = pageMetadata('/resources');
 
+// Two study guides on one page (the old /resources/mock-tests and /resources/pyq pages redirect to their sections).
 export default function ResourcesPage() {
-    const resources = [
-        { title: 'Mock-test guide', text: 'Understand the test format, what to review afterwards, and how a report becomes your next revision plan.', href: '/resources/mock-tests', icon: ClipboardCheck },
-        { title: 'Previous-year paper method', text: 'Learn how to attempt, mark and revisit a past paper so it improves more than one score.', href: '/resources/pyq', icon: Files },
-        { title: 'Study smarter', text: 'Explore the Mathswiz learning loop: learn, practise, test, review and revise with a clear next action.', href: '/learn', icon: Lightbulb },
-    ];
-    return <div className="min-h-screen bg-[#fbfcff] px-5 pb-20 pt-28 text-slate-950 dark:bg-[#0c0c16] dark:text-white sm:px-8 lg:pt-36"><div className="mx-auto max-w-6xl"><p className="text-xs font-black uppercase tracking-[.18em] text-indigo-600 dark:text-indigo-300">Resources</p><h1 className="mt-5 max-w-3xl font-display text-5xl font-black leading-[.98] tracking-[-.05em] sm:text-6xl">Helpful tools for a more thoughtful maths routine.</h1><p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">Use these guides alongside your course and teacher support to make practice, testing and revision more deliberate.</p><div className="mt-12 grid gap-5 md:grid-cols-3">{resources.map(({ title, text, href, icon: Icon }) => <article key={title} className="flex min-h-64 flex-col rounded-[2rem] border border-slate-200 bg-white p-7 shadow-sm dark:border-white/10 dark:bg-white/[.03]"><Icon className="h-8 w-8 text-indigo-600"/><h2 className="mt-6 text-xl font-black">{title}</h2><p className="mt-3 flex-1 leading-7 text-slate-600 dark:text-slate-300">{text}</p><Link href={href} className="mt-7 inline-flex items-center gap-2 text-sm font-black text-indigo-600 dark:text-indigo-300">Open guide <ArrowRight className="h-4 w-4"/></Link></article>)}</div></div></div>;
+  return (
+    <div data-theme="hum" className="hm">
+      <PageBanner title="Study guides" lead="How to get the most from a mock test and a past paper, whichever exam you are sitting.">
+        <p className="hm-banner__jump"><a href="#mock-tests" className="hm-link">Mock tests</a> <a href="#past-papers" className="hm-link">Past papers</a></p>
+      </PageBanner>
+
+      <section id="mock-tests" className="hm-section hm-section--tight">
+        <div className="hm-container">
+          <div className="hm-head hm-head--split">
+            <h2>Make the timer familiar before it matters</h2>
+            <p className="lead">A safe place to practise pacing and calm decisions, then plan your revision from the report.</p>
+          </div>
+          <ol className="hm-steps">
+            <li><h3>Choose</h3><p>Start with a chapter check, or prepare for a full paper.</p></li>
+            <li><h3>Attempt</h3><p>Work in one sitting, with a clear timer and no distractions.</p></li>
+            <li><h3>Analyse</h3><p>Use the report to plan the questions and concepts to revisit.</p></li>
+          </ol>
+          <div className="hm-note">
+            <h3>After every test</h3>
+            <ul>
+              <li>Review every incorrect and flagged question.</li>
+              <li>See the time you spent on each topic.</li>
+              <li>Add your weak topics to your next practice plan.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="past-papers" className="hm-section hm-section--band">
+        <div className="hm-container">
+          <div className="hm-head hm-head--split">
+            <h2>Use past papers to practise decisions</h2>
+            <p className="lead">A past paper helps most when treated like a real attempt: timed, reviewed, then turned into a revision plan.</p>
+          </div>
+          <ol className="hm-steps">
+            <li><h3>Mark what slowed you</h3><p>Flag the questions that took too long, even the ones you got right.</p></li>
+            <li><h3>Name the mistake</h3><p>Separate a concept gap from a careless error. They need different fixes.</p></li>
+            <li><h3>Retry after revision</h3><p>Come back to the right questions once the concept is fresh again.</p></li>
+          </ol>
+          <div className="hm-note">
+            <h3>What to bring to each paper</h3>
+            <ul>
+              <li>A timer: practise one uninterrupted sitting when you can.</li>
+              <li>A review note: write why an answer went wrong, not just the answer.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <JoinClose />
+    </div>
+  );
 }

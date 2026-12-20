@@ -31,14 +31,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
   { path: '/pricing', title: 'Fees and plans', description: 'Class 11 and Class 12 maths plans: learning paths, chapter practice, timed tests and reports. Fees are paid by UPI.', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/free-preview', title: 'Free preview', description: 'Try a chapter of the Mathswiz app free: practice questions, flashcards and a chapter mock test, before you join.', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/exams', title: 'Exams we prepare for', description: 'Maths preparation for the CBSE Class 11 and 12 boards, JEE Main and Advanced, NDA and CUET, set out by the exam you are sitting.', changeFrequency: 'monthly', priority: 0.7 },
-  { path: '/courses', title: 'Courses', description: 'Class 11 and 12 maths courses that pair clear teaching with assignments, timed practice and revision.', changeFrequency: 'monthly', priority: 0.7 },
-  { path: '/resources', title: 'Study resources', description: 'Guides for mock tests and previous-year papers, and how to study maths with a clear next step.', changeFrequency: 'monthly', priority: 0.6 },
-  { path: '/resources/pyq', title: 'How to use previous-year papers', description: 'How to attempt, mark and revisit a CBSE, JEE or NDA past paper so it improves more than one score.', changeFrequency: 'monthly', priority: 0.6 },
-  { path: '/resources/mock-tests', title: 'How to use mock tests', description: 'Practise stamina, pacing and calm decisions under the timer, then turn the test report into your revision plan.', changeFrequency: 'monthly', priority: 0.6 },
-  { path: '/learn', title: 'Learn', description: 'Concept lessons for Class 11 and 12 maths that make the idea click before the questions get hard.', changeFrequency: 'monthly', priority: 0.5 },
-  { path: '/practice', title: 'Practice', description: 'Chapter practice with a reason: questions chosen from your weak topics, with a notebook of your mistakes.', changeFrequency: 'monthly', priority: 0.5 },
-  { path: '/test', title: 'Tests', description: 'Timed chapter tests and full mock tests, marked the moment you finish, so you know your pace before exam day.', changeFrequency: 'monthly', priority: 0.5 },
-  { path: '/achieve', title: 'Progress', description: 'Topic mastery and test history that tell each student, and their parents, what to do next.', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/resources', title: 'Study guides', description: 'How to get the most from a mock test and a past paper, for the CBSE boards, JEE, NDA and CUET.', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/privacy', title: 'Privacy', description: 'How Mathswiz uses and protects student learning data.', changeFrequency: 'yearly', priority: 0.3 },
 ];
 

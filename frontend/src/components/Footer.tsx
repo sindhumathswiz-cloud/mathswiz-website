@@ -1,15 +1,16 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Calculator, Mail, Phone, MapPin, Facebook, Twitter, Instagram, Youtube } from 'lucide-react';
-import { Montserrat } from 'next/font/google';
+import { Facebook, Instagram, Mail, MapPin, Phone, Youtube } from 'lucide-react';
 import { DEFAULT_CONTACT } from '@/lib/site-contact';
+import { PUBLIC_NAV } from '@/components/Navbar';
 
-const montserrat = Montserrat({ subsets: ['latin'], weight: '800' });
-
+/**
+ * The public site's footer: the logo and name set large, the site's pages, how to reach Sindhu, and the legal line.
+ * About text, contact details, social links and colours set in the website editor override the defaults.
+ */
 export default function Footer() {
     const pathname = usePathname();
     const [branding, setBranding] = useState<any>(null);
@@ -17,106 +18,73 @@ export default function Footer() {
     useEffect(() => {
         fetch('/api/site-page/home')
             .then(res => res.json())
-            .then(data => {
-                if (data?.content) setBranding(data.content);
-            })
+            .then(data => { if (data?.content) setBranding(data.content); })
             .catch(() => { });
     }, []);
 
-    const institutionName = branding?.globalSettings?.instituteName || "Sindhu's Mathswiz";
-    const instituteSubtext = branding?.globalSettings?.instituteSubtext || "Classes";
-    const logoUrl = branding?.globalSettings?.logoUrl || "/logo.png";
-    const footerData = branding?.content?.footer;
-
-    // HYDRATION & LAYOUT FIX: Hide global footer on dashboard routes
     if (pathname?.startsWith('/admin') || pathname?.startsWith('/teacher') || pathname?.startsWith('/student') || pathname?.startsWith('/parent')) {
         return null;
     }
 
+    const institutionName = branding?.globalSettings?.instituteName || "Sindhu's Mathswiz";
+    const instituteSubtext = branding?.globalSettings?.instituteSubtext || 'Classes';
+    const logoUrl = branding?.globalSettings?.logoUrl || '/logo.png';
+    const footerData = branding?.content?.footer;
     const style = footerData?.style || {};
+    const contact = footerData?.contact || {};
+    const phone: string = contact.phone || DEFAULT_CONTACT.phone;
+    const email: string = contact.email || DEFAULT_CONTACT.email;
+    const social = footerData?.socialLinks || {};
+    const fullName = `${institutionName} ${instituteSubtext}`.trim();
 
     return (
-        <footer
-            className="py-16 border-t border-gray-100 dark:border-gray-800 transition-colors"
-            style={{
-                backgroundColor: style.backgroundColor || undefined,
-                color: style.textColor || undefined,
-                fontFamily: style.fontFamily || undefined
-            }}
-        >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
-
-                    {/* Brand & Socials */}
-                    <div className="space-y-6">
-                        <Link href="/" className="flex items-center gap-3">
-                            <img src={logoUrl} alt={institutionName} className="w-12 h-12 rounded-xl object-contain shadow-sm" />
-                            <div>
-                                <span className={`block font-black text-2xl tracking-tighter leading-none ${montserrat.className}`}>{institutionName.toUpperCase()}</span>
-                                <span className="block text-[8px] font-black tracking-[0.3em] text-indigo-600 dark:text-indigo-400 uppercase mt-1">{instituteSubtext}</span>
-                            </div>
-                        </Link>
-                        <p className="text-sm opacity-70 leading-relaxed font-medium">
-                            {footerData?.aboutText || "Empowering students with AI-driven insights, flawless mathematics, and expert guidance for CBSE, NDA, and CUET preparations."}
+        <footer data-theme="hum" className="hm hm-footer">
+            <div className="hm-footer__paper" style={{ backgroundColor: style.backgroundColor || undefined, color: style.textColor || undefined }}>
+                <div className="hm-container">
+                    <div className="hm-footer__mast">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={logoUrl} alt="" width={72} height={72} />
+                        <p className="hm-footer__name">{fullName}</p>
+                        <p className="hm-footer__about">
+                            {footerData?.aboutText || 'Class 11 and 12 maths for the CBSE boards, JEE, NDA and CUET, taught by Sindhu in small batches, with practice, tests and progress in one app.'}
                         </p>
-                        <div className="flex space-x-4">
-                            {footerData?.socialLinks?.facebook && <a href={footerData.socialLinks.facebook} className="opacity-50 hover:opacity-100 transition"><Facebook className="w-5 h-5" /></a>}
-                            {footerData?.socialLinks?.instagram && <a href={footerData.socialLinks.instagram} className="opacity-50 hover:opacity-100 transition"><Instagram className="w-5 h-5" /></a>}
-                            {footerData?.socialLinks?.youtube && <a href={footerData.socialLinks.youtube} className="opacity-50 hover:opacity-100 transition"><Youtube className="w-5 h-5" /></a>}
+                    </div>
+
+                    <div className="hm-footer__cols">
+                        <div>
+                            <h2>The site</h2>
+                            <ul>
+                                {PUBLIC_NAV.map(item => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}
+                                <li><Link href="/#enquire">Ask about joining</Link></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h2>Students and parents</h2>
+                            <ul>
+                                <li><Link href="/register">Join a batch</Link></li>
+                                <li><Link href="/login">Log in</Link></li>
+                                <li><Link href="/privacy">Privacy</Link></li>
+                                {social.facebook && <li><a href={social.facebook} rel="noopener noreferrer"><Facebook aria-hidden />Facebook</a></li>}
+                                {social.instagram && <li><a href={social.instagram} rel="noopener noreferrer"><Instagram aria-hidden />Instagram</a></li>}
+                                {social.youtube && <li><a href={social.youtube} rel="noopener noreferrer"><Youtube aria-hidden />YouTube</a></li>}
+                            </ul>
+                        </div>
+                        <div>
+                            <h2>Reach Sindhu</h2>
+                            <address>
+                                <span className="hm-footer__addr"><MapPin aria-hidden />{contact.address || DEFAULT_CONTACT.address}</span>
+                                <a href={`tel:${phone.split('/')[0].replace(/[^\d+]/g, '')}`}><Phone aria-hidden /><span className="num">{phone}</span></a>
+                                <a href={`mailto:${email}`}><Mail aria-hidden />{email}</a>
+                            </address>
                         </div>
                     </div>
 
-                    {/* Quick Links */}
-                    <div>
-                        <h3 className="font-black text-xs uppercase tracking-widest mb-6 opacity-40">Quick Links</h3>
-                        <ul className="space-y-4">
-                            <li><Link href="/" className="text-sm font-bold hover:text-indigo-600 transition">Home</Link></li>
-                            <li><Link href="/courses" className="text-sm font-bold hover:text-indigo-600 transition">Courses</Link></li>
-                            <li><Link href="/student/dashboard" className="text-sm font-bold hover:text-indigo-600 transition">Student Portal</Link></li>
-                            <li><Link href="/teacher/dashboard" className="text-sm font-bold hover:text-indigo-600 transition">Teacher Portal</Link></li>
-                        </ul>
+                    <div className="hm-footer__legal">
+                        <p>&copy; {new Date().getFullYear()} {fullName}. All rights reserved.</p>
+                        <p>Fees are paid by UPI and confirmed by Sindhu.</p>
                     </div>
-
-                    {/* Resources */}
-                    <div>
-                        <h3 className="font-black text-xs uppercase tracking-widest mb-6 opacity-40">Resources</h3>
-                        <ul className="space-y-4">
-                            <li><Link href="/resources/mock-tests" className="text-sm font-bold hover:text-indigo-600 transition">Mock Tests</Link></li>
-                            <li><Link href="/resources/pyq" className="text-sm font-bold hover:text-indigo-600 transition">Previous Year Papers</Link></li>
-                            <li><Link href="/success" className="text-sm font-bold hover:text-indigo-600 transition">Success Stories</Link></li>
-                            <li><Link href="/privacy" className="text-sm font-bold hover:text-indigo-600 transition">Privacy Policy</Link></li>
-                        </ul>
-                    </div>
-
-                    {/* Contact */}
-                    <div>
-                        <h3 className="font-black text-xs uppercase tracking-widest mb-6 opacity-40">Contact Us</h3>
-                        <ul className="space-y-4">
-                            <li className="flex items-start gap-3">
-                                <MapPin className="w-5 h-5 text-indigo-600 shrink-0" />
-                                <span className="text-sm font-medium opacity-80">{footerData?.contact?.address || DEFAULT_CONTACT.address}</span>
-                            </li>
-                            <li className="flex items-center gap-3">
-                                <Phone className="w-5 h-5 text-indigo-600 shrink-0" />
-                                <span className="text-sm font-medium opacity-80">{footerData?.contact?.phone || DEFAULT_CONTACT.phone}</span>
-                            </li>
-                            <li className="flex items-center gap-3">
-                                <Mail className="w-5 h-5 text-indigo-600 shrink-0" />
-                                <span className="text-sm font-medium opacity-80">{footerData?.contact?.email || DEFAULT_CONTACT.email}</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                </div>
-
-                <div className="border-t border-gray-100 dark:border-gray-800 mt-16 pt-8 flex flex-col md:flex-row justify-between items-center text-[10px] font-black uppercase tracking-[0.2em] opacity-40">
-                    <p>&copy; {new Date().getFullYear()} {institutionName}. All rights reserved.</p>
-                    <p className="mt-4 md:mt-0 flex items-center gap-2 italic">
-                        Powered by Sindhu <Calculator className="w-3.5 h-3.5" />
-                    </p>
                 </div>
             </div>
         </footer>
     );
 }
-

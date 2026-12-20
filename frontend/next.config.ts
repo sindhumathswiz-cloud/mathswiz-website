@@ -17,6 +17,21 @@ const nextConfig: NextConfig = {
     // the app's own limit so large book PDFs aren't cut off mid-upload.
     proxyClientMaxBodySize: "260mb",
   },
+  // Public pages merged in the 2026-12 redesign: old addresses (bookmarks, search results, shared links) land on
+  // the page that now carries their content.
+  async redirects() {
+    return [
+      { source: '/learn', destination: '/#app', permanent: true },
+      { source: '/practice', destination: '/#app', permanent: true },
+      { source: '/test', destination: '/#app', permanent: true },
+      { source: '/achieve', destination: '/#app', permanent: true },
+      { source: '/courses', destination: '/exams', permanent: true },
+      { source: '/courses/:courseId', destination: '/exams', permanent: true },
+      { source: '/success', destination: '/', permanent: true },
+      { source: '/resources/mock-tests', destination: '/resources#mock-tests', permanent: true },
+      { source: '/resources/pyq', destination: '/resources#past-papers', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

@@ -13,7 +13,7 @@ describe('EnquirySection: the home page "Ask about joining" form', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  const renderForm = () => render(<EnquirySection contact={siteContact()} headingClass="" />);
+  const renderForm = () => render(<EnquirySection contact={siteContact()} />);
 
   it('offers WhatsApp, a call and email, to the first number in the footer', () => {
     renderForm();

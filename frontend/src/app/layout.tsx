@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Sora, IBM_Plex_Sans } from "next/font/google";
+import { Geist, Geist_Mono, Sora, IBM_Plex_Sans, Fredoka, Nunito } from "next/font/google";
 import "./globals.css";
+import "./public-site.css";
 import 'katex/dist/katex.min.css';
 
 import { getEnv } from "@/lib/env";
@@ -36,6 +37,10 @@ const plexSans = IBM_Plex_Sans({
   weight: ["400", "500", "600", "700"],
 });
 
+// The public website (navbar, footer and marketing pages, inside .hm): Fredoka for heads, Nunito for text.
+const hmDisplay = Fredoka({ variable: "--font-hm-display", subsets: ["latin"], weight: ["600"] });
+const hmBody = Nunito({ variable: "--font-hm-body", subsets: ["latin"], weight: ["500", "700"] });
+
 // Titles, descriptions and link previews: lib/site-meta. Each public page sets its own title and description; the
 // share image is app/opengraph-image.tsx.
 export const metadata: Metadata = {
@@ -57,7 +62,7 @@ export default function RootLayout({
   return (
     <html lang="en-IN" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${sora.variable} ${plexSans.variable} antialiased min-h-screen flex flex-col`}
+        className={`${geistSans.variable} ${geistMono.variable} ${sora.variable} ${plexSans.variable} ${hmDisplay.variable} ${hmBody.variable} antialiased min-h-screen flex flex-col`}
       >
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <ErrorBoundaryWrapper>
