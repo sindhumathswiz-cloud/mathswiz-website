@@ -1,3 +1,4 @@
+import { SignedOut } from '../_components/screen';
 import React, { Suspense } from 'react';
 import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth";
@@ -27,7 +28,7 @@ export default async function StudentDashboard() {
     }
 
     if (!userId) {
-        return <Suspense><StudentDashboardClient isPremium={false} initialEnrollments={[]} initialPayments={[]} initialSummary={{ totalAmount: 0, totalPaid: 0, totalOutstanding: 0, overdueAmount: 0 }} initialMaterials={[]} initialTests={[]} initialAttempts={[]} initialGoal={null} /></Suspense>;
+        return <SignedOut />;
     }
 
     try {
@@ -171,6 +172,6 @@ export default async function StudentDashboard() {
         );
     } catch (error) {
         console.error("Student Dashboard Server Fetch Error:", error);
-        return <Suspense><StudentDashboardClient isPremium={false} initialEnrollments={[]} initialPayments={[]} initialSummary={{ totalAmount: 0, totalPaid: 0, totalOutstanding: 0, overdueAmount: 0 }} initialMaterials={[]} initialTests={[]} initialAttempts={[]} initialGoal={null} initialNotices={[]} /></Suspense>;
+        throw error; // app/student/error.tsx shows a retry, instead of an empty dashboard that reads as "no tests, ₹0 due"
     }
 }

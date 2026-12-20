@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import MathRenderer from '@/components/MathRenderer';
 import QuestionFigures from '@/components/QuestionFigures';
 import { readJsonResponse } from '@/lib/http-json';
-import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG, TEXT_LINK } from '../_components/screen';
+import { EmptyState, ErrorState, getJson, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG, TEXT_LINK } from '../_components/screen';
 
 type Entry = {
   questionId: string;
@@ -33,11 +33,13 @@ export default function MistakesNotebookClient() {
   const [loading, setLoading] = useState(true);
   const [removingId, setRemovingId] = useState<string | null>(null);
 
+  const [failed, setFailed] = useState(false);
+
   const load = () => {
     setLoading(true);
-    fetch('/api/student/mistakes/notebook')
-      .then((response) => response.json())
-      .then((data) => setEntries(data.entries || []))
+    getJson('/api/student/mistakes/notebook')
+      .then((data) => { setEntries(data.entries || []); setFailed(false); })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   };
 
@@ -82,6 +84,8 @@ export default function MistakesNotebookClient() {
 
         {loading ? (
           <RowsSkeleton rows={4} label="Loading your mistakes" />
+        ) : failed ? (
+          <ErrorState message="Could not load your mistakes." onRetry={load} />
         ) : entries.length === 0 ? (
           <EmptyState
             icon={BookX}

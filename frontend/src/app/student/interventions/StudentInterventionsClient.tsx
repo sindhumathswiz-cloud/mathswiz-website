@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { HeartHandshake } from 'lucide-react';
-import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../_components/screen';
+import { EmptyState, ErrorState, getJson, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../_components/screen';
 
 /** "IN_PROGRESS" → "In progress": the stored enum, read as words. */
 const words = (value?: string | null) => (value ? value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' ') : '');
@@ -11,14 +11,16 @@ const words = (value?: string | null) => (value ? value.charAt(0) + value.slice(
 export default function StudentInterventionsClient() {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const load = () =>
-    fetch('/api/student/interventions')
-      .then((r) => r.json())
-      .then((data) => setItems(data.interventions || []))
+    getJson('/api/student/interventions')
+      .then((data) => { setItems(data.interventions || []); setFailed(false); })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
 
   useEffect(() => { void load(); }, []);
+  const retry = () => { setLoading(true); void load(); };
 
   const start = async (id: string) => {
     await fetch(`/api/student/interventions/${id}`, { method: 'PATCH' });
@@ -35,6 +37,8 @@ export default function StudentInterventionsClient() {
 
       {loading ? (
         <RowsSkeleton rows={2} label="Loading support plans" />
+      ) : failed ? (
+        <ErrorState message="Could not load your support plans." onRetry={retry} />
       ) : items.length === 0 ? (
         <EmptyState icon={HeartHandshake} title="No active support plans." />
       ) : (

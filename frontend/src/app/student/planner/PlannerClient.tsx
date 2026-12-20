@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BookX, CalendarClock, ChevronRight, ClipboardList, Layers, Target } from 'lucide-react';
-import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
+import { EmptyState, ErrorState, getJson, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
 
 type ItemType = 'QUESTION_REVIEW' | 'FLASHCARD_REVIEW' | 'TEST' | 'INTERVENTION';
 type PlannerItem = { id: string; type: ItemType; title: string; date: string; href: string };
@@ -19,13 +19,16 @@ const ITEM_META: Record<ItemType, { icon: typeof BookX; label: string; className
 export default function PlannerClient() {
   const [buckets, setBuckets] = useState<PlannerBucket[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    fetch('/api/student/planner')
-      .then((response) => response.json())
-      .then((data) => setBuckets(data.buckets || []))
+  const load = () =>
+    getJson('/api/student/planner')
+      .then((data) => { setBuckets(data.buckets || []); setFailed(false); })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
-  }, []);
+
+  useEffect(() => { void load(); }, []);
+  const retry = () => { setLoading(true); void load(); };
 
   const totalDue = buckets.reduce((sum, b) => sum + b.items.length, 0);
 
@@ -38,6 +41,8 @@ export default function PlannerClient() {
 
         {loading ? (
           <RowsSkeleton rows={4} label="Loading your planner" />
+        ) : failed ? (
+          <ErrorState message="Could not load your planner." onRetry={retry} />
         ) : totalDue === 0 ? (
           <EmptyState icon={CalendarClock} title="Nothing due this week: you're all caught up." />
         ) : (

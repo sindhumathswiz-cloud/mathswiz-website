@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import MathRenderer from '@/components/MathRenderer';
 import QuestionFigures from '@/components/QuestionFigures';
 import { readJsonResponse } from '@/lib/http-json';
-import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../../_components/screen';
+import { EmptyState, ErrorState, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../../_components/screen';
 
 type Item = {
   id: string;
@@ -23,16 +23,26 @@ export default function BookmarkListClient({ listId }: { listId: string }) {
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
 
-  useEffect(() => {
+  const [failed, setFailed] = useState(false);
+
+  const load = () =>
     fetch(`/api/student/bookmarks/lists/${listId}/items`)
       .then(async (response) => {
         if (response.status === 404) { setNotFound(true); return; }
+        if (!response.ok) throw new Error(`bookmark list answered ${response.status}`);
         const data = await response.json();
         setList(data.list);
         setItems(data.items || []);
+        setFailed(false);
       })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
+
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listId]);
+  const retry = () => { setLoading(true); void load(); };
 
   const remove = async (itemId: string) => {
     setRemovingId(itemId);
@@ -51,6 +61,12 @@ export default function BookmarkListClient({ listId }: { listId: string }) {
 
   const back = { href: '/student/bookmarks', label: 'All bookmark lists' };
   if (loading) return <Screen width="max-w-4xl"><RowsSkeleton rows={3} label="Loading bookmarks" /></Screen>;
+  if (failed) return (
+    <Screen width="max-w-4xl">
+      <ScreenHeader title="Bookmarks" back={back} />
+      <ErrorState message="Could not load this bookmark list." onRetry={retry} />
+    </Screen>
+  );
   if (notFound) return (
     <Screen width="max-w-4xl">
       <ScreenHeader title="Bookmarks" back={back} />

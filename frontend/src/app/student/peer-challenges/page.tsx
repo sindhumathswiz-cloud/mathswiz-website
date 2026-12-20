@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Swords, Users, Check, X, Loader2, Trophy, Plus } from 'lucide-react';
-import { EmptyState, PANEL, ROW, RowsSkeleton, Screen, ScreenHeader, TAG } from '../_components/screen';
+import { EmptyState, ErrorState, getJson, PANEL, ROW, RowsSkeleton, Screen, ScreenHeader, TAG } from '../_components/screen';
 import { toast } from 'react-hot-toast';
 
 export default function PeerChallengesPage() {
@@ -22,19 +22,27 @@ export default function PeerChallengesPage() {
       if (data.success) setUserId(data.user.id);
     });
 
-    Promise.all([
-      fetch('/api/student/challenges').then(res => res.json()),
-      fetch('/api/student/challenges?type=incoming').then(res => res.json()),
-      fetch('/api/student/challenges?type=active').then(res => res.json()),
-      fetch('/api/student/challenges?type=completed').then(res => res.json()),
+    void loadChallenges();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const [failed, setFailed] = useState(false);
+  function loadChallenges() {
+    return Promise.all([
+      getJson('/api/student/challenges'),
+      getJson('/api/student/challenges?type=incoming'),
+      getJson('/api/student/challenges?type=active'),
+      getJson('/api/student/challenges?type=completed'),
     ]).then(([peersData, incomingData, activeData, completedData]) => {
       if (peersData.success) setPeers(peersData.peers || []);
       if (incomingData.success) setIncoming(incomingData.challenges || []);
       if (activeData.success) setActive(activeData.challenges || []);
       if (completedData.success) setCompleted(completedData.challenges || []);
-      setLoading(false);
-    }).catch(() => setLoading(false));
-  }, []);
+      setFailed(false);
+    }).catch(() => setFailed(true))
+      .finally(() => setLoading(false));
+  }
+  const retry = () => { setLoading(true); void loadChallenges(); };
 
   const handleCreateChallenge = async () => {
     if (!selectedPeer || !topic) {
@@ -111,6 +119,8 @@ export default function PeerChallengesPage() {
 
       {loading ? (
         <RowsSkeleton rows={3} label="Loading challenges" />
+      ) : failed ? (
+        <ErrorState message="Could not load your challenges." onRetry={retry} />
       ) : (
       <div className="space-y-8">
       {showCreateForm && (

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Trophy, Medal, Award, Swords, Target } from 'lucide-react';
+import { ErrorState, getJson } from '@/app/student/_components/screen';
 
 interface ChallengeRankEntry {
   userId: string;
@@ -37,18 +38,21 @@ export default function ClassChallenge() {
   const [ranking, setRanking] = useState<ChallengeRankEntry[]>([]);
   const [userRank, setUserRank] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    fetch('/api/student/challenges/class')
-      .then((res) => res.json())
+  const load = () =>
+    getJson('/api/student/challenges/class')
       .then((data) => {
         setChallenge(data.challenge ?? null);
         setRanking(data.ranking ?? []);
         setUserRank(data.userRank ?? null);
-        setLoading(false);
+        setFailed(false);
       })
-      .catch(() => setLoading(false));
-  }, []);
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
+
+  useEffect(() => { void load(); }, []);
+  const retry = () => { setLoading(true); void load(); };
 
   if (loading) {
     return (
@@ -57,6 +61,8 @@ export default function ClassChallenge() {
       </div>
     );
   }
+
+  if (failed) return <ErrorState message="Could not load the class challenge." onRetry={retry} />;
 
   if (!challenge) {
     return (

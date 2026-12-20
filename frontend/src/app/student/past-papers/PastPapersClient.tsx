@@ -10,7 +10,7 @@ import AskDoubtButton from '@/components/doubts/AskDoubtButton';
 import { readJsonResponse } from '@/lib/http-json';
 import { pastPaperLabel } from '@/lib/past-paper';
 import { questionTypeLabel } from '@/lib/exam-view';
-import { Screen, ScreenHeader, EmptyState, RowsSkeleton, PANEL, TAG } from '../_components/screen';
+import { Screen, ScreenHeader, EmptyState, ErrorState, getJson, RowsSkeleton, PANEL, TAG } from '../_components/screen';
 
 type Facets = { exams: Array<{ exam: string; count: number }>; years: Array<{ year: number; count: number }>; chapters: Array<{ chapter: string; count: number }> };
 type BankQuestion = { id: string; content: string; options: string[]; type: string; difficulty: string; chapter: string | null; exam: string; year: number; session: string | null; hasSolution: boolean };
@@ -36,6 +36,8 @@ export default function PastPapersClient() {
   const [pageSize, setPageSize] = useState(20);
   // The query the list on screen belongs to: while it differs from the current one, a new page is loading.
   const [loadedQuery, setLoadedQuery] = useState<string | null>(null);
+  const [failedQuery, setFailedQuery] = useState<string | null>(null);
+  const [reloads, setReloads] = useState(0);
   const [solutions, setSolutions] = useState<Record<string, Solution | 'loading'>>({});
   const [builderOpen, setBuilderOpen] = useState(false);
 
@@ -50,10 +52,10 @@ export default function PastPapersClient() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/student/past-papers?${query}`)
-      .then((r) => r.json())
+    getJson(`/api/student/past-papers?${query}`)
       .then((data) => {
         if (cancelled) return;
+        setFailedQuery(null);
         setFacets(data.facets ?? null);
         setQuestions(data.questions ?? []);
         setTotal(data.total ?? 0);
@@ -61,10 +63,12 @@ export default function PastPapersClient() {
         // The first visit lands on the exam with the most questions.
         if (!exam && data.facets?.exams?.length) setExam(data.facets.exams[0].exam);
       })
-      .catch(() => !cancelled && toast.error('Could not load the past papers. Check your connection and try again.'))
+      .catch(() => { if (!cancelled) setFailedQuery(query); })
       .finally(() => !cancelled && setLoadedQuery(query));
     return () => { cancelled = true; };
-  }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [query, reloads]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const retry = () => { setLoadedQuery(null); setReloads((n) => n + 1); };
 
   const chooseExam = (next: string) => { setExam(next); setYears([]); setChapters([]); setPage(1); };
   const toggleYear = (year: number) => { setYears((ys) => ys.includes(year) ? ys.filter((y) => y !== year) : [...ys, year]); setPage(1); };
@@ -145,6 +149,8 @@ export default function PastPapersClient() {
 
             {loading ? (
               <RowsSkeleton rows={3} label="Loading questions" />
+            ) : failedQuery === query ? (
+              <ErrorState message="Could not load the past papers. Check your connection." onRetry={retry} />
             ) : questions.length === 0 ? (
               <EmptyState title="No questions match these filters." detail="Clear a year or a chapter to see more." />
             ) : (

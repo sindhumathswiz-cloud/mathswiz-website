@@ -8,7 +8,7 @@ import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { readJsonResponse } from '@/lib/http-json';
 import type { SM2Grade } from '@/lib/spaced-repetition';
-import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../../_components/screen';
+import { EmptyState, ErrorState, getJson, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../../_components/screen';
 
 type Card = { id: string; front: string; back: string; topic: string | null };
 
@@ -38,13 +38,19 @@ function FlashcardStudyInner() {
   const [flipped, setFlipped] = useState(false);
   const [grading, setGrading] = useState(false);
 
-  useEffect(() => {
-    fetch(`/api/student/flashcards/mine${dueOnly ? '?mode=due' : ''}`)
-      .then((response) => response.json())
-      .then((data) => setCards(shuffle(data.cards || [])))
+  const [failed, setFailed] = useState(false);
+
+  const load = () =>
+    getJson(`/api/student/flashcards/mine${dueOnly ? '?mode=due' : ''}`)
+      .then((data) => { setCards(shuffle(data.cards || [])); setFailed(false); })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
+
+  useEffect(() => {
+    void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dueOnly]);
+  const retry = () => { setLoading(true); void load(); };
 
   const go = (delta: number) => {
     setFlipped(false);
@@ -82,6 +88,12 @@ function FlashcardStudyInner() {
   };
 
   if (loading) return <Screen width="max-w-xl"><RowsSkeleton rows={3} label="Loading flashcards" /></Screen>;
+  if (failed) return (
+    <Screen width="max-w-xl">
+      <ScreenHeader title={dueOnly ? 'Study due cards' : 'Study flashcards'} back={{ href: '/student/flashcards', label: 'All flashcards' }} />
+      <ErrorState message="Could not load your flashcards." onRetry={retry} />
+    </Screen>
+  );
 
   return (
     <MotionConfig reducedMotion="user">

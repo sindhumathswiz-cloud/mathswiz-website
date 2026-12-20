@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Bookmark, Loader2, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { readJsonResponse } from '@/lib/http-json';
-import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
+import { EmptyState, ErrorState, getJson, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
 
 type ListRow = { id: string; name: string; description: string | null; updatedAt: string; _count: { items: number } };
 
@@ -16,11 +16,13 @@ export default function BookmarksClient() {
   const [name, setName] = useState('');
   const [creating, setCreating] = useState(false);
 
+  const [failed, setFailed] = useState(false);
+
   const load = () => {
     setLoading(true);
-    fetch('/api/student/bookmarks/lists')
-      .then((response) => response.json())
-      .then((data) => setLists(data.lists || []))
+    getJson('/api/student/bookmarks/lists')
+      .then((data) => { setLists(data.lists || []); setFailed(false); })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   };
 
@@ -102,6 +104,8 @@ export default function BookmarksClient() {
 
         {loading ? (
           <RowsSkeleton rows={3} label="Loading bookmark lists" />
+        ) : failed ? (
+          <ErrorState message="Could not load your bookmark lists." onRetry={load} />
         ) : lists.length === 0 ? (
           <EmptyState
             icon={Bookmark}

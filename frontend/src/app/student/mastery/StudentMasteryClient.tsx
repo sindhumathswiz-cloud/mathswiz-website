@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { RotateCcw, Target } from 'lucide-react';
 import { masteryBand, masterySummary, type MasteryTopic } from '@/lib/mastery-view';
-import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
+import { EmptyState, ErrorState, getJson, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
 
 type History = { id: string; topic: string; source: string; previousScore: number; newScore: number; delta: number; createdAt: string };
 
@@ -15,7 +15,14 @@ export default function StudentMasteryClient() {
   const [history, setHistory] = useState<History[]>([]);
   const [loading, setLoading] = useState(true);
   const [mistakesDue, setMistakesDue] = useState(0);
-  useEffect(() => { fetch('/api/student/mastery').then((response) => response.json()).then((data) => { setTopics(data.topics || []); setHistory(data.history || []); }).finally(() => setLoading(false)); }, []);
+  const [failed, setFailed] = useState(false);
+  const load = () =>
+    getJson('/api/student/mastery')
+      .then((data) => { setTopics(data.topics || []); setHistory(data.history || []); setFailed(false); })
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
+  useEffect(() => { void load(); }, []);
+  const retry = () => { setLoading(true); void load(); };
   useEffect(() => { fetch('/api/student/practice/mistakes').then((response) => response.json()).then((data) => { if (typeof data.dueCount === 'number') setMistakesDue(data.dueCount); }).catch(() => {}); }, []);
   const summary = useMemo(() => masterySummary(topics), [topics]);
 
@@ -40,6 +47,8 @@ export default function StudentMasteryClient() {
       />
       {loading ? (
         <RowsSkeleton rows={4} label="Loading your mastery" />
+      ) : failed ? (
+        <ErrorState message="Could not load your mastery." onRetry={retry} />
       ) : topics.length === 0 ? (
         <EmptyState
           icon={Target}

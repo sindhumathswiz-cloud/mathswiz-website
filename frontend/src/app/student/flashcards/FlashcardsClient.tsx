@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Clock, Layers, Loader2, Plus, Shuffle, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { readJsonResponse } from '@/lib/http-json';
-import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../_components/screen';
+import { EmptyState, ErrorState, getJson, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../_components/screen';
 
 type Card = { id: string; front: string; back: string; topic: string | null; updatedAt: string };
 
@@ -20,11 +20,13 @@ export default function FlashcardsClient() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [dueCount, setDueCount] = useState(0);
 
+  const [failed, setFailed] = useState(false);
+
   const load = () => {
     setLoading(true);
-    fetch('/api/student/flashcards/mine')
-      .then((response) => response.json())
-      .then((data) => setCards(data.cards || []))
+    getJson('/api/student/flashcards/mine')
+      .then((data) => { setCards(data.cards || []); setFailed(false); })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   };
 
@@ -155,6 +157,8 @@ export default function FlashcardsClient() {
 
       {loading ? (
         <RowsSkeleton rows={4} label="Loading flashcards" />
+      ) : failed ? (
+        <ErrorState message="Could not load your flashcards." onRetry={load} />
       ) : cards.length === 0 ? (
         <EmptyState
           icon={Layers}

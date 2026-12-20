@@ -2,25 +2,28 @@
 
 import { useEffect, useState } from 'react';
 import { Calendar, Video, Clock, PlayCircle } from 'lucide-react';
-import { EmptyState, PANEL, ROW, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
+import { EmptyState, ErrorState, getJson, PANEL, ROW, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
 
 export default function StudentLiveClassesPage() {
   const [upcoming, setUpcoming] = useState<any[]>([]);
   const [past, setPast] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    fetch('/api/student/live-classes')
-      .then(res => res.json())
+  const load = () =>
+    getJson('/api/student/live-classes')
       .then(data => {
         if (data.success) {
           setUpcoming(data.upcoming || []);
           setPast(data.past || []);
         }
-        setLoading(false);
+        setFailed(false);
       })
-      .catch(() => setLoading(false));
-  }, []);
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
+
+  useEffect(() => { void load(); }, []);
+  const retry = () => { setLoading(true); void load(); };
 
   const when = (cls: any, withEnd: boolean) => (
     <span className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-ink">
@@ -34,6 +37,8 @@ export default function StudentLiveClassesPage() {
       <ScreenHeader title="Live Classes" description="Join your scheduled classes and watch recordings" />
       {loading ? (
         <RowsSkeleton rows={3} label="Loading live classes" />
+      ) : failed ? (
+        <ErrorState message="Could not load your classes." onRetry={retry} />
       ) : (
       <div className="space-y-8">
       <section>

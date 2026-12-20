@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, CheckCircle2, Compass, RotateCcw, Target } from 'lucide-react';
-import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
+import { EmptyState, ErrorState, getJson, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
 
 type Path = {
   topic: string;
@@ -35,13 +35,16 @@ function StageTracker({ stage }: { stage: Path['stage'] }) {
 export default function LearningPathsClient() {
   const [paths, setPaths] = useState<Path[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    fetch('/api/student/learning-paths')
-      .then((response) => response.json())
-      .then((data) => setPaths(data.paths || []))
+  const load = () =>
+    getJson('/api/student/learning-paths')
+      .then((data) => { setPaths(data.paths || []); setFailed(false); })
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
-  }, []);
+
+  useEffect(() => { void load(); }, []);
+  const retry = () => { setLoading(true); void load(); };
 
   return (
     <Screen>
@@ -53,6 +56,8 @@ export default function LearningPathsClient() {
 
         {loading ? (
           <RowsSkeleton rows={3} label="Loading learning paths" />
+        ) : failed ? (
+          <ErrorState message="Could not load learning paths." onRetry={retry} />
         ) : paths.length === 0 ? (
           <EmptyState icon={Compass} title="No topics available for a learning path yet." />
         ) : (

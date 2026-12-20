@@ -5,7 +5,7 @@ import { CheckCircle2, Clock, HelpCircle } from 'lucide-react';
 import MathRenderer from '@/components/MathRenderer';
 import AskDoubtButton from '@/components/doubts/AskDoubtButton';
 import { pastPaperLabel } from '@/lib/past-paper';
-import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
+import { EmptyState, ErrorState, getJson, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
 
 type Reply = { id: string; content: string; imageUrl: string | null; createdAt: string; sender: { firstName: string | null; role: string } };
 type Doubt = {
@@ -20,9 +20,15 @@ const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'nume
 export default function MyDoubtsClient() {
   const [doubts, setDoubts] = useState<Doubt[] | null>(null);
 
-  useEffect(() => {
-    fetch('/api/student/queries').then((r) => r.json()).then((d) => setDoubts(d.queries ?? [])).catch(() => setDoubts([]));
-  }, []);
+  const [failed, setFailed] = useState(false);
+
+  const load = () =>
+    getJson('/api/student/queries')
+      .then((d) => { setDoubts(d.queries ?? []); setFailed(false); })
+      .catch(() => setFailed(true));
+
+  useEffect(() => { void load(); }, []);
+  const retry = () => { setFailed(false); setDoubts(null); void load(); };
 
   return (
     <Screen width="max-w-3xl">
@@ -32,7 +38,9 @@ export default function MyDoubtsClient() {
         back={{ href: '/student/dashboard', label: 'Student dashboard' }}
         actions={<AskDoubtButton />}
       />
-        {doubts === null ? (
+        {failed ? (
+          <ErrorState message="Could not load your doubts." onRetry={retry} />
+        ) : doubts === null ? (
           <RowsSkeleton rows={3} label="Loading your doubts" />
         ) : doubts.length === 0 ? (
           <EmptyState icon={HelpCircle} title="No doubts yet." detail={<>Use &ldquo;Ask a doubt&rdquo; on any question, or the button above.</>} />

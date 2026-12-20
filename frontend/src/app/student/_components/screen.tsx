@@ -3,7 +3,7 @@
    recipe, one empty state, so every student screen composes the same way on the Hum system in design.md. */
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, LogIn } from 'lucide-react';
 
 /** The one card recipe from design.md: 24px radius, subtle border, surface fill, the card shadow. */
 export const PANEL = 'rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]';
@@ -93,5 +93,27 @@ export function ErrorState({ message, onRetry }: { message: React.ReactNode; onR
             <p className="font-bold">{message}</p>
             {onRetry && <button type="button" onClick={onRetry} className="app-secondary mt-4">Try again</button>}
         </div>
+    );
+}
+
+/** fetch + JSON that rejects on a network failure or a non-OK status, so a screen can show its error state
+ *  instead of an empty one. Plain function: safe to import from client screens. */
+export async function getJson<T = any>(url: string, init?: RequestInit): Promise<T> {
+    const response = await fetch(url, init);
+    if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+    return response.json() as Promise<T>;
+}
+
+/** Shown by a server page that finds no signed-in user (the session expired between the layout and the page). */
+export function SignedOut() {
+    return (
+        <Screen width="max-w-xl">
+            <EmptyState
+                icon={LogIn}
+                title="Please log in"
+                detail="Your session has ended. Sign in again to see this page."
+                action={<Link href="/login" className="app-primary">Sign in</Link>}
+            />
+        </Screen>
     );
 }

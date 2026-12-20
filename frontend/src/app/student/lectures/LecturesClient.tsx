@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, ExternalLink, PlaySquare } from 'lucide-react';
 import { isMicrosoftRecording } from '@/lib/lecture-library';
-import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../_components/screen';
+import { EmptyState, ErrorState, getJson, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../_components/screen';
 
 type Lecture = { id: string; title: string; startTime: string; recordingUrl: string; chapter: string | null; batchName?: string | null };
 type Group = { chapter: string; lectures: Lecture[] };
@@ -15,9 +15,15 @@ export default function LecturesClient() {
   const [total, setTotal] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetch('/api/student/lectures').then((r) => r.json()).then((d) => { setGroups(d.groups ?? []); setTotal(d.total ?? 0); }).catch(() => setGroups([]));
-  }, []);
+  const [failed, setFailed] = useState(false);
+
+  const load = () =>
+    getJson('/api/student/lectures')
+      .then((d) => { setGroups(d.groups ?? []); setTotal(d.total ?? 0); setFailed(false); })
+      .catch(() => setFailed(true));
+
+  useEffect(() => { void load(); }, []);
+  const retry = () => { setFailed(false); setGroups(null); void load(); };
 
   return (
     <Screen width="max-w-4xl">
@@ -27,7 +33,9 @@ export default function LecturesClient() {
         back={{ href: '/student/dashboard', label: 'Student dashboard' }}
       />
 
-        {groups === null ? (
+        {failed ? (
+          <ErrorState message="Could not load the recordings." onRetry={retry} />
+        ) : groups === null ? (
           <RowsSkeleton rows={3} label="Loading recorded lectures" />
         ) : total === 0 ? (
           <EmptyState icon={PlaySquare} title="No recordings yet." detail="Recordings of your batch's classes appear here after each class." />

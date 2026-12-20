@@ -1,3 +1,4 @@
+import { SignedOut } from '../_components/screen';
 import React, { Suspense } from 'react';
 import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth";
@@ -11,7 +12,7 @@ export default async function StudentMaterialsPage() {
     const session = await getServerSession(authOptions);
     const userId = (session?.user as any)?.id;
 
-    if (!userId) return <div>Please log in</div>;
+    if (!userId) return <SignedOut />;
 
     const user = await (prisma as any).user.findUnique({ where: { id: userId }, select: { class: true, subscription: true } });
     const studentClass = user?.class;
@@ -23,7 +24,7 @@ export default async function StudentMaterialsPage() {
     const materials = isPremium ? await (prisma as any).material.findMany({
         where: { OR: [ { class: studentClass }, { isFree: true } ] },
         orderBy: { createdAt: 'desc' }
-    }).catch(() => []) : [];
+    }) : [];
 
     return (
         <Suspense>

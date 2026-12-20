@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Trophy, Medal, Award, TrendingUp, Flame, Star, ShieldOff } from 'lucide-react';
+import { ErrorState, getJson } from '@/app/student/_components/screen';
 
 interface LeaderboardEntry {
   userId: string;
@@ -22,10 +23,10 @@ export default function Leaderboard() {
   const [enabled, setEnabled] = useState(true);
   const [optedIn, setOptedIn] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    fetch('/api/student/leaderboard')
-      .then(res => res.json())
+  const load = () =>
+    getJson('/api/student/leaderboard')
       .then(data => {
         if (data.success) {
           setLeaderboard(data.leaderboard);
@@ -34,10 +35,13 @@ export default function Leaderboard() {
           setEnabled(data.enabled);
           setOptedIn(data.optedIn);
         }
-        setLoading(false);
+        setFailed(false);
       })
-      .catch(() => setLoading(false));
-  }, []);
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
+
+  useEffect(() => { void load(); }, []);
+  const retry = () => { setLoading(true); void load(); };
 
   const PANEL = 'rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]';
   const NOTICE = `${PANEL} p-8 text-center`;
@@ -51,6 +55,8 @@ export default function Leaderboard() {
       </div>
     );
   }
+
+  if (failed) return <ErrorState message="Could not load the leaderboard." onRetry={retry} />;
 
   if (!enabled) {
     return (
