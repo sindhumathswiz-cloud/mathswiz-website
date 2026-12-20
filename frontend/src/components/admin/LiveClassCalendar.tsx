@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, Video, Link as LinkIcon, RefreshCw, Plus, Users, Trash2, ExternalLink, CalendarDays, Loader2, ChevronLeft, ChevronRight, Play, Settings, X, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { signIn, useSession } from 'next-auth/react';
 
 interface LiveClass {
     id: string;
@@ -16,7 +17,10 @@ interface LiveClass {
     batch?: { name: string };
 }
 
-export const LiveClassCalendar = ({ teacherId, batches = [] }: { teacherId: string, batches?: any[] }) => {
+// teacherId: one teacher's classes. Leave it empty on the admin dashboard to see every batch.
+export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?: string, batches?: any[] }) => {
+    const { data: session, status: sessionStatus } = useSession();
+    const microsoftConnected = !!session?.accessToken;
     const [classes, setClasses] = useState<LiveClass[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isSyncing, setIsSyncing] = useState(false);
@@ -40,7 +44,7 @@ export const LiveClassCalendar = ({ teacherId, batches = [] }: { teacherId: stri
     const fetchClasses = async () => {
         setIsLoading(true);
         try {
-            const res = await fetch(`/api/teacher/live-classes?teacherId=${teacherId}`);
+            const res = await fetch(teacherId ? `/api/teacher/live-classes?teacherId=${encodeURIComponent(teacherId)}` : '/api/teacher/live-classes');
             if (!res.ok) throw new Error('Failed to fetch live classes');
             const data = await res.json();
             setClasses(data.liveClasses || []);
@@ -232,6 +236,21 @@ export const LiveClassCalendar = ({ teacherId, batches = [] }: { teacherId: stri
 
     return (
         <div className="space-y-6">
+            {sessionStatus === 'authenticated' && !microsoftConnected && (
+                <div role="status" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100">
+                    <div>
+                        <p className="font-bold">{session?.microsoftTokenError ? 'Your Microsoft connection has expired' : 'Microsoft Teams is not connected'}</p>
+                        <p className="text-sm mt-1">Sign in with your Microsoft account to import students and batches from Teams, see class recordings and schedule classes. Classes already imported still show below.</p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => signIn('azure-ad', { callbackUrl: window.location.href })}
+                        className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                    >
+                        Connect Microsoft Teams
+                    </button>
+                </div>
+            )}
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden dark:bg-surface dark:border-white/10">
                 <div className="absolute top-0 left-0 w-1 h-full bg-indigo-600" />
                 <div>

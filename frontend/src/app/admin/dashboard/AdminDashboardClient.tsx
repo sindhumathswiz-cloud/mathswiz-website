@@ -53,10 +53,10 @@ import {
     Cell
 } from 'recharts';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useTheme } from 'next-themes';
-import { signOut } from 'next-auth/react';
+import { signIn, signOut, useSession } from 'next-auth/react';
 
 import { PlatformOverview } from "@/components/admin/PlatformOverview";
 import { UserDirectoryTable } from "@/components/admin/UserDirectoryTable";
@@ -72,6 +72,7 @@ import { FeeStructureGenerator } from "@/components/admin/FeeStructureGenerator"
 
 import { QuestionReviewQueue } from "@/components/admin/QuestionReviewQueue";
 import { TodayDashboard } from "@/components/dashboard/TodayDashboard";
+import { LiveClassCalendar } from "@/components/admin/LiveClassCalendar";
 interface AdminDashboardClientProps {
     stats: {
         totalUsers: number;
@@ -90,6 +91,98 @@ interface AdminDashboardClientProps {
     sitePages: any[];
     payments: any[];
     pendingReviewQuestions?: any[];
+    batches?: AdminBatch[];
+}
+
+interface AdminBatch {
+    id: string;
+    name: string;
+    code?: string;
+    microsoftTeamId?: string | null;
+    teamChatUrl?: string | null;
+    oneNoteUrl?: string | null;
+    teacher?: { firstName?: string | null; lastName?: string | null } | null;
+    enrollments?: { status: string; student: { id: string; firstName?: string | null; lastName?: string | null; email?: string | null; subscription?: string | null } }[];
+}
+
+interface TeamsSyncReport { team: string; members: number; imported: number; skipped: string[] }
+
+function TeamsSyncSummary({ report }: { report: TeamsSyncReport[] | null }) {
+    if (!report) return null;
+    return (
+        <div role="status" className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-5 text-sm text-gray-800 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+            <p className="font-bold">Last Teams sync</p>
+            {report.length === 0 ? (
+                <p className="mt-1">No teams were found for this Microsoft account. It must be a member or owner of each class team.</p>
+            ) : (
+                <ul className="mt-2 space-y-2">
+                    {report.map((t) => (
+                        <li key={t.team}>
+                            <span className="font-semibold">{t.team}</span>: {t.imported} of {t.members} students imported
+                            {t.skipped.length > 0 && (
+                                <ul className="mt-1 list-disc pl-5 text-gray-600 dark:text-slate-400">
+                                    {t.skipped.map((reason) => <li key={reason}>{reason}</li>)}
+                                </ul>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
+
+function BatchesPanel({ batches }: { batches: AdminBatch[] }) {
+    return (
+        <div className="space-y-4">
+            {batches.length === 0 && <p className="text-gray-500">No batches yet. Sync Microsoft Teams to import your class teams.</p>}
+            {batches.map((b) => {
+                const students = b.enrollments ?? [];
+                const teacher = [b.teacher?.firstName, b.teacher?.lastName].filter(Boolean).join(' ');
+                return (
+                    <details key={b.id} className="group rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-surface">
+                        <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                            <div>
+                                <p className="text-lg font-bold text-gray-900 dark:text-white">{b.name}</p>
+                                <p className="text-sm text-gray-500 dark:text-slate-400">
+                                    {students.length} {students.length === 1 ? 'student' : 'students'}
+                                    {teacher ? `, taught by ${teacher}` : ''}
+                                    {b.microsoftTeamId ? ', linked to Microsoft Teams' : ', not linked to Teams'}
+                                </p>
+                            </div>
+                            <div className="flex flex-wrap gap-2 text-sm font-semibold">
+                                {b.teamChatUrl && <a href={b.teamChatUrl} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-50 px-3 py-1.5 text-indigo-700 hover:bg-indigo-100 dark:bg-white/10 dark:text-indigo-200">Open in Teams</a>}
+                                {b.oneNoteUrl && <a href={b.oneNoteUrl} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-50 px-3 py-1.5 text-indigo-700 hover:bg-indigo-100 dark:bg-white/10 dark:text-indigo-200">Class notebook</a>}
+                                <span className="rounded-lg bg-gray-50 px-3 py-1.5 text-gray-600 group-open:hidden dark:bg-white/5 dark:text-slate-300">Show students</span>
+                                <span className="hidden rounded-lg bg-gray-50 px-3 py-1.5 text-gray-600 group-open:inline dark:bg-white/5 dark:text-slate-300">Hide students</span>
+                            </div>
+                        </summary>
+                        {students.length === 0 ? (
+                            <p className="mt-4 text-sm text-gray-500">No students enrolled yet.</p>
+                        ) : (
+                            <div className="mt-4 overflow-x-auto">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="text-gray-500 dark:text-slate-400">
+                                        <tr><th className="py-2 pr-4 font-semibold">Student</th><th className="py-2 pr-4 font-semibold">Email</th><th className="py-2 pr-4 font-semibold">Plan</th><th className="py-2 font-semibold">Enrolment</th></tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-100 dark:divide-white/10">
+                                        {students.map(({ student, status }) => (
+                                            <tr key={student.id}>
+                                                <td className="py-2 pr-4 font-medium text-gray-900 dark:text-white">{[student.firstName, student.lastName].filter(Boolean).join(' ') || 'Unnamed'}</td>
+                                                <td className="py-2 pr-4 text-gray-600 dark:text-slate-300">{student.email || 'None'}</td>
+                                                <td className="py-2 pr-4">{student.subscription === 'PREMIUM' ? 'Premium' : 'Free'}</td>
+                                                <td className="py-2">{status.charAt(0) + status.slice(1).toLowerCase()}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </details>
+                );
+            })}
+        </div>
+    );
 }
 
 export default function AdminDashboardClient({ 
@@ -101,7 +194,8 @@ export default function AdminDashboardClient({
     notifications,
     sitePages,
     payments,
-    pendingReviewQuestions = []
+    pendingReviewQuestions = [],
+    batches = []
 }: AdminDashboardClientProps) {
     const { theme, setTheme } = useTheme();
     const [mounted, setMounted] = useState(false);
@@ -117,7 +211,7 @@ export default function AdminDashboardClient({
         await signOut({ callbackUrl: '/login' });
     };
     const leads = initialLeads;
-    type AdminTab = 'Platform Overview' | 'User Directory' | 'Approvals' | 'Lead CRM' | 'Test & Exam Engine' | 'Reports & Export' | 'System Features' | 'Fee Management' | 'Question Bank';
+    type AdminTab = 'Platform Overview' | 'Batches' | 'Live Classes' | 'User Directory' | 'Approvals' | 'Lead CRM' | 'Test & Exam Engine' | 'Reports & Export' | 'System Features' | 'Fee Management' | 'Question Bank';
     const searchParams = useSearchParams();
     const [activeTab, setActiveTab] = useState<AdminTab>('Platform Overview');
 
@@ -127,6 +221,71 @@ export default function AdminDashboardClient({
         const tabParam = searchParams.get('tab') as AdminTab | null;
         setActiveTab(tabParam || 'Platform Overview');
     }, [searchParams]);
+
+    // Microsoft Teams: import students and batches, and pull class times and recordings.
+    // Runs quietly once when the dashboard opens with a Microsoft sign-in, and on demand.
+    const router = useRouter();
+    const { data: session } = useSession();
+    const microsoftConnected = !!session?.accessToken;
+    const [isSyncingTeams, setIsSyncingTeams] = useState(false);
+    const [teamsReport, setTeamsReport] = useState<TeamsSyncReport[] | null>(null);
+    const hasAutoSyncedTeams = React.useRef(false);
+
+    const syncTeams = useCallback(async (silent: boolean) => {
+        if (!silent) setIsSyncingTeams(true);
+        const toastId = silent ? undefined : toast.loading('Importing students, batches and classes from Microsoft Teams...');
+        try {
+            const res = await fetch('/api/admin/teams/sync', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ autoDiscovery: true }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (data.reconnect && !silent) {
+                // The Microsoft sign-in has expired: renew it, then the sync can run.
+                toast.loading('Your Microsoft connection expired. Taking you to Microsoft to reconnect...', { id: toastId });
+                await signIn('azure-ad', { callbackUrl: window.location.href });
+                return;
+            }
+            if (!res.ok) throw new Error(data.error || 'The Teams sync failed.');
+            if (Array.isArray(data.teams)) setTeamsReport(data.teams);
+            if (!silent) toast.success(data.message || 'Teams sync finished.', { id: toastId, duration: 6000 });
+            router.refresh();
+        } catch (error: any) {
+            if (!silent) toast.error(error.message, { id: toastId });
+        } finally {
+            if (!silent) setIsSyncingTeams(false);
+        }
+    }, [router]);
+
+    useEffect(() => {
+        if (microsoftConnected && !hasAutoSyncedTeams.current) {
+            hasAutoSyncedTeams.current = true;
+            const timer = setTimeout(() => syncTeams(true), 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [microsoftConnected, syncTeams]);
+
+    const teamsSyncButton = microsoftConnected ? (
+        <button
+            type="button"
+            onClick={() => syncTeams(false)}
+            disabled={isSyncingTeams}
+            className="flex items-center gap-2 rounded-lg bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-700 shadow-sm transition hover:bg-indigo-100 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-white/10 dark:text-indigo-200"
+        >
+            <RefreshCw className={`h-4 w-4 ${isSyncingTeams ? 'animate-spin' : ''}`} />
+            {isSyncingTeams ? 'Syncing Teams...' : 'Sync MS Teams'}
+        </button>
+    ) : (
+        <button
+            type="button"
+            onClick={() => signIn('azure-ad', { callbackUrl: window.location.href })}
+            className="flex items-center gap-2 rounded-lg bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-700 shadow-sm transition hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-white/10 dark:text-indigo-200"
+        >
+            <RefreshCw className="h-4 w-4" />
+            Connect Microsoft Teams to sync
+        </button>
+    );
 
     const [isCreateBatchOpen, setIsCreateBatchOpen] = useState(false);
     const [newBatch, setNewBatch] = useState({ name: '', code: '', teacherId: '', class: 'Class 12', startDate: '' });
@@ -426,9 +585,36 @@ export default function AdminDashboardClient({
                         </div>
                     )}
 
+                    {/* Batches: every batch and its students, including those imported from Teams */}
+                    {activeTab === 'Batches' && (
+                        <div className="space-y-6 animate-in fade-in duration-300">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Batches</h2>
+                                    <p className="text-sm text-gray-500 dark:text-slate-400">{batches.length} batches. Class teams in Microsoft Teams become batches when you sync.</p>
+                                </div>
+                                {teamsSyncButton}
+                            </div>
+                            <TeamsSyncSummary report={teamsReport} />
+                            <BatchesPanel batches={batches} />
+                        </div>
+                    )}
+
+                    {/* Live Classes: the Teams calendar, recordings and scheduling */}
+                    {activeTab === 'Live Classes' && (
+                        <div className="animate-in fade-in duration-300">
+                            <LiveClassCalendar batches={batches} />
+                        </div>
+                    )}
+
                     {/* User Directory Tab */}
                     {activeTab === 'User Directory' && (
                         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <p className="text-sm text-gray-500 dark:text-slate-400">Students and batches in your Microsoft Teams classes are imported and approved as Premium automatically.</p>
+                                {teamsSyncButton}
+                            </div>
+                            <TeamsSyncSummary report={teamsReport} />
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                                 <SummaryTile title="Total Students" value={stats.userDirectory?.totalStudents} icon={Users} color="text-indigo-600" bg="bg-indigo-50" />
                                 <SummaryTile title="Active Subscriptions" value={stats.userDirectory?.activeEnrolled} icon={CheckCircle2} color="text-emerald-600" bg="bg-emerald-50" detail="Enrolled in batches" />

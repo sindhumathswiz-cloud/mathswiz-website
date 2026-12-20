@@ -13,6 +13,8 @@ export async function GET(req: Request) {
         if (!guard.ok) return guard.response;
 
         const sessionUserId = guard.userId;
+        // An admin sees every batch's classes unless they ask for one teacher's.
+        const allBatches = guard.role === "ADMIN" && !requestedTeacherId;
         const activeTeacherId = guard.role === "ADMIN"
             ? (requestedTeacherId || sessionUserId)
             : sessionUserId;
@@ -23,7 +25,7 @@ export async function GET(req: Request) {
 
         // Fetch batches for this teacher
         const batches = await (prisma as any).batch.findMany({
-            where: { teacherId: activeTeacherId },
+            where: allBatches ? {} : { teacherId: activeTeacherId },
             select: { id: true, name: true }
         });
 

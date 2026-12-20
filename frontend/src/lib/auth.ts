@@ -6,6 +6,7 @@ import prisma from "@/lib/prisma";
 import type { UserRole } from "@/types/next-auth";
 import { awardPoints, POINTS_RULES } from "@/lib/gamification";
 import { compare, hash } from "bcryptjs";
+import { MICROSOFT_SCOPES, microsoftTokenNeedsRefresh, refreshMicrosoftToken } from "@/lib/microsoft-token";
 
 const authSecret = process.env.NEXTAUTH_SECRET || process.env.NEXT_AUTH_SECRET;
 
@@ -29,7 +30,7 @@ if (process.env.AZURE_AD_CLIENT_ID && process.env.AZURE_AD_CLIENT_SECRET) {
         tenantId: process.env.AZURE_AD_TENANT_ID,
         authorization: {
             params: {
-                scope: "openid profile email offline_access User.Read Team.ReadBasic.All Group.Read.All Calendars.ReadWrite OnlineMeetings.ReadWrite Notes.Read Notes.Read.All Notes.ReadWrite Notes.ReadWrite.All TeamMember.ReadWrite.All TeamSettings.ReadWrite.All"
+                scope: MICROSOFT_SCOPES
             }
         }
     }));
@@ -175,7 +176,22 @@ export const authOptions: NextAuthOptions = {
             }
         },
         async jwt({ token, user, account }) {
-            if (account) token.accessToken = account.access_token;
+            // Only a Microsoft sign-in carries a Graph token; a Google or password
+            // sign-in clears it, so the app never calls Teams with the wrong token.
+            if (account) {
+                if (account.provider === "azure-ad") {
+                    token.accessToken = account.access_token;
+                    token.refreshToken = account.refresh_token;
+                    token.accessTokenExpires = account.expires_at ? account.expires_at * 1000 : Date.now() + 3600_000;
+                    token.microsoftTokenError = undefined;
+                } else {
+                    token.accessToken = undefined;
+                    token.refreshToken = undefined;
+                    token.accessTokenExpires = undefined;
+                }
+            } else if (microsoftTokenNeedsRefresh(token)) {
+                Object.assign(token, await refreshMicrosoftToken(token));
+            }
 
             if (user) {
                 token.id = user.id;
@@ -214,6 +230,7 @@ export const authOptions: NextAuthOptions = {
                 session.user.accountStatus = token.accountStatus;
             }
             session.accessToken = token.accessToken;
+            session.microsoftTokenError = token.microsoftTokenError;
             return session;
         }
     },

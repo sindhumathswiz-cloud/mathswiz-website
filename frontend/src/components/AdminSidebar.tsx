@@ -24,8 +24,7 @@ import {
     Zap,
     Send,
     Search,
-    Percent
-} from 'lucide-react';
+    Percent, Video, Layers } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 
 interface SidebarItemProps {
@@ -72,6 +71,8 @@ export default function AdminSidebar() {
     const overviewItem = { href: '/admin/dashboard', icon: <LayoutDashboard size={18} />, label: 'Dashboard', isActive: onDashboard && currentTab === 'Platform Overview' };
 
     const sectionItems = [
+        { href: dashboardTab('Batches'), icon: <Layers size={18} />, label: 'Batches', tab: 'Batches' },
+        { href: dashboardTab('Live Classes'), icon: <Video size={18} />, label: 'Live Classes', tab: 'Live Classes' },
         { href: dashboardTab('User Directory'), icon: <Users size={18} />, label: 'User Directory', tab: 'User Directory' },
         { href: dashboardTab('Lead CRM'), icon: <Target size={18} />, label: 'Lead CRM', tab: 'Lead CRM' },
         { href: dashboardTab('Question Bank'), icon: <TrendingUp size={18} />, label: 'Question Analytics', tab: 'Question Bank' },

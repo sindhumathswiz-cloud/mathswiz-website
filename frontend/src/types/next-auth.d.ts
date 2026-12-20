@@ -6,6 +6,7 @@ export type UserRole = "ADMIN" | "TEACHER" | "STUDENT" | "PARENT";
 declare module "next-auth" {
   interface Session {
     accessToken?: string;
+    microsoftTokenError?: string;
     user: {
       id: string;
       role?: UserRole;
@@ -29,5 +30,8 @@ declare module "next-auth/jwt" {
     role?: UserRole;
     accountStatus?: string;
     accessToken?: string;
+    refreshToken?: string;
+    accessTokenExpires?: number;
+    microsoftTokenError?: string;
   }
 }

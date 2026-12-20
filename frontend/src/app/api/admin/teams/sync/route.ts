@@ -4,6 +4,20 @@ import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { isPremiumSubscription } from "@/lib/subscription";
 
+// Graph pages long lists (teams, members) with @odata.nextLink; read every page.
+async function graphGetAll(url: string, accessToken: string): Promise<{ ok: boolean; status: number; error?: string; value: any[] }> {
+    const value: any[] = [];
+    let next: string | undefined = url;
+    for (let page = 0; next && page < 50; page++) {
+        const res: Response = await fetch(next, { headers: { Authorization: `Bearer ${accessToken}` } });
+        const body: any = await res.json().catch(() => ({}));
+        if (!res.ok) return { ok: false, status: res.status, error: body.error?.message || res.statusText, value };
+        value.push(...(body.value || []));
+        next = body['@odata.nextLink'];
+    }
+    return { ok: true, status: 200, value };
+}
+
 export async function POST(req: Request) {
     const session = await getServerSession(authOptions);
     const callerRole = (session?.user as any)?.role;
@@ -48,21 +62,29 @@ export async function POST(req: Request) {
         syncLogs.push(`Teacher Identity Verified: ${dbTeacher.email} (ID: ${validTeacherId})`);
 
         // 1. Fetch all Teams the user has joined
-        const teamsRes = await fetch('https://graph.microsoft.com/v1.0/me/joinedTeams', {
-            headers: { 'Authorization': `Bearer ${accessToken}` }
-        });
+        const teamsRes = await graphGetAll('https://graph.microsoft.com/v1.0/me/joinedTeams', accessToken);
         if (!teamsRes.ok) {
-            const errBody = await teamsRes.json().catch(() => ({}));
-            const errText = errBody.error?.message || "Unknown Graph Error";
+            const errText = teamsRes.error || "Unknown Graph Error";
             syncLogs.push(`Graph API /me/joinedTeams failed: ${teamsRes.status} - ${errText}`);
-            return NextResponse.json({ 
-                error: `Microsoft Graph Error (${teamsRes.status}): ${errText}. Please logout and re-login to refresh your permissions.`, 
-                logs: syncLogs 
-            }, { status: 500 });
+            console.error(`[teams-sync] /me/joinedTeams failed: ${teamsRes.status} ${errText}`);
+            // 401: the Microsoft sign-in expired or was revoked. 403: a permission is missing.
+            // Both are fixed by signing in with Microsoft again, not by retrying.
+            if (teamsRes.status === 401 || teamsRes.status === 403) {
+                return NextResponse.json({
+                    error: "Your Microsoft connection has expired. Click Connect Microsoft Teams (or sign in with Microsoft again), then sync.",
+                    reconnect: true,
+                    logs: syncLogs,
+                }, { status: 401 });
+            }
+            return NextResponse.json({
+                error: `Microsoft Teams didn't respond properly (${teamsRes.status}): ${errText}. Please try again in a minute.`,
+                logs: syncLogs
+            }, { status: 502 });
         }
-        const teamsData = await teamsRes.json();
-        const msTeams: any[] = teamsData.value || [];
-        syncLogs.push(`Found ${msTeams.length} Microsoft Teams.`);
+        const msTeams: any[] = teamsRes.value;
+        syncLogs.push(`Found ${msTeams.length} Microsoft Teams you belong to: ${msTeams.map((t: any) => t.displayName).join(', ') || 'none'}.`);
+        // What each team brought in, for the dashboard to show.
+        const teamReports: { team: string; members: number; imported: number; skipped: string[] }[] = [];
 
         for (const team of msTeams) {
             syncLogs.push(`Processing Team: "${team.displayName}" (${team.id})`);
@@ -131,37 +153,86 @@ export async function POST(req: Request) {
             }
             batchesSynced++;
 
-            // --- 👥 ROSTER SYNC (Simplified for FastSync) ---
-            try {
-                const membersRes = await fetch(`https://graph.microsoft.com/v1.0/teams/${team.id}/members`, { headers: { 'Authorization': `Bearer ${accessToken}` } });
-                if (membersRes.ok) {
-                    const membersData = await membersRes.json();
-                    const allTeamMembers = membersData.value || [];
-                    for (const member of allTeamMembers) {
-                        const memberEmail = member.email || member.mail || member.userPrincipalName;
-                        if (!memberEmail || memberEmail.toLowerCase() === teacherEmail) continue;
-
-                        const emailHash = memberEmail.toLowerCase();
-                        const dbUser = await prisma.user.upsert({
-                            where: { email: emailHash },
-                            update: { microsoftId: member.userId || member.id },
-                            create: {
-                                email: emailHash,
-                                firstName: member.displayName?.split(' ')[0] || "Student",
-                                lastName: member.displayName?.split(' ').slice(1).join(' ') || "",
-                                role: "STUDENT",
-                                accountStatus: "APPROVED"
-                            }
-                        });
-                        await prisma.batchEnrollment.upsert({
-                            where: { batchId_studentId: { batchId: batch.id, studentId: dbUser.id } },
-                            update: { status: "APPROVED" },
-                            create: { batchId: batch.id, studentId: dbUser.id, status: "APPROVED" }
-                        });
-                        studentsSynced++;
+            // --- 👥 ROSTER SYNC ---
+            // Every member except the team's owners (the teachers) is imported as an
+            // approved Premium student and enrolled in the batch. One failed member is
+            // recorded and skipped; it never stops the rest of the team.
+            const report = { team: team.displayName, members: 0, imported: 0, skipped: [] as string[] };
+            teamReports.push(report);
+            const membersRes = await graphGetAll(`https://graph.microsoft.com/v1.0/teams/${team.id}/members`, accessToken);
+            if (!membersRes.ok) {
+                report.skipped.push(`Could not read the members (${membersRes.status}: ${membersRes.error})`);
+                syncLogs.push(`Members of "${team.displayName}" could not be read: ${membersRes.status} ${membersRes.error}`);
+            }
+            for (const member of membersRes.value) {
+                const name = member.displayName || 'A member';
+                const microsoftUserId: string | undefined = member.userId || undefined;
+                if (Array.isArray(member.roles) && member.roles.includes('owner')) continue;
+                report.members++;
+                try {
+                    let memberEmail: string | undefined = member.email || member.mail || member.userPrincipalName;
+                    if (!memberEmail && microsoftUserId) {
+                        const u = await fetch(`https://graph.microsoft.com/v1.0/users/${microsoftUserId}?$select=mail,userPrincipalName`, { headers: { Authorization: `Bearer ${accessToken}` } });
+                        if (u.ok) {
+                            const ud = await u.json();
+                            memberEmail = ud.mail || ud.userPrincipalName;
+                        }
                     }
+                    if (!memberEmail) {
+                        report.skipped.push(`${name}: Microsoft gives no email address`);
+                        continue;
+                    }
+                    const email = memberEmail.toLowerCase();
+                    if (email === teacherEmail) continue;
+
+                    // The same person may already have an account under their Microsoft id.
+                    const existing =
+                        (microsoftUserId ? await prisma.user.findUnique({ where: { microsoftId: microsoftUserId } }) : null) ??
+                        await prisma.user.findUnique({ where: { email } });
+
+                    let studentId: string;
+                    if (existing) {
+                        if (existing.accountStatus === 'BLOCKED') {
+                            report.skipped.push(`${name}: the account is blocked in Mathswiz`);
+                            continue;
+                        }
+                        const isStudent = existing.role === 'STUDENT';
+                        const updated = await prisma.user.update({
+                            where: { id: existing.id },
+                            data: {
+                                ...(microsoftUserId && !existing.microsoftId ? { microsoftId: microsoftUserId } : {}),
+                                ...(isStudent ? { accountStatus: 'APPROVED', subscription: 'PREMIUM' } : {}),
+                            },
+                        });
+                        studentId = updated.id;
+                    } else {
+                        const created = await prisma.user.create({
+                            data: {
+                                email,
+                                microsoftId: microsoftUserId,
+                                firstName: name.split(' ')[0] || 'Student',
+                                lastName: name.split(' ').slice(1).join(' ') || '',
+                                role: 'STUDENT',
+                                accountStatus: 'APPROVED',
+                                // A member of a class team is an enrolled, paying student.
+                                subscription: 'PREMIUM',
+                            },
+                        });
+                        studentId = created.id;
+                    }
+                    await prisma.batchEnrollment.upsert({
+                        where: { batchId_studentId: { batchId: batch.id, studentId } },
+                        update: { status: 'APPROVED' },
+                        create: { batchId: batch.id, studentId, status: 'APPROVED' },
+                    });
+                    report.imported++;
+                    studentsSynced++;
+                } catch (e: any) {
+                    report.skipped.push(`${name}: ${e?.code === 'P2002' ? 'another account already uses this email or Microsoft id' : 'could not be saved'}`);
+                    console.error(`[teams-sync] ${team.displayName}: ${name}`, e?.message);
                 }
-            } catch(e) {}
+            }
+            syncLogs.push(`"${team.displayName}": ${report.imported} of ${report.members} students imported${report.skipped.length ? `, ${report.skipped.length} skipped` : ''}.`);
 
             // --- 📅 CALENDAR & RECORDING SYNC (Fast Discovery) ---
             if (eventsRes.ok) {
@@ -218,7 +289,8 @@ export async function POST(req: Request) {
 
         return NextResponse.json({ 
             success: true, 
-            message: `Sync Complete: ${batchesSynced} batches matched, ${studentsSynced} total students synced.`,
+            message: `Sync complete: ${batchesSynced} batches and ${studentsSynced} students from Microsoft Teams.`,
+            teams: teamReports,
             count: batchesSynced,
             studentsSynced,
             logs: syncLogs

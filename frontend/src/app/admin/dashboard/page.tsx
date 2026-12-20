@@ -121,6 +121,27 @@ export default async function AdminDashboardPage() {
         take: 100
     });
 
+    // Every batch, with its students, for the Batches tab and the live-class scheduler.
+    const batches = await (prisma as any).batch.findMany({
+        select: {
+            id: true,
+            name: true,
+            code: true,
+            microsoftTeamId: true,
+            teamChatUrl: true,
+            oneNoteUrl: true,
+            teacher: { select: { firstName: true, lastName: true } },
+            enrollments: {
+                select: {
+                    status: true,
+                    student: { select: { id: true, firstName: true, lastName: true, email: true, subscription: true } },
+                },
+                orderBy: { student: { firstName: 'asc' } },
+            },
+        },
+        orderBy: { name: 'asc' },
+    });
+
     return (
         <Suspense>
             <AdminDashboardClient
@@ -133,6 +154,7 @@ export default async function AdminDashboardPage() {
                 sitePages={sitePages}
                 payments={payments}
                 pendingReviewQuestions={pendingReviewQuestions}
+                batches={batches}
             />
         </Suspense>
     );
