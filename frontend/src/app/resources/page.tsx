@@ -7,7 +7,7 @@ export const metadata = pageMetadata('/resources');
 export default function ResourcesPage() {
   return (
     <div data-theme="hum" className="hm">
-      <PageBanner title="Study guides" lead="How to get the most from a mock test and a past paper, whichever exam you are sitting.">
+      <PageBanner title="Study guides" lead="Getting the most from mock tests and past papers, for any exam.">
         <p className="hm-banner__jump"><a href="#mock-tests" className="hm-link">Mock tests</a> <a href="#past-papers" className="hm-link">Past papers</a></p>
       </PageBanner>
 
@@ -15,12 +15,12 @@ export default function ResourcesPage() {
         <div className="hm-container">
           <div className="hm-head hm-head--split">
             <h2>Make the timer familiar before it matters</h2>
-            <p className="lead">A safe place to practise pacing and calm decisions, then plan your revision from the report.</p>
+            <p className="lead">Practise pacing and calm decisions, then plan revision from the report.</p>
           </div>
           <ol className="hm-steps">
-            <li><h3>Choose</h3><p>Start with a chapter check, or prepare for a full paper.</p></li>
-            <li><h3>Attempt</h3><p>Work in one sitting, with a clear timer and no distractions.</p></li>
-            <li><h3>Analyse</h3><p>Use the report to plan the questions and concepts to revisit.</p></li>
+            <li><h3>Choose</h3><p>A chapter check, or a full paper.</p></li>
+            <li><h3>Attempt</h3><p>One sitting, a clear timer, no distractions.</p></li>
+            <li><h3>Analyse</h3><p>Plan what to revisit from the report.</p></li>
           </ol>
           <div className="hm-note">
             <h3>After every test</h3>

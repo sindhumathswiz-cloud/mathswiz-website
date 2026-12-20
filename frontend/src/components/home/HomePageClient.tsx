@@ -26,12 +26,12 @@ interface HomePageClientProps { content?: any; globalSettings?: any; isPreview?:
 const EXAMS = ['CBSE boards', 'JEE Main & Advanced', 'NDA', 'CUET'];
 
 const defaultFeatures = [
-  { Icon: BookOpen, title: 'Real past papers', description: 'Board and entrance questions by year and chapter, with solutions.' },
-  { Icon: ClipboardCheck, title: 'Practice and mock tests', description: 'Chapter practice and full mock tests, marked the moment you finish.' },
-  { Icon: MessageCircleQuestion, title: 'Doubts, any time', description: 'Ask the doubt helper, or send the question to Sindhu.' },
-  { Icon: NotebookPen, title: 'A notebook of your mistakes', description: 'Every wrong answer is saved, so revision starts there.' },
-  { Icon: LineChart, title: 'Progress you can see', description: 'Mastery for every topic, test by test.' },
-  { Icon: HeartHandshake, title: 'Parents stay in the loop', description: 'Parents see progress and fees on their own dashboard.' },
+  { Icon: BookOpen, title: 'Real past papers', description: 'Board and entrance papers by year and chapter, solved.' },
+  { Icon: ClipboardCheck, title: 'Practice and mock tests', description: 'Chapter practice and full mocks, marked instantly.' },
+  { Icon: MessageCircleQuestion, title: 'Doubts, any time', description: 'Ask the doubt helper, or Sindhu.' },
+  { Icon: NotebookPen, title: 'A notebook of your mistakes', description: 'Every wrong answer, saved for revision.' },
+  { Icon: LineChart, title: 'Progress you can see', description: 'Mastery by topic, test by test.' },
+  { Icon: HeartHandshake, title: 'Parents stay in the loop', description: 'Progress and fees on their own dashboard.' },
 ];
 
 const reasons = [
