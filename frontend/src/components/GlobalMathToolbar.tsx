@@ -94,8 +94,8 @@ export default function GlobalMathToolbar({ className = '' }: GlobalMathToolbarP
 
     return (
         <div ref={wrapperRef} className={`relative ${className}`}>
-            <div className="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 focus-within:border-indigo-500 transition-colors">
-                <Search className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <div className="flex min-h-10 items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-2 transition-colors duration-[var(--dur-micro)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus motion-reduce:transition-none">
+                <Search className="w-3.5 h-3.5 text-muted-ink shrink-0" aria-hidden="true" />
                 <input
                     ref={inputRef}
                     type="text"
@@ -103,33 +103,34 @@ export default function GlobalMathToolbar({ className = '' }: GlobalMathToolbarP
                     onChange={e => { setQuery(e.target.value); setOpen(true); }}
                     onFocus={() => query && setOpen(true)}
                     placeholder="Search math symbols (e.g. alpha, frac…)"
-                    className="bg-transparent text-xs text-slate-200 placeholder-slate-500 outline-none w-44 md:w-56"
+                    aria-label="Search math symbols to copy as LaTeX"
+                    className="bg-transparent text-sm text-foreground placeholder:text-muted-ink outline-none w-full min-w-0 sm:w-44 md:w-64"
                 />
                 {copied && (
-                    <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-400 shrink-0">
-                        <Check className="w-3 h-3" /> Copied!
+                    <div role="status" className="flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                        <Check className="w-3 h-3" aria-hidden="true" /> Copied
                     </div>
                 )}
             </div>
 
             {open && results.length > 0 && (
-                <div className="absolute top-full left-0 mt-1.5 z-[9999] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden w-80 animate-in fade-in slide-in-from-top-1 duration-150">
+                <div className="absolute top-full left-0 mt-1.5 z-[9999] bg-surface border border-border-subtle rounded-2xl shadow-[var(--shadow-card)] overflow-hidden w-80 animate-in fade-in slide-in-from-top-1 duration-150 motion-reduce:animate-none">
                     <div className="p-1.5 max-h-60 overflow-y-auto custom-scrollbar">
                         {results.map(sym => (
                             <button
                                 key={sym.label}
                                 onMouseDown={e => { e.preventDefault(); handleCopy(sym.latex, sym.label); }}
-                                className="w-full flex items-center justify-between gap-3 px-3 py-2 hover:bg-indigo-600/20 rounded-lg text-left transition-colors group"
+                                className="w-full flex items-center justify-between gap-3 px-3 py-2 hover:bg-surface-muted rounded-xl text-left transition-colors duration-[var(--dur-micro)] motion-reduce:transition-none group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                             >
                                 <div className="flex flex-col gap-0.5 min-w-0">
-                                    <span className="text-xs font-semibold text-slate-200 group-hover:text-white truncate">{sym.label}</span>
-                                    <span className="text-[10px] text-slate-500 font-mono truncate">{sym.latex}</span>
+                                    <span className="text-sm font-semibold text-foreground truncate">{sym.label}</span>
+                                    <span className="text-xs text-muted-ink font-mono truncate">{sym.latex}</span>
                                 </div>
-                                <span className="text-[10px] font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded shrink-0 group-hover:bg-indigo-500/20">copy</span>
+                                <span className="text-xs font-semibold text-brand shrink-0">Copy</span>
                             </button>
                         ))}
                     </div>
-                    <div className="px-3 py-1.5 border-t border-slate-800 text-[10px] text-slate-600 font-medium">
+                    <div className="px-3 py-2 border-t border-border-subtle text-xs text-muted-ink">
                         Click any symbol to copy LaTeX to clipboard
                     </div>
                 </div>

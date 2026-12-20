@@ -195,54 +195,64 @@ export default function TaxonomyCascadeSelector({
 
     const typeIcon = (type: string) => {
         switch (type) {
-            case 'CLASS': return <GraduationCap className="w-4 h-4" />;
-            case 'SUBJECT': return <BookOpen className="w-4 h-4" />;
-            case 'TOPIC': return <FolderTree className="w-4 h-4" />;
-            case 'SUBTOPIC': return <Hash className="w-4 h-4" />;
+            case 'CLASS': return <GraduationCap className="w-4 h-4" aria-hidden="true" />;
+            case 'SUBJECT': return <BookOpen className="w-4 h-4" aria-hidden="true" />;
+            case 'TOPIC': return <FolderTree className="w-4 h-4" aria-hidden="true" />;
+            case 'SUBTOPIC': return <Hash className="w-4 h-4" aria-hidden="true" />;
             default: return null;
         }
     };
 
+    const chip = (on: boolean) => `inline-flex min-h-10 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-[var(--dur-micro)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 ${
+        on
+            ? 'border-foreground bg-foreground text-background'
+            : 'border-border-subtle bg-surface text-foreground hover:bg-surface-muted'
+    }`;
+    const tile = (on: boolean) => `w-full flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-sm font-semibold transition-colors duration-[var(--dur-micro)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 ${
+        on
+            ? 'border-foreground bg-foreground text-background'
+            : 'border-border-subtle bg-surface text-foreground hover:bg-surface-muted'
+    }`;
+    const stepHead = (n: number, label: string, id: string, note?: string) => (
+        <p id={id} className="text-sm font-semibold text-foreground">
+            <span className="mr-2 tabular-nums text-muted-ink">{n}.</span>{label}
+            {note && <span className="ml-1 font-normal text-muted-ink">({note})</span>}
+        </p>
+    );
+    const quiet = 'text-sm text-muted-ink';
+    const empty = 'col-span-full rounded-2xl border border-dashed border-border-subtle py-6 text-center text-sm text-muted-ink';
+    const count = 'shrink-0 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium tabular-nums text-muted-ink';
+    const reveal = { initial: { opacity: 0 }, animate: { opacity: 1 } };
+
     return (
-        <div className="bg-[#0f172a] border border-slate-800 rounded-[2rem] p-6 shadow-2xl space-y-8 flex flex-col relative w-full border-t-indigo-500/20">
+        <div className="relative flex w-full flex-col gap-6 text-foreground">
             {/* Header */}
-            <div className="flex items-center justify-between px-1 mb-2">
-                <div className="flex items-center gap-3">
-                    <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-                    <span className="text-[10px] font-black text-white uppercase tracking-tighter">Curriculum Taxonomy:</span>
-                    <div className="flex items-center gap-1.5 px-2 py-0.5 bg-slate-800 rounded-lg border border-slate-700">
-                        <Layers className="w-3 h-3 text-emerald-400" />
-                        <span className="text-[10px] font-black text-white uppercase">{classes.length} Classes</span>
-                    </div>
-                    {selectedIds.length > 0 && (
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 bg-indigo-600/30 rounded-lg border border-indigo-500/50">
-                            <CheckSquare className="w-3 h-3 text-indigo-400" />
-                            <span className="text-[10px] font-black text-indigo-300 uppercase">{selectedIds.length} Topics Selected</span>
-                        </div>
-                    )}
-                </div>
-                <div className="text-[10px] font-black text-indigo-500/50 uppercase tracking-tighter dark:text-brand">Taxonomy Selector v1.0</div>
+            <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold text-foreground">Curriculum</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted-ink">
+                    <Layers className="w-3 h-3" aria-hidden="true" />
+                    {classes.length} Classes
+                </span>
+                {selectedIds.length > 0 && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-2.5 py-0.5 text-xs font-semibold text-background">
+                        <CheckSquare className="w-3 h-3" aria-hidden="true" />
+                        {selectedIds.length} Topics Selected
+                    </span>
+                )}
             </div>
 
-            <div className="space-y-8">
+            <div className="space-y-6">
                 {/* STEP 1: BOARD */}
-                <div className="space-y-4">
-                    <div className="flex items-center gap-2 px-1">
-                        <div className="w-6 h-6 bg-indigo-500/20 rounded-lg flex items-center justify-center text-indigo-400 border border-indigo-500/30">
-                            <span className="text-[10px] font-black italic">01</span>
-                        </div>
-                        <label className="text-xs font-black text-gray-900 dark:text-gray-100 uppercase tracking-widest shadow-sm dark:text-white">Select Board</label>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
+                <div className="space-y-3">
+                    {stepHead(1, 'Select Board', 'taxonomy-board')}
+                    <div role="group" aria-labelledby="taxonomy-board" className="flex flex-wrap gap-2">
                         {BOARDS.map(board => (
                             <button
                                 key={board}
+                                type="button"
                                 onClick={() => handleBoardChange(board)}
-                                className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all border ${
-                                    selBoard === board
-                                    ? 'bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet border-indigo-500 text-white shadow-lg shadow-indigo-900/40 scale-105'
-                                    : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:border-slate-600 hover:text-white'
-                                }`}
+                                aria-pressed={selBoard === board}
+                                className={chip(selBoard === board)}
                             >
                                 {board.replace('_', ' ')}
                             </button>
@@ -253,28 +263,21 @@ export default function TaxonomyCascadeSelector({
                 {/* STEP 2: CLASS */}
                 <AnimatePresence>
                     {selBoard && (
-                        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
-                            <div className="flex items-center gap-2 px-1">
-                                <div className="w-6 h-6 bg-purple-500/20 rounded-lg flex items-center justify-center text-purple-400 border border-purple-500/30">
-                                    <span className="text-[10px] font-black italic">02</span>
-                                </div>
-                                <label className="text-xs font-black text-gray-900 dark:text-gray-100 uppercase tracking-widest shadow-sm dark:text-white">Select Class</label>
-                            </div>
-                            <div className="flex flex-wrap gap-2">
+                        <motion.div {...reveal} className="space-y-3">
+                            {stepHead(2, 'Select Class', 'taxonomy-class')}
+                            <div role="group" aria-labelledby="taxonomy-class" className="flex flex-wrap gap-2">
                                 {loadingClasses ? (
-                                    <span className="text-xs text-slate-500 dark:text-slate-400">Loading...</span>
+                                    <span className={quiet}>Loading...</span>
                                 ) : classes.length === 0 ? (
-                                    <span className="text-xs text-slate-500 dark:text-slate-400">No classes found for this board</span>
+                                    <span className={quiet}>No classes found for this board</span>
                                 ) : (
                                     classes.map(cls => (
                                         <button
                                             key={cls.id}
+                                            type="button"
                                             onClick={() => handleClassSelect(cls.id)}
-                                            className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all border flex items-center gap-2 ${
-                                                selClassId === cls.id 
-                                                ? 'bg-purple-600 border-purple-500 text-white shadow-lg shadow-purple-900/40 scale-105' 
-                                                : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-white'
-                                            }`}
+                                            aria-pressed={selClassId === cls.id}
+                                            className={chip(selClassId === cls.id)}
                                         >
                                             {typeIcon(cls.type)}
                                             {cls.name}
@@ -289,31 +292,26 @@ export default function TaxonomyCascadeSelector({
                 {/* STEP 3: SUBJECT */}
                 <AnimatePresence>
                     {selClassId && (
-                        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
-                            <div className="flex items-center gap-2 px-1">
-                                <div className="w-6 h-6 bg-emerald-500/20 rounded-lg flex items-center justify-center text-emerald-400 border border-emerald-500/30">
-                                    <span className="text-[10px] font-black italic">03</span>
-                                </div>
-                                <label className="text-xs font-black text-gray-900 dark:text-gray-100 uppercase tracking-widest shadow-sm dark:text-white">Select Subject</label>
-                            </div>
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <motion.div {...reveal} className="space-y-3">
+                            {stepHead(3, 'Select Subject', 'taxonomy-subject')}
+                            <div role="group" aria-labelledby="taxonomy-subject" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 {loadingSubjects ? (
-                                    <span className="text-xs text-slate-500 col-span-full dark:text-slate-400">Loading...</span>
+                                    <span className={`${quiet} col-span-full`}>Loading...</span>
                                 ) : subjects.length === 0 ? (
-                                    <span className="text-xs text-slate-500 col-span-full dark:text-slate-400">No subjects found</span>
+                                    <span className={`${quiet} col-span-full`}>No subjects found</span>
                                 ) : (
                                     subjects.map(sub => (
                                         <button
                                             key={sub.id}
+                                            type="button"
                                             onClick={() => handleSubjectSelect(sub.id)}
-                                            className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-[13px] font-bold transition-all border ${
-                                                selSubjectId === sub.id 
-                                                ? 'bg-emerald-600 border-emerald-500 text-white shadow-lg shadow-emerald-900/40' 
-                                                : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-white'
-                                            }`}
+                                            aria-pressed={selSubjectId === sub.id}
+                                            className={tile(selSubjectId === sub.id)}
                                         >
-                                            {typeIcon(sub.type)}
-                                            {sub.name}
+                                            <span className="flex min-w-0 items-center gap-2">
+                                                {typeIcon(sub.type)}
+                                                <span className="truncate">{sub.name}</span>
+                                            </span>
                                         </button>
                                     ))
                                 )}
@@ -325,58 +323,50 @@ export default function TaxonomyCascadeSelector({
                 {/* STEP 4: TOPICS (Multi-select) */}
                 <AnimatePresence>
                     {selSubjectId && (
-                        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="space-y-4">
-                            <div className="flex items-center justify-between px-1">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-6 h-6 bg-amber-500/20 rounded-lg flex items-center justify-center text-amber-400 border border-amber-500/30">
-                                        <span className="text-[10px] font-black italic">04</span>
-                                    </div>
-                                    <label className="text-xs font-black text-gray-900 dark:text-gray-100 uppercase tracking-widest shadow-sm dark:text-white">
-                                        Select Topics <span className="text-[9px] text-amber-400 normal-case">(multi-select)</span>
-                                    </label>
-                                </div>
+                        <motion.div {...reveal} className="space-y-3">
+                            <div className="flex items-center justify-between gap-3">
+                                {stepHead(4, 'Select Topics', 'taxonomy-topics', 'multi-select')}
                                 {allSelectableIds.length > 0 && !singleSelect && (
-                                    <button 
+                                    <button
+                                        type="button"
                                         onClick={toggleAll}
-                                        className="text-[10px] font-black text-indigo-400 hover:text-indigo-300 uppercase tracking-widest flex items-center gap-1.5 transition-colors"
+                                        className="min-h-10 rounded-full px-3 text-sm font-semibold text-brand hover:bg-surface-muted transition-colors duration-[var(--dur-micro)] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                     >
                                         {selectedIds.length === allSelectableIds.length ? 'Deselect All' : 'Select All'}
                                     </button>
                                 )}
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div role="group" aria-labelledby="taxonomy-topics" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 {loadingTopics ? (
-                                    <span className="text-xs text-slate-500 col-span-full dark:text-slate-400">Loading...</span>
+                                    <span className={`${quiet} col-span-full`}>Loading...</span>
                                 ) : topics.length === 0 ? (
-                                    <div className="col-span-2 py-8 text-center border-2 border-dashed border-slate-800/50 rounded-2xl italic text-slate-600 text-[10px] font-black uppercase tracking-widest dark:text-slate-400">
-                                        No Topics Found for this Subject
+                                    <div className={empty}>
+                                        No topics found for this subject
                                     </div>
                                 ) : (
                                     topics.map(topic => (
                                         <button
                                             key={topic.id}
+                                            type="button"
                                             onClick={() => toggleItem(topic.id)}
-                                            className={`w-full flex items-center justify-between px-5 py-4 rounded-2xl text-[13px] font-black transition-all border ${
-                                                isItemSelected(topic.id) 
-                                                ? 'bg-amber-600 border-amber-500 text-white shadow-lg shadow-amber-900/40' 
-                                                : 'bg-[#161b22]/50 border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white'
-                                            }`}
+                                            aria-pressed={isItemSelected(topic.id)}
+                                            className={tile(isItemSelected(topic.id))}
                                         >
-                                            <div className="flex items-center gap-3 min-w-0">
+                                            <span className="flex items-center gap-3 min-w-0">
                                                 {singleSelect ? (
-                                                    isItemSelected(topic.id) 
-                                                        ? <Check className="w-4 h-4 text-white shrink-0" />
-                                                        : <div className="w-4 h-4 shrink-0" />
+                                                    isItemSelected(topic.id)
+                                                        ? <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                                        : <span className="w-4 h-4 shrink-0" aria-hidden="true" />
                                                 ) : (
-                                                    isItemSelected(topic.id) 
-                                                        ? <CheckSquare className="w-4 h-4 text-white shrink-0" />
-                                                        : <Square className="w-4 h-4 text-slate-500 shrink-0 dark:text-slate-400" />
+                                                    isItemSelected(topic.id)
+                                                        ? <CheckSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                                        : <Square className="w-4 h-4 shrink-0 text-muted-ink" aria-hidden="true" />
                                                 )}
                                                 <span className="truncate">{topic.name}</span>
-                                            </div>
+                                            </span>
                                             {topic._count && topic._count.questionTags > 0 && (
-                                                <span className="text-[10px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full dark:text-slate-500">{topic._count.questionTags} Qs</span>
+                                                <span className={count}>{topic._count.questionTags} Qs</span>
                                             )}
                                         </button>
                                     ))
@@ -389,45 +379,34 @@ export default function TaxonomyCascadeSelector({
                 {/* STEP 5: SUBTOPICS (Multi-select) */}
                 <AnimatePresence>
                     {selTopicId && (
-                        <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="space-y-4 pb-8">
-                            <div className="flex items-center justify-between px-1">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-6 h-6 bg-cyan-500/20 rounded-lg flex items-center justify-center text-cyan-400 border border-cyan-500/30">
-                                        <span className="text-[10px] font-black italic">05</span>
-                                    </div>
-                                    <label className="text-xs font-black text-gray-900 dark:text-gray-100 uppercase tracking-widest shadow-sm dark:text-white">
-                                        Select Sub-Topics <span className="text-[9px] text-cyan-400 normal-case">(multi-select)</span>
-                                    </label>
-                                </div>
-                            </div>
+                        <motion.div {...reveal} className="space-y-3">
+                            {stepHead(5, 'Select Sub-Topics', 'taxonomy-subtopics', 'multi-select')}
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-8">
+                            <div role="group" aria-labelledby="taxonomy-subtopics" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 {loadingSubtopics ? (
-                                    <span className="text-xs text-slate-500 col-span-full dark:text-slate-400">Loading...</span>
+                                    <span className={`${quiet} col-span-full`}>Loading...</span>
                                 ) : subtopics.length === 0 ? (
-                                    <div className="col-span-2 py-4 text-center border-2 border-dashed border-slate-800/50 rounded-2xl text-[10px] font-black text-slate-600 uppercase dark:text-slate-400">
+                                    <div className={empty}>
                                         No subtopics yet.
                                     </div>
                                 ) : (
                                     subtopics.map(subtopic => (
                                         <button
                                             key={subtopic.id}
+                                            type="button"
                                             onClick={() => toggleItem(subtopic.id)}
-                                            className={`w-full flex items-center justify-between px-5 py-4 rounded-2xl text-[13px] font-black transition-all border ${
-                                                isItemSelected(subtopic.id) 
-                                                ? 'bg-cyan-600 border-cyan-500 text-white shadow-lg shadow-cyan-900/40' 
-                                                : 'bg-[#161b22]/50 border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white'
-                                            }`}
+                                            aria-pressed={isItemSelected(subtopic.id)}
+                                            className={tile(isItemSelected(subtopic.id))}
                                         >
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                {isItemSelected(subtopic.id) 
-                                                    ? <CheckSquare className="w-4 h-4 text-white shrink-0" />
-                                                    : <Square className="w-4 h-4 text-slate-500 shrink-0 dark:text-slate-400" />
+                                            <span className="flex items-center gap-3 min-w-0">
+                                                {isItemSelected(subtopic.id)
+                                                    ? <CheckSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                                    : <Square className="w-4 h-4 shrink-0 text-muted-ink" aria-hidden="true" />
                                                 }
                                                 <span className="truncate">{subtopic.name}</span>
-                                            </div>
+                                            </span>
                                             {subtopic._count && subtopic._count.questionTags > 0 && (
-                                                <span className="text-[10px] text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full dark:text-slate-500">{subtopic._count.questionTags} Qs</span>
+                                                <span className={count}>{subtopic._count.questionTags} Qs</span>
                                             )}
                                         </button>
                                     ))

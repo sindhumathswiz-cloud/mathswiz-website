@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function TeacherSmartbookExercisePage({ params }: { params: Promise<{ bookId: string; exerciseId: string }> }) {
   const locked = await requireTeacherPremium('Smartbook is locked', 'Premium teachers can go through any exercise of a book, bookmark questions and add them to tests.');
-  if (locked) return <div className="min-h-screen bg-slate-50 dark:bg-background p-8">{locked}</div>;
+  if (locked) return <div className="min-h-screen bg-background p-8">{locked}</div>;
   const session = await requireTeacherSession();
   const { bookId, exerciseId } = await params;
   const data = await loadExerciseForTeacher(bookId, exerciseId);

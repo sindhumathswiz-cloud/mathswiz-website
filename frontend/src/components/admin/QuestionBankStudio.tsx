@@ -204,7 +204,7 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
     });
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-300">
+        <div className="space-y-8 animate-in fade-in duration-300 motion-reduce:animate-none">
             <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden dark:bg-surface dark:border-white/10">
 
             {/* Filters */}
@@ -219,7 +219,7 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
                         <button
                             key={status}
                             onClick={() => setFilterStatus(status)}
-                            className={`px-4 py-2 text-sm font-bold ${filterStatus === status ? 'bg-indigo-900 text-white' : 'bg-white text-gray-600 hover:bg-gray-100'}`}
+                            className={`px-4 py-2 text-sm font-bold ${filterStatus === status ? 'bg-indigo-900 text-white' : 'bg-white text-gray-600 hover:bg-gray-100'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                         >
                             {status === 'ALL' ? 'All' : status === 'PENDING_REVIEW' ? 'Pending' : status === 'REPORTED' ? 'Reported' : status === 'DRAFT' ? 'Drafts' : status === 'APPROVED' ? 'Approved' : status}
                         </button>
@@ -232,7 +232,7 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
                         <button
                             key={scope}
                             onClick={() => setFilterScope(scope)}
-                            className={`px-4 py-2 text-sm font-bold ${filterScope === scope ? 'bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white' : 'bg-white dark:bg-surface text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-white/5'}`}
+                            className={`px-4 py-2 text-sm font-bold ${filterScope === scope ? 'bg-indigo-600 dark:bg-brand text-white' : 'bg-white dark:bg-surface text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-white/5'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                         >
                             {scope === 'ALL' ? 'All Scopes' : scope === 'PUBLIC' ? 'Public' : 'Teacher'}
                         </button>
@@ -242,7 +242,7 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
                 {filterStatus === 'PENDING_REVIEW' && selectedIds.length > 0 && (
                     <button 
                         onClick={handleBulkApprove}
-                        className="ml-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-black text-sm transition shadow-lg animate-in zoom-in"
+                        className="ml-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-black text-sm transition shadow-lg animate-in zoom-in motion-reduce:animate-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                     >
                         Bulk Approve ({selectedIds.length})
                     </button>
@@ -251,7 +251,7 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
 
                 <Link
                     href="/admin/question-bank/bulk-import"
-                    className="ml-3 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2"
+                    className="ml-3 bg-indigo-600 dark:bg-brand hover:opacity-90 text-white px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                 >
                     <SplitSquareHorizontal className="w-4 h-4" /> Bulk Extraction
                 </Link>
@@ -311,7 +311,7 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
                                     {selectedQuestion.originalRawText && (
                                         <button 
                                             onClick={() => setIsSplitView(!isSplitView)}
-                                            className={`px-4 py-2 rounded-lg font-bold text-sm transition-all border ${isSplitView ? 'bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white border-indigo-500' : 'bg-white dark:bg-surface border-gray-200 dark:border-white/10 text-gray-600 dark:text-slate-400'}`}
+                                            className={`px-4 py-2 rounded-lg font-bold text-sm transition border ${isSplitView ? 'bg-indigo-600 dark:bg-brand text-white border-indigo-500' : 'bg-white dark:bg-surface border-gray-200 dark:border-white/10 text-gray-600 dark:text-slate-400'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                                         >
                                             <SplitSquareHorizontal className="w-4 h-4 inline mr-2" />
                                             {isSplitView ? 'Exit Split View' : 'Compare Source (OCR)'}
@@ -319,14 +319,14 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
                                     )}
                                     {!isEditing ? (
                                         <>
-                                            <button onClick={() => setIsEditing(true)} className="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-lg font-bold text-sm dark:text-brand dark:bg-brand/15">Edit</button>
-                                            <button onClick={() => handleQAAction(selectedQuestion.id, 'APPROVE')} className="bg-emerald-600 text-white px-4 py-2 rounded-lg font-bold text-sm">Approve</button>
-                                            <button onClick={() => handleQAAction(selectedQuestion.id, 'REJECT')} className="bg-red-100 text-red-700 px-4 py-2 rounded-lg font-bold text-sm dark:text-red-400 dark:bg-red-500/10">Report</button>
+                                            <button onClick={() => setIsEditing(true)} className="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-lg font-bold text-sm dark:text-brand dark:bg-brand/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Edit</button>
+                                            <button onClick={() => handleQAAction(selectedQuestion.id, 'APPROVE')} className="bg-emerald-600 text-white px-4 py-2 rounded-lg font-bold text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Approve</button>
+                                            <button onClick={() => handleQAAction(selectedQuestion.id, 'REJECT')} className="bg-red-100 text-red-700 px-4 py-2 rounded-lg font-bold text-sm dark:text-red-400 dark:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Report</button>
                                         </>
                                     ) : (
                                         <>
-                                            <button onClick={handleSaveEdit} className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white px-4 py-2 rounded-lg font-bold text-sm">Save</button>
-                                            <button onClick={() => setIsEditing(false)} className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-bold text-sm dark:bg-white/5 dark:text-slate-300">Cancel</button>
+                                            <button onClick={handleSaveEdit} className="bg-indigo-600 dark:bg-brand hover:opacity-90 text-white px-4 py-2 rounded-lg font-bold text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Save</button>
+                                            <button onClick={() => setIsEditing(false)} className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-bold text-sm dark:bg-white/5 dark:text-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Cancel</button>
                                         </>
                                     )}
                                 </div>
@@ -336,17 +336,17 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
                                 {isEditing ? (
                                     <div className={`grid grid-cols-1 ${isSplitView ? 'lg:grid-cols-2' : ''} gap-8 h-full`}>
                                         {isSplitView && (
-                                            <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 flex flex-col h-full animate-in slide-in-from-left duration-300">
+                                            <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 flex flex-col h-full animate-in slide-in-from-left duration-300 motion-reduce:animate-none">
                                                 <div className="flex justify-between items-center mb-4 border-b border-slate-800 pb-4">
-                                                    <h4 className="font-display text-white font-black text-xs uppercase tracking-widest flex items-center gap-2">
+                                                    <h4 className="font-display text-white font-black text-xs flex items-center gap-2">
                                                         <FileText className="w-3 h-3 text-indigo-400" /> Ground Truth (OCR Source)
                                                     </h4>
-                                                    <span className="text-[10px] text-slate-500 font-bold dark:text-slate-400">RAW EXTRACTION</span>
+                                                    <span className="text-xs text-slate-500 font-bold dark:text-slate-400">RAW EXTRACTION</span>
                                                 </div>
-                                                <div className="flex-1 overflow-y-auto text-slate-300 font-mono text-[11px] leading-relaxed select-text bg-black/40 rounded-xl p-4 whitespace-pre-wrap">
+                                                <div className="flex-1 overflow-y-auto text-slate-300 font-mono text-xs leading-relaxed select-text bg-black/40 rounded-xl p-4 whitespace-pre-wrap">
                                                     {selectedQuestion.originalRawText}
                                                 </div>
-                                                <div className="mt-4 pt-4 border-t border-slate-800 text-[10px] text-slate-500 font-bold flex justify-between dark:text-slate-400">
+                                                <div className="mt-4 pt-4 border-t border-slate-800 text-xs text-slate-500 font-bold flex justify-between dark:text-slate-400">
                                                     <span>SOURCE: {selectedQuestion.sourceUrl?.split('/').pop() || 'Ingested Content'}</span>
                                                     <span>UTF-8 CHARS: {selectedQuestion.originalRawText?.length}</span>
                                                 </div>
@@ -354,17 +354,17 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
                                         )}
                                         <div className="space-y-6">
                                             <div className="space-y-2">
-                                                <label className="text-[10px] font-black uppercase text-gray-500 ml-1 dark:text-slate-400">LaTeX Logic Editor</label>
+                                                <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">LaTeX Logic Editor</label>
                                                 <textarea 
                                                     value={editForm.content}
                                                     onChange={e => setEditForm({...editForm, content: e.target.value})}
-                                                    className="w-full border-2 border-gray-100 focus:border-indigo-500 outline-none p-4 rounded-xl font-mono text-sm h-48 transition-all dark:border-white/10"
+                                                    className="w-full border-2 border-gray-100 focus:border-indigo-500 outline-none p-4 rounded-xl font-mono text-sm h-48 transition dark:border-white/10"
                                                 />
                                             </div>
                                             <div className="grid grid-cols-2 gap-4">
                                                 {editForm.options.map((opt: string, idx: number) => (
                                                     <div key={idx} className="space-y-1">
-                                                        <label className="text-[10px] font-black uppercase text-gray-500 ml-1 dark:text-slate-400">Option {String.fromCharCode(65 + idx)}</label>
+                                                        <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Option {String.fromCharCode(65 + idx)}</label>
                                                         <textarea 
                                                             value={opt}
                                                             onChange={e => {
@@ -372,14 +372,14 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
                                                                 newOpts[idx] = e.target.value;
                                                                 setEditForm({...editForm, options: newOpts});
                                                             }}
-                                                            className="w-full border border-gray-200 focus:border-indigo-400 outline-none p-3 rounded-xl text-xs transition-all dark:border-white/10"
+                                                            className="w-full border border-gray-200 focus:border-indigo-400 outline-none p-3 rounded-xl text-xs transition dark:border-white/10"
                                                         />
                                                     </div>
                                                 ))}
                                             </div>
 
                                             <div>
-                                                <label className="text-[10px] font-black uppercase text-gray-500 ml-1 dark:text-slate-400">Tags</label>
+                                                <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Tags</label>
                                                 <div className="flex flex-wrap gap-2 p-3 bg-gray-50 border border-gray-200 rounded-xl min-h-[46px] mt-2 dark:border-white/10 dark:bg-surface-muted">
                                                     {editForm.tags.map((tag: string, tidx: number) => (
                                                         <span key={tidx} className="bg-indigo-600 text-white px-2 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
@@ -393,8 +393,8 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
 
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div>
-                                                    <label className="text-[10px] font-black uppercase text-gray-500 ml-1 dark:text-slate-400">Type</label>
-                                                    <select value={editForm.type} onChange={e => setEditForm({...editForm, type: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all mt-2 dark:border-white/10 dark:bg-surface-muted">
+                                                    <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Type</label>
+                                                    <select value={editForm.type} onChange={e => setEditForm({...editForm, type: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition mt-2 dark:border-white/10 dark:bg-surface-muted">
                                                         <option value="SINGLE_CHOICE">Single Choice</option>
                                                         <option value="MULTIPLE_CHOICE">Multiple Choice</option>
                                                         <option value="INTEGER">Integer</option>
@@ -409,30 +409,30 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
                                                     </select>
                                                 </div>
                                                 <div>
-                                                    <label className="text-[10px] font-black uppercase text-gray-500 ml-1 dark:text-slate-400">Difficulty</label>
-                                                    <select value={editForm.difficulty} onChange={e => setEditForm({...editForm, difficulty: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all mt-2 dark:border-white/10 dark:bg-surface-muted">
+                                                    <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Difficulty</label>
+                                                    <select value={editForm.difficulty} onChange={e => setEditForm({...editForm, difficulty: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition mt-2 dark:border-white/10 dark:bg-surface-muted">
                                                         <option value="EASY">Easy</option>
                                                         <option value="MEDIUM">Medium</option>
                                                         <option value="HARD">Hard</option>
                                                     </select>
                                                 </div>
                                                 <div>
-                                                    <label className="text-[10px] font-black uppercase text-gray-500 ml-1 dark:text-slate-400">Subject</label>
-                                                    <input type="text" value={editForm.subject} onChange={e => setEditForm({...editForm, subject: e.target.value})} placeholder="e.g. Mathematics" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all mt-2 dark:border-white/10 dark:bg-surface-muted"/>
+                                                    <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Subject</label>
+                                                    <input type="text" value={editForm.subject} onChange={e => setEditForm({...editForm, subject: e.target.value})} placeholder="e.g. Mathematics" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition mt-2 dark:border-white/10 dark:bg-surface-muted"/>
                                                 </div>
                                                 <div>
-                                                    <label className="text-[10px] font-black uppercase text-gray-500 ml-1 dark:text-slate-400">Class</label>
-                                                    <input type="text" value={editForm.classLevel} onChange={e => setEditForm({...editForm, classLevel: e.target.value})} placeholder="e.g. Class 12" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all mt-2 dark:border-white/10 dark:bg-surface-muted"/>
+                                                    <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Class</label>
+                                                    <input type="text" value={editForm.classLevel} onChange={e => setEditForm({...editForm, classLevel: e.target.value})} placeholder="e.g. Class 12" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition mt-2 dark:border-white/10 dark:bg-surface-muted"/>
                                                 </div>
                                                 <div>
-                                                    <label className="text-[10px] font-black uppercase text-gray-500 ml-1 dark:text-slate-400">Exam Type</label>
-                                                    <input type="text" value={editForm.examType} onChange={e => setEditForm({...editForm, examType: e.target.value})} placeholder="e.g. JEE Main" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all mt-2 dark:border-white/10 dark:bg-surface-muted"/>
+                                                    <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Exam Type</label>
+                                                    <input type="text" value={editForm.examType} onChange={e => setEditForm({...editForm, examType: e.target.value})} placeholder="e.g. JEE Main" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition mt-2 dark:border-white/10 dark:bg-surface-muted"/>
                                                 </div>
                                             </div>
 
                                             <details className="bg-gray-50 border border-gray-200 rounded-xl group mt-4 dark:border-white/10 dark:bg-surface-muted">
-                                                <summary className="cursor-pointer text-[10px] font-black text-indigo-600 uppercase tracking-widest p-3 hover:bg-gray-100 rounded-xl transition-all flex items-center gap-2 select-none dark:text-brand hover:dark:bg-white/5">
-                                                    <svg className={`w-3 h-3 transition-transform group-open:rotate-90`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                                                <summary className="cursor-pointer text-xs font-black text-indigo-600 p-3 hover:bg-gray-100 rounded-xl transition flex items-center gap-2 select-none dark:text-brand hover:dark:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                                                    <svg aria-hidden="true" className={`w-3 h-3 transition-transform group-open:rotate-90`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                                                     Taxonomy Tags (optional)
                                                 </summary>
                                                 <div className="p-3 border-t border-gray-200 dark:border-white/10">
@@ -444,25 +444,25 @@ export function QuestionBankStudio({ publicCount, teacherPrivateCount }: { publi
                                 ) : (
                                     <div className={`grid grid-cols-1 ${isSplitView ? 'lg:grid-cols-2' : ''} gap-8 h-full`}>
                                         {isSplitView && (
-                                            <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 flex flex-col h-full animate-in slide-in-from-left duration-300">
+                                            <div className="bg-slate-900 rounded-2xl p-6 border border-slate-800 flex flex-col h-full animate-in slide-in-from-left duration-300 motion-reduce:animate-none">
                                                 <div className="flex justify-between items-center mb-4 border-b border-slate-800 pb-4">
-                                                    <h4 className="font-display text-white font-black text-xs uppercase tracking-widest flex items-center gap-2">
+                                                    <h4 className="font-display text-white font-black text-xs flex items-center gap-2">
                                                         <FileText className="w-3 h-3 text-indigo-400" /> Ground Truth (OCR Source)
                                                     </h4>
-                                                    <span className="text-[10px] text-slate-500 font-bold dark:text-slate-400">RAW EXTRACTION</span>
+                                                    <span className="text-xs text-slate-500 font-bold dark:text-slate-400">RAW EXTRACTION</span>
                                                 </div>
-                                                <div className="flex-1 overflow-y-auto text-slate-300 font-mono text-[11px] leading-relaxed select-text bg-black/40 rounded-xl p-4 whitespace-pre-wrap">
+                                                <div className="flex-1 overflow-y-auto text-slate-300 font-mono text-xs leading-relaxed select-text bg-black/40 rounded-xl p-4 whitespace-pre-wrap">
                                                     {selectedQuestion.originalRawText}
                                                 </div>
                                             </div>
                                         )}
                                         <div className="bg-gray-50 p-6 rounded-xl border border-gray-200 dark:border-white/10 dark:bg-surface-muted">
                                             <div className="flex flex-wrap gap-2 mb-4">
-                                                {selectedQuestion.type && <span className="bg-indigo-100 text-indigo-700 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider dark:text-brand dark:bg-brand/15">{selectedQuestion.type.replace(/_/g, ' ')}</span>}
-                                                {selectedQuestion.difficulty && <span className={`text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider ${selectedQuestion.difficulty === 'EASY' ? 'bg-emerald-100 text-emerald-700' : selectedQuestion.difficulty === 'HARD' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>{selectedQuestion.difficulty}</span>}
-                                                {selectedQuestion.subject && <span className="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider dark:text-blue-400 dark:bg-blue-500/10">{selectedQuestion.subject}</span>}
-                                                {selectedQuestion.class && <span className="bg-purple-100 text-purple-700 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">{selectedQuestion.class}</span>}
-                                                {selectedQuestion.examType && <span className="bg-rose-100 text-rose-700 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider dark:text-rose-400 dark:bg-rose-500/10">{selectedQuestion.examType}</span>}
+                                                {selectedQuestion.type && <span className="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-1 rounded dark:text-brand dark:bg-brand/15">{selectedQuestion.type.replace(/_/g, ' ')}</span>}
+                                                {selectedQuestion.difficulty && <span className={`text-xs font-bold px-2 py-1 rounded ${selectedQuestion.difficulty === 'EASY' ? 'bg-emerald-100 text-emerald-700' : selectedQuestion.difficulty === 'HARD' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>{selectedQuestion.difficulty}</span>}
+                                                {selectedQuestion.subject && <span className="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-1 rounded dark:text-blue-400 dark:bg-blue-500/10">{selectedQuestion.subject}</span>}
+                                                {selectedQuestion.class && <span className="bg-purple-100 text-purple-700 text-xs font-bold px-2 py-1 rounded">{selectedQuestion.class}</span>}
+                                                {selectedQuestion.examType && <span className="bg-rose-100 text-rose-700 text-xs font-bold px-2 py-1 rounded dark:text-rose-400 dark:bg-rose-500/10">{selectedQuestion.examType}</span>}
                                             </div>
                                             <div className="prose max-w-none text-gray-900 text-lg mb-8 dark:text-white">
                                                 <MathRenderer content={selectedQuestion.content} />

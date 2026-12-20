@@ -16,11 +16,11 @@ export default function PointsSummaryCard() {
     if (totalPoints === null) return null;
 
     return (
-        <div className="flex items-center gap-3 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-2xl p-5">
-            <Zap className="w-8 h-8 text-amber-100" />
+        <div className="flex items-center gap-3 rounded-3xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)]">
+            <Zap className="h-7 w-7 text-amber-600 dark:text-amber-300" aria-hidden="true" />
             <div>
-                <p className="text-xs font-black uppercase tracking-widest text-amber-100">Total Points</p>
-                <p className="text-2xl font-black">{totalPoints.toLocaleString('en-IN')}</p>
+                <p className="text-sm font-bold text-muted-ink">Total Points</p>
+                <p className="font-display text-2xl font-semibold text-foreground tabular-nums">{totalPoints.toLocaleString('en-IN')}</p>
             </div>
         </div>
     );

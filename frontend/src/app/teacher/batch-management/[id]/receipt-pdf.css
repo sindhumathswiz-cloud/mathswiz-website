@@ -1,0 +1,26 @@
+/* The fee receipt and statement that html2pdf draws off-screen (ManageBatchClient.tsx). They are printed documents,
+   always light, and html2canvas cannot read oklch(), so this one palette stays in hex. Named here, used as var(). */
+:root {
+  --pdf-black: #000000;
+  --pdf-white: #ffffff;
+  --pdf-ink: #111827;
+  --pdf-ink-2: #1f2937;
+  --pdf-muted: #6b7280;
+  --pdf-faint: #9ca3af;
+  --pdf-rule: #e5e7eb;
+  --pdf-wash: #f3f4f6;
+  --pdf-brand: #4f46e5;
+  --pdf-brand-2: #4338ca;
+  --pdf-brand-3: #6366f1;
+  --pdf-brand-deep: #312e81;
+  --pdf-paid: #059669;
+  --pdf-paid-2: #047857;
+  --pdf-paid-deep: #064e3b;
+  --pdf-paid-wash: #ecfdf5;
+  --pdf-paid-wash-2: #d1fae5;
+  --pdf-due: #dc2626;
+  --pdf-due-2: #b91c1c;
+  --pdf-due-deep: #7f1d1d;
+  --pdf-due-wash: #fef2f2;
+  --pdf-due-wash-2: #fee2e2;
+}

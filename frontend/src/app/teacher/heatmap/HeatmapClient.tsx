@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, ChevronRight, Flame, Loader2, TrendingDown } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import MathRenderer from '@/components/MathRenderer';
 import QuestionFigures from '@/components/QuestionFigures';
 
@@ -51,94 +51,107 @@ export default function TeacherHeatmapPage() {
   }, [batchId]);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-background">
-      <div className="bg-white dark:bg-surface border-b border-slate-200 dark:border-white/10 px-8 py-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-2 font-medium">
-            <Link href="/teacher/dashboard" className="hover:text-indigo-600 dark:hover:text-brand transition-colors">Dashboard</Link>
-            <ChevronRight className="w-4 h-4" />
-            <span className="text-slate-800 dark:text-white">Class Heatmap</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="font-display text-3xl font-black text-slate-900 dark:text-white flex items-center gap-2"><Flame className="w-7 h-7 text-rose-500 dark:text-rose-400" /> Class Heatmap</h1>
-              <p className="text-slate-500 dark:text-slate-400 mt-1">Weak topics, common wrong answers, and students who need support.</p>
-            </div>
-            <select value={batchId} onChange={(e) => setBatchId(e.target.value)} className="border dark:border-white/10 bg-white dark:bg-surface dark:text-white rounded-lg px-4 py-2.5 text-sm font-bold outline-none focus:border-indigo-400 dark:focus:border-brand">
-              {batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-            </select>
-          </div>
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1 text-sm text-muted-ink">
+        <Link href="/teacher/dashboard" className="rounded-md font-bold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Dashboard</Link>
+        <ChevronRight className="h-4 w-4" aria-hidden />
+        <span aria-current="page" className="text-foreground">Class Heatmap</span>
+      </nav>
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-semibold text-foreground">Class Heatmap</h1>
+          <p className="mt-1 text-muted-ink">Weak topics, common wrong answers, and students who need support.</p>
         </div>
-      </div>
+        <label className="text-sm font-bold text-muted-ink">
+          Batch
+          <select value={batchId} onChange={(e) => setBatchId(e.target.value)} className="app-field mt-1 min-w-56 font-bold">
+            {batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </select>
+        </label>
+      </header>
 
-      <div className="max-w-6xl mx-auto px-8 py-8">
-        {loading ? (
-          <Loader2 className="w-10 h-10 text-indigo-500 dark:text-brand animate-spin mx-auto my-16" />
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 bg-white dark:bg-surface rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-6">
-              <h2 className="font-display text-lg font-black text-slate-800 dark:text-white mb-4">Topic mastery heat grid</h2>
+      {loading ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3" aria-busy="true" aria-label="Loading heatmap">
+          <div className={`${PANEL} h-80 motion-safe:animate-pulse lg:col-span-2`} />
+          <div className={`${PANEL} h-48 motion-safe:animate-pulse`} />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            <section aria-labelledby="heat-grid" className={`${PANEL} p-6`}>
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="heat-grid" className="font-display text-xl font-semibold text-foreground">Topic mastery heat grid</h2>
+                <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-ink">
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-sm bg-rose-500" aria-hidden />Below 40%</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-sm bg-amber-500" aria-hidden />40 to 69%</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-sm bg-emerald-500" aria-hidden />70% and up</span>
+                </p>
+              </div>
               {topics.length === 0 ? (
-                <p className="text-sm text-slate-400 dark:text-slate-500">No mastery data yet for this batch.</p>
+                <p className="text-sm text-muted-ink">No mastery data yet for this batch.</p>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {topics.map((t) => (
                     <div key={t.topic}>
-                      <div className="flex justify-between text-sm font-bold mb-1 dark:text-slate-200">
-                        <span>{t.topic}</span>
-                        <span className="text-slate-400 dark:text-slate-500">{t.avgMastery}% · {t.studentCount} rows</span>
+                      <div className="mb-1 flex justify-between gap-3 text-sm font-bold text-foreground">
+                        <span className="min-w-0">{t.topic}</span>
+                        <span className="shrink-0 tabular-nums text-muted-ink">{t.avgMastery}% · {t.studentCount} rows</span>
                       </div>
-                      <div className="h-3 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden">
+                      <div className="h-3 overflow-hidden rounded-full bg-surface-muted">
                         <div className={`h-full ${heatColor(t.avgMastery)}`} style={{ width: `${t.avgMastery}%` }} />
                       </div>
                     </div>
                   ))}
                 </div>
               )}
+            </section>
 
-              <h2 className="font-display text-lg font-black text-slate-800 dark:text-white mt-8 mb-4 flex items-center gap-2"><TrendingDown className="w-5 h-5 text-rose-500 dark:text-rose-400" /> Common wrong answers</h2>
+            <section aria-labelledby="wrong-answers" className={`${PANEL} p-6`}>
+              <h2 id="wrong-answers" className="mb-4 font-display text-xl font-semibold text-foreground">Common wrong answers</h2>
               {wrongAnswers.length === 0 ? (
-                <p className="text-sm text-slate-400 dark:text-slate-500">No incorrect responses recorded yet.</p>
+                <p className="text-sm text-muted-ink">No incorrect responses recorded yet.</p>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {wrongAnswers.slice(0, 10).map((q) => (
-                    <div key={q.questionId} className="border dark:border-white/10 rounded-xl p-4">
-                      <div className="text-sm mb-2 dark:text-slate-200"><MathRenderer content={q.content} /><QuestionFigures questionId={q.questionId} /></div>
-                      <div className="flex flex-wrap gap-2 text-xs font-bold">
+                    <div key={q.questionId} className="rounded-xl border border-border-subtle bg-background p-4">
+                      <div className="mb-3 text-sm text-foreground"><MathRenderer content={q.content} /><QuestionFigures questionId={q.questionId} /></div>
+                      <div className="flex flex-wrap gap-2 text-sm font-bold">
                         {q.wrongOptionBreakdown.map((o) => (
-                          <span key={o.option} className="bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 px-2 py-1 rounded-lg">
+                          <span key={o.option} className="rounded-lg bg-rose-50 px-2 py-1 text-rose-800 dark:bg-rose-500/10 dark:text-rose-300">
                             Chose {o.option} × {o.count}
                           </span>
                         ))}
-                        {q.correctAnswer && <span className="bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-2 py-1 rounded-lg">Correct: {q.correctAnswer}</span>}
+                        {q.correctAnswer && <span className="rounded-lg bg-emerald-50 px-2 py-1 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">Correct: {q.correctAnswer}</span>}
                       </div>
                     </div>
                   ))}
                 </div>
               )}
-            </div>
-
-            <div className="bg-white dark:bg-surface rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-6 h-fit">
-              <h2 className="font-display text-lg font-black text-slate-800 dark:text-white mb-4 flex items-center gap-2"><AlertTriangle className="w-5 h-5 text-amber-500 dark:text-amber-400" /> Students needing support</h2>
-              {atRisk.length === 0 ? (
-                <p className="text-sm text-slate-400 dark:text-slate-500">No students below the mastery threshold right now.</p>
-              ) : (
-                <div className="space-y-3">
-                  {atRisk.map((s) => (
-                    <div key={s.id} className="border dark:border-white/10 rounded-lg p-3">
-                      <p className="font-bold text-sm text-slate-800 dark:text-white">{s.firstName} {s.lastName}</p>
-                      <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{s.weakTopicCount} weak topic{s.weakTopicCount === 1 ? '' : 's'} · avg {s.avgMasteryAcrossWeakTopics}%</p>
-                      <Link href="/teacher/interventions" className="text-xs font-black text-indigo-600 dark:text-brand mt-2 inline-block hover:underline">
-                        Assign support →
-                      </Link>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            </section>
           </div>
-        )}
-      </div>
+
+          <section aria-labelledby="needing-support" className={`${PANEL} h-fit p-6`}>
+            <h2 id="needing-support" className="mb-4 font-display text-xl font-semibold text-foreground">Students needing support</h2>
+            {atRisk.length === 0 ? (
+              <p className="text-sm text-muted-ink">No students below the mastery threshold right now.</p>
+            ) : (
+              <div className="space-y-3">
+                {atRisk.map((s) => (
+                  <div key={s.id} className="rounded-lg border border-border-subtle bg-background p-3">
+                    <p className="text-sm font-bold text-foreground">{s.firstName} {s.lastName}</p>
+                    <p className="mt-0.5 text-sm text-muted-ink">{s.weakTopicCount} weak topic{s.weakTopicCount === 1 ? '' : 's'} · avg {s.avgMasteryAcrossWeakTopics}%</p>
+                    <Link href="/teacher/interventions" className="mt-2 inline-flex min-h-10 items-center rounded-md text-sm font-bold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                      Assign support →
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }
+
+const PANEL = 'rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]';

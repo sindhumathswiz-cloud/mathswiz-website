@@ -159,12 +159,12 @@ export default function BookReaderClient({ bookId, initialPage, initialQuestionI
   return (
     <div className="mx-auto max-w-[1600px] space-y-3 p-3 sm:p-5">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <Link href="/admin/question-bank/books" className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400"><ArrowLeft className="h-4 w-4" /> Book Library</Link>
-        <h1 className="font-display text-xl font-black text-slate-900 dark:text-white">Compare with the book</h1>
+        <Link href="/admin/question-bank/books" className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><ArrowLeft className="h-4 w-4" /> Book Library</Link>
+        <h1 className="font-display text-3xl font-semibold text-foreground">Compare with the book</h1>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <div role="group" aria-label="Page layout" className="inline-flex overflow-hidden rounded-lg border border-slate-200 dark:border-white/10">
-            <button type="button" onClick={() => setLayout('spread')} aria-pressed={layout === 'spread'} data-testid="layout-spread" className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold ${layout === 'spread' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}><Columns2 className="h-3.5 w-3.5" /> Two pages</button>
-            <button type="button" onClick={() => setLayout('scroll')} aria-pressed={layout === 'scroll'} className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold ${layout === 'scroll' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}><Rows3 className="h-3.5 w-3.5" /> One column</button>
+            <button type="button" onClick={() => setLayout('spread')} aria-pressed={layout === 'spread'} data-testid="layout-spread" className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold ${layout === 'spread' ? 'bg-foreground text-background' : 'text-slate-600 hover:bg-slate-50'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}><Columns2 className="h-3.5 w-3.5" /> Two pages</button>
+            <button type="button" onClick={() => setLayout('scroll')} aria-pressed={layout === 'scroll'} className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold ${layout === 'scroll' ? 'bg-foreground text-background' : 'text-slate-600 hover:bg-slate-50'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}><Rows3 className="h-3.5 w-3.5" /> One column</button>
           </div>
           {layout === 'spread' && (
             <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -190,8 +190,8 @@ export default function BookReaderClient({ bookId, initialPage, initialQuestionI
 
         <aside className="flex max-h-[calc(100vh-170px)] min-h-0 flex-col rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-surface" aria-label="Questions on these pages">
           <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-white/10">
-            <p className="text-sm font-black text-slate-900 dark:text-white">Questions on page{to > from ? `s ${from}–${to}` : ` ${from}`}</p>
-            {loading ? <Loader2 className="h-4 w-4 animate-spin text-slate-400" /> : <span className="text-xs font-bold text-slate-400" data-testid="question-count">{list.length}</span>}
+            <p className="text-sm font-black text-slate-900 dark:text-white">Questions on page{to > from ? `s ${from} to ${to}` : ` ${from}`}</p>
+            {loading ? <Loader2 className="h-4 w-4 animate-spin text-slate-400 motion-reduce:animate-none" /> : <span className="text-xs font-bold text-slate-400" data-testid="question-count">{list.length}</span>}
           </div>
           <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
             {listError && <p className="rounded-lg bg-red-50 p-3 text-xs font-semibold text-red-700">{listError}</p>}
@@ -204,11 +204,11 @@ export default function BookReaderClient({ bookId, initialPage, initialQuestionI
               const issues = analyzeQuestion({ content: q.content, options, correctAnswer: q.correctAnswer ?? '', explanation: q.explanation ?? '', type: q.type });
               return (
                 <article key={q.id} data-testid={`reader-question-${q.id}`} className={`rounded-xl border p-3 transition ${isSelected ? 'border-indigo-400 bg-indigo-50/40 ring-1 ring-indigo-300 dark:bg-brand/5' : 'border-slate-200 hover:border-slate-300 dark:border-white/10'}`}>
-                  <button type="button" onClick={() => select(q)} className="block w-full text-left" aria-expanded={isSelected}>
-                    <div className="mb-1 flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-widest">
+                  <button type="button" onClick={() => select(q)} className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80" aria-expanded={isSelected}>
+                    <div className="mb-1 flex flex-wrap items-center gap-2 text-xs font-black">
                       <span className="text-slate-500">{q.printedNumber ? `Q ${q.printedNumber}` : 'Question'}</span>
                       <span className={`rounded px-1.5 py-0.5 ${STATUS_STYLE[q.status] ?? 'bg-slate-100 text-slate-600'}`}>{q.status.replace('_', ' ').toLowerCase()}</span>
-                      <span className="text-slate-400">p.{q.sourcePageStart}{q.sourcePageEnd && q.sourcePageEnd !== q.sourcePageStart ? `–${q.sourcePageEnd}` : ''}</span>
+                      <span className="text-slate-400">p.{q.sourcePageStart}{q.sourcePageEnd && q.sourcePageEnd !== q.sourcePageStart ? ` to ${q.sourcePageEnd}` : ''}</span>
                       {issues.length > 0 && <span className="inline-flex items-center gap-1 text-amber-600"><AlertTriangle className="h-3 w-3" />{issues.map((i) => i.code.toLowerCase().replaceAll('_', ' ')).join(', ')}</span>}
                       {q.tags.includes(NOT_ON_PAGE_TAG) && <span data-testid="not-on-page" className="inline-flex items-center gap-1 rounded bg-rose-100 px-1.5 py-0.5 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"><AlertTriangle className="h-3 w-3" />not found on page</span>}
                     </div>
@@ -224,7 +224,7 @@ export default function BookReaderClient({ bookId, initialPage, initialQuestionI
                       </Field>
                       {draft.options.length > 0 && (
                         <div className="space-y-1.5">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Options</p>
+                          <p className="text-xs font-black text-slate-400">Options</p>
                           {draft.options.map((option, i) => (
                             <div key={i} className="flex items-start gap-2">
                               <span className="mt-2 w-5 text-xs font-black text-slate-500">{String.fromCharCode(65 + i)}</span>
@@ -239,13 +239,13 @@ export default function BookReaderClient({ bookId, initialPage, initialQuestionI
                       <Field label="Solution" id={`q-${q.id}-explanation`}>
                         <textarea id={`q-${q.id}-explanation`} data-testid="edit-explanation" value={draft.explanation} onChange={(e) => patchDraft({ explanation: e.target.value })} rows={4} className="w-full rounded-lg border border-slate-200 p-2 font-mono text-xs dark:border-white/10 dark:bg-white/5" />
                       </Field>
-                      <p className="text-[11px] text-slate-400">Select text on a page, then use the green buttons above the book to send it into a field.</p>
+                      <p className="text-xs text-slate-400">Select text on a page, then use the green buttons above the book to send it into a field.</p>
                       <div className="flex flex-wrap items-center gap-3">
-                        <button type="button" onClick={() => void save()} disabled={savingId === q.id || Object.keys(editedFields(draftOf(q), draft)).length === 0} data-testid="save-question" className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-black text-white disabled:opacity-40">
-                          {savingId === q.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save correction
+                        <button type="button" onClick={() => void save()} disabled={savingId === q.id || Object.keys(editedFields(draftOf(q), draft)).length === 0} data-testid="save-question" className="app-primary">
+                          {savingId === q.id ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <Save className="h-3.5 w-3.5" />} Save correction
                         </button>
                         {q.status !== 'APPROVED' && (
-                          <button type="button" onClick={() => void approveAndNext()} disabled={savingId === q.id} data-testid="approve-next" className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-black text-white hover:bg-emerald-500 disabled:opacity-40">
+                          <button type="button" onClick={() => void approveAndNext()} disabled={savingId === q.id} data-testid="approve-next" className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-black text-white hover:bg-emerald-500 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                             <CheckCircle2 className="h-3.5 w-3.5" /> Approve and next
                           </button>
                         )}
@@ -264,5 +264,5 @@ export default function BookReaderClient({ bookId, initialPage, initialQuestionI
 }
 
 function Field({ label, id, children }: { label: string; id: string; children: React.ReactNode }) {
-  return <div><label htmlFor={id} className="mb-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">{label}</label>{children}</div>;
+  return <div><label htmlFor={id} className="mb-1 block text-xs font-black text-slate-400">{label}</label>{children}</div>;
 }

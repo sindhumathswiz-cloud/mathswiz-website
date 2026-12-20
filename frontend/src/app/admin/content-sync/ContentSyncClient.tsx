@@ -79,7 +79,7 @@ export default function ContentSyncClient() {
   };
 
   if (!status) {
-    return <div className="flex items-center gap-2 p-10 text-slate-500"><Loader2 className="h-5 w-5 animate-spin" /> Loading…</div>;
+    return <div className="flex items-center gap-2 p-10 text-slate-500"><Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" /> Loading…</div>;
   }
 
   const toPublish = report ? n(report.totals.promote) + n(report.totals['delete-live']) : 0;
@@ -91,13 +91,13 @@ export default function ContentSyncClient() {
     <div className="mx-auto max-w-6xl space-y-8 px-6 py-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-black text-slate-900 dark:text-white">Publish to live</h1>
+          <h1 className="font-display text-3xl font-semibold text-foreground">Publish to live</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
             Questions are imported, corrected and approved here in staging. Publishing copies approved changes to the live site, and brings
             what changed on the live site (teachers&apos; questions, students&apos; reports) back down.
           </p>
         </div>
-        <span data-testid="content-role" className={`rounded-full px-3 py-1 text-xs font-black uppercase tracking-widest ${status.role === 'staging' ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'}`}>
+        <span data-testid="content-role" className={`rounded-full px-3 py-1 text-xs font-black ${status.role === 'staging' ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'}`}>
           {status.role === 'staging' ? 'Staging site' : 'Live site'}
         </span>
       </header>
@@ -124,18 +124,18 @@ export default function ContentSyncClient() {
               data-testid="sync-preview"
               onClick={() => run(false)}
               disabled={busy !== null}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-50 dark:border-white/15 dark:bg-white/5 dark:text-white"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-50 dark:border-white/15 dark:bg-white/5 dark:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
             >
-              {busy === 'preview' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />} Preview changes
+              {busy === 'preview' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Eye className="h-4 w-4" />} Preview changes
             </button>
             <button
               type="button"
               data-testid="sync-publish"
               onClick={() => setConfirming(true)}
               disabled={!canPublish || busy !== null}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-90 disabled:opacity-40 dark:from-brand dark:to-brand-violet"
+              className="app-primary"
             >
-              {busy === 'publish' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Publish to live
+              {busy === 'publish' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Send className="h-4 w-4" />} Publish to live
             </button>
             {!report && <span className="text-sm text-slate-500 dark:text-slate-400">Preview first: nothing is written until you publish.</span>}
           </div>
@@ -147,8 +147,8 @@ export default function ContentSyncClient() {
               </p>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Students see published questions straight away. Every row replaced is kept in this run&apos;s record.</p>
               <div className="mt-4 flex gap-3">
-                <button type="button" data-testid="sync-confirm-publish" onClick={() => run(true)} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-500 dark:bg-brand">Publish now</button>
-                <button type="button" onClick={() => setConfirming(false)} className="rounded-xl px-4 py-2 text-sm font-bold text-slate-700 hover:bg-white/60 dark:text-slate-300">Cancel</button>
+                <button type="button" data-testid="sync-confirm-publish" onClick={() => run(true)} className="app-primary min-h-10">Publish now</button>
+                <button type="button" onClick={() => setConfirming(false)} className="rounded-xl px-4 py-2 text-sm font-bold text-slate-700 hover:bg-white/60 dark:text-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Cancel</button>
               </div>
             </div>
           )}
@@ -170,7 +170,7 @@ export default function ContentSyncClient() {
                   { label: 'Already in sync', value: n(report.totals['in-sync']), icon: CheckCircle2 },
                 ].map(({ label, value, icon: Icon }) => (
                   <div key={label} className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-surface">
-                    <dt className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400"><Icon className="h-3.5 w-3.5" /> {label}</dt>
+                    <dt className="flex items-center gap-1.5 text-xs font-black text-slate-500 dark:text-slate-400"><Icon className="h-3.5 w-3.5" /> {label}</dt>
                     <dd className="mt-1 text-2xl font-black tabular-nums text-slate-900 dark:text-white">{value.toLocaleString('en-IN')}</dd>
                   </div>
                 ))}
@@ -187,7 +187,7 @@ export default function ContentSyncClient() {
                       type="button"
                       aria-selected={tab === t.action}
                       onClick={() => setTab(t.action)}
-                      className={`rounded-lg px-3 py-1.5 text-sm font-bold ${tab === t.action ? 'bg-slate-900 text-white dark:bg-white/15' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5'}`}
+                      className={`rounded-lg px-3 py-1.5 text-sm font-bold ${tab === t.action ? 'bg-slate-900 text-white dark:bg-white/15' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                     >
                       {t.label} <span className="tabular-nums opacity-70">{n(report.totals[t.action])}</span>
                     </button>
@@ -200,7 +200,7 @@ export default function ContentSyncClient() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="text-left text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        <tr className="text-left text-xs font-black text-slate-500 dark:text-slate-400">
                           <th scope="col" className="px-5 py-3">Item</th>
                           <th scope="col" className="px-5 py-3">Why</th>
                           {tab === 'conflict' && <th scope="col" className="px-5 py-3 text-right">Keep</th>}
@@ -219,10 +219,10 @@ export default function ContentSyncClient() {
                               <td className="px-5 py-3 text-slate-700 dark:text-slate-300">{issue.reason}</td>
                               {tab === 'conflict' && (
                                 <td className="whitespace-nowrap px-5 py-3 text-right">
-                                  {resolving === key ? <Loader2 className="ml-auto h-4 w-4 animate-spin" /> : (
+                                  {resolving === key ? <Loader2 className="ml-auto h-4 w-4 animate-spin motion-reduce:animate-none" /> : (
                                     <span className="inline-flex gap-2">
-                                      <button type="button" onClick={() => resolve(issue, 'staging')} className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-bold hover:bg-slate-50 dark:border-white/15 dark:hover:bg-white/5">Staging version</button>
-                                      <button type="button" onClick={() => resolve(issue, 'live')} className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-bold hover:bg-slate-50 dark:border-white/15 dark:hover:bg-white/5">Live version</button>
+                                      <button type="button" onClick={() => resolve(issue, 'staging')} className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-bold hover:bg-slate-50 dark:border-white/15 dark:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Staging version</button>
+                                      <button type="button" onClick={() => resolve(issue, 'live')} className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-bold hover:bg-slate-50 dark:border-white/15 dark:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Live version</button>
                                     </span>
                                   )}
                                 </td>
@@ -247,7 +247,7 @@ export default function ContentSyncClient() {
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-surface">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <tr className="text-left text-xs font-black text-slate-500 dark:text-slate-400">
                   <th scope="col" className="px-5 py-3">When</th>
                   <th scope="col" className="px-5 py-3">What</th>
                   <th scope="col" className="px-5 py-3">By</th>

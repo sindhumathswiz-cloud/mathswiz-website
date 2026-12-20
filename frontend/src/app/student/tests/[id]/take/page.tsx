@@ -24,14 +24,13 @@ import {
     CheckCircle,
     Clock,
     XCircle,
-    Activity,
     LayoutGrid,
     ShieldAlert,
     Delete,
     Camera,
     Trash2,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import toast from 'react-hot-toast';
 
 interface TestQuestion {
@@ -459,9 +458,9 @@ export default function TestTakingUI() {
 
     if (!testData || allQuestions.length === 0 || !currentQ || !activeSection) {
         return (
-            <div className="h-screen w-full flex flex-col items-center justify-center bg-white dark:bg-background">
-                <Loader2 className="w-12 h-12 animate-spin text-indigo-600 dark:text-brand mb-4" />
-                <p className="text-gray-500 dark:text-slate-400 font-bold animate-pulse uppercase tracking-[0.2em]">Synchronizing Secure Environment</p>
+            <div className="h-screen w-full flex flex-col items-center justify-center bg-background" role="status">
+                <Loader2 className="mb-4 h-10 w-10 text-brand motion-safe:animate-spin" aria-hidden />
+                <p className="font-bold text-muted-ink">Synchronizing Secure Environment</p>
             </div>
         );
     }
@@ -478,7 +477,8 @@ export default function TestTakingUI() {
     // A full-screen layer above the student layout: its sidebar and links have no place in an exam,
     // and on a phone they would take the whole width.
     return (
-        <div className="fixed inset-0 z-[100] flex flex-col bg-[#F8FAFC] dark:bg-background font-sans select-none overflow-hidden text-gray-900 dark:text-foreground">
+        <MotionConfig reducedMotion="user">
+        <div className="fixed inset-0 z-[100] flex flex-col bg-background font-sans select-none overflow-hidden text-foreground">
             {showInstructions && (
                 <ExamInstructions
                     title={testData.title}
@@ -494,28 +494,24 @@ export default function TestTakingUI() {
             )}
 
             {/* HEADER */}
-            <header className="bg-white dark:bg-surface border-b border-slate-200 dark:border-white/10 px-4 sm:px-6 py-3 flex justify-between items-center gap-4 z-50 shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
-                    <div className="hidden sm:flex w-10 h-10 bg-indigo-600 rounded-xl items-center justify-center shrink-0"><Activity className="w-5 h-5 text-white" /></div>
-                    <div className="min-w-0">
-                        <h1 className="font-display font-black text-base sm:text-lg tracking-tight text-slate-900 dark:text-white leading-none truncate">{testData.title}</h1>
-                        <p className="mt-1.5 text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
-                            <span className="uppercase tracking-wider text-indigo-600 dark:text-brand">{activeSection.title}</span>
-                            <span className="mx-1.5">·</span>Question {positionInSection} of {activeSection.questionIds.length}
-                        </p>
-                    </div>
+            <header className="z-50 flex shrink-0 items-center justify-between gap-4 border-b border-border-subtle bg-surface px-4 py-3 sm:px-6">
+                <div className="min-w-0">
+                    <h1 className="truncate font-display text-lg font-semibold leading-tight text-foreground sm:text-xl">{testData.title}</h1>
+                    <p className="mt-0.5 truncate text-sm text-muted-ink">
+                        <span className="font-bold text-foreground">{activeSection.title}</span>, question {positionInSection} of {activeSection.questionIds.length}
+                    </p>
                 </div>
-                <div className="flex items-center gap-3 bg-slate-50 dark:bg-surface-muted border border-slate-200 dark:border-white/10 pl-4 pr-1 py-1 rounded-2xl shrink-0">
-                    <div className="flex flex-col items-end">
-                        <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-tighter">Time left</span>
-                        <span className={`text-lg sm:text-xl font-black font-mono tabular-nums leading-none ${timeLeftRemaining < 300 ? 'text-rose-600 dark:text-rose-400 animate-pulse' : 'text-slate-900 dark:text-white'}`}>{formatTime(timeLeftRemaining)}</span>
-                    </div>
-                    <div className={`p-3 rounded-xl ${timeLeftRemaining < 300 ? 'bg-rose-600' : 'bg-slate-900 dark:bg-slate-700'} text-white`}><Clock className="w-5 h-5" /></div>
+                <div className={`flex shrink-0 items-center gap-3 rounded-2xl px-4 py-2 ${timeLeftRemaining < 300 ? 'bg-rose-700 text-white' : 'bg-foreground text-background'}`} role="timer" aria-label="Time left">
+                    <Clock className="h-5 w-5 shrink-0" aria-hidden />
+                    <span className="flex flex-col items-end leading-none">
+                        <span className="text-xs font-bold opacity-80">Time left</span>
+                        <span className="mt-0.5 text-lg font-extrabold tabular-nums sm:text-xl">{formatTime(timeLeftRemaining)}</span>
+                    </span>
                 </div>
             </header>
 
             {/* SECTION TABS */}
-            <nav aria-label="Sections" className="bg-[#E2E8F0] dark:bg-surface-muted px-3 sm:px-6 pt-2 flex items-end gap-1 border-b border-slate-300 dark:border-white/10 overflow-x-auto shrink-0">
+            <nav aria-label="Sections" className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-border-subtle bg-surface-muted px-3 py-2 sm:px-6">
                 {sections.map((section, i) => {
                     const isActive = i === activeSectionIndex;
                     const done = attemptedIn(section, responses);
@@ -525,10 +521,10 @@ export default function TestTakingUI() {
                             type="button"
                             aria-current={isActive ? 'true' : undefined}
                             onClick={() => goToQuestion(section.startIndex)}
-                            className={`shrink-0 px-4 sm:px-6 py-2 rounded-t-lg text-left transition-all ${isActive ? 'bg-white dark:bg-surface text-indigo-700 dark:text-brand shadow-[0_-4px_0_0_rgba(79,70,229,1)]' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/5'}`}
+                            className={`min-h-11 shrink-0 rounded-xl px-4 py-1.5 text-left transition-[background-color,color] duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${isActive ? 'bg-foreground text-background' : 'text-muted-ink hover:bg-surface hover:text-foreground active:bg-border-subtle'}`}
                         >
-                            <span className="block font-black text-xs uppercase tracking-widest">{section.title}</span>
-                            <span className="block text-[10px] font-bold tabular-nums opacity-80">{done}/{section.attemptLimit ?? section.questionIds.length} answered</span>
+                            <span className="block text-sm font-bold">{section.title}</span>
+                            <span className="block text-xs font-bold tabular-nums opacity-80">{done}/{section.attemptLimit ?? section.questionIds.length} answered</span>
                         </button>
                     );
                 })}
@@ -536,21 +532,21 @@ export default function TestTakingUI() {
 
             <main className="flex flex-1 overflow-hidden">
                 {/* QUESTION CANVAS */}
-                <div className="flex-1 min-w-0 flex flex-col bg-white dark:bg-surface overflow-hidden lg:border-r border-slate-200 dark:border-white/10">
-                    <div className="px-4 sm:px-8 py-3 bg-slate-50/60 dark:bg-surface-muted border-b border-slate-100 dark:border-white/10 flex flex-wrap items-center gap-x-3 gap-y-2 shrink-0">
-                        <div className="w-8 h-8 rounded-lg bg-indigo-900 text-white flex items-center justify-center font-black text-sm tabular-nums">{positionInSection}</div>
-                        <span className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">{questionTypeLabel(currentQ.type, currentQ.options)}</span>
-                        <span className="rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-black text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">{markingLabel(activeSection)}</span>
+                <div className="flex-1 min-w-0 flex flex-col bg-surface overflow-hidden">
+                    <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border-subtle px-4 py-3 sm:px-8">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground text-sm font-black text-background tabular-nums">{positionInSection}</span>
+                        <span className="text-sm font-bold text-foreground">{questionTypeLabel(currentQ.type, currentQ.options)}</span>
+                        <span className="rounded-lg bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">{markingLabel(activeSection)}</span>
                         {alternatives.length > 0 && (
-                            <span data-testid="alternative-note" className="rounded-md bg-violet-50 px-2 py-1 text-[11px] font-black text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">
+                            <span data-testid="alternative-note" className="rounded-lg bg-indigo-50 px-2 py-1 text-xs font-bold text-indigo-800 dark:bg-brand/10 dark:text-brand">
                                 OR: answer this or Question {alternatives.join(' / ')}, not both
                             </span>
                         )}
-                        <button type="button" onClick={() => setShowPalette(true)} className="ml-auto flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-white lg:hidden">
-                            <LayoutGrid className="h-3.5 w-3.5" /> Questions
+                        <button type="button" onClick={() => setShowPalette(true)} className="app-secondary ml-auto min-h-10 px-3 lg:hidden">
+                            <LayoutGrid className="h-4 w-4" aria-hidden /> Questions
                         </button>
                         {activeSection.attemptLimit !== null && (
-                            <span className={`lg:ml-auto rounded-md px-2 py-1 text-[11px] font-black tabular-nums ${attempted >= activeSection.attemptLimit ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-indigo-50 text-indigo-700 dark:bg-brand/10 dark:text-brand'}`}>
+                            <span className={`lg:ml-auto rounded-lg px-2 py-1 text-xs font-bold tabular-nums ${attempted >= activeSection.attemptLimit ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300' : 'bg-surface-muted text-foreground'}`}>
                                 Answered {attempted} of {activeSection.attemptLimit} allowed
                             </span>
                         )}
@@ -559,12 +555,12 @@ export default function TestTakingUI() {
                     <div className="p-5 sm:p-10 overflow-y-auto flex-1 custom-scrollbar">
                         <AnimatePresence mode="wait">
                             <motion.div key={currentQ.id} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.15 }} className="max-w-3xl mx-auto">
-                                <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed mb-4"><MathRenderer content={currentQ.content} /><QuestionFigures questionId={currentQ.id} /></div>
+                                <div className="mb-4 text-lg font-bold leading-relaxed text-foreground sm:text-xl"><MathRenderer content={currentQ.content} /><QuestionFigures questionId={currentQ.id} /></div>
                                 <QuestionTags tags={currentQ.tags} className="mb-8" />
 
                                 {written ? (
                                     <div>
-                                        <label htmlFor="written-answer" className="mb-2 block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Your answer</label>
+                                        <label htmlFor="written-answer" className="mb-2 block text-sm font-bold text-muted-ink">Your answer</label>
                                         <textarea
                                             id="written-answer"
                                             data-testid="written-answer"
@@ -573,12 +569,12 @@ export default function TestTakingUI() {
                                             rows={12}
                                             spellCheck={false}
                                             placeholder="Write your working and answer here. Use $...$ for maths if you like."
-                                            className="w-full rounded-2xl border-2 border-slate-200 bg-white p-4 text-base font-medium leading-relaxed text-slate-900 outline-none focus:border-indigo-600 dark:border-white/10 dark:bg-surface-muted dark:text-white dark:focus:border-brand"
+                                            className="app-field min-h-48 py-3 leading-relaxed"
                                         />
                                         <div className="mt-4">
                                             <div className="flex flex-wrap items-center gap-3">
-                                                <label className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-dashed border-slate-300 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-slate-600 transition hover:border-indigo-400 hover:text-indigo-700 dark:border-white/20 dark:text-slate-300 ${uploadingPhoto || (responses[currentQ.id]?.subjectiveImages?.length ?? 0) >= MAX_IMAGES_PER_ANSWER ? 'pointer-events-none opacity-50' : ''}`}>
-                                                    <Camera className="h-4 w-4" /> {uploadingPhoto ? 'Uploading…' : 'Add a photo of your working'}
+                                                <label className={`app-secondary cursor-pointer border-dashed focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${uploadingPhoto || (responses[currentQ.id]?.subjectiveImages?.length ?? 0) >= MAX_IMAGES_PER_ANSWER ? 'pointer-events-none opacity-50' : ''}`}>
+                                                    <Camera className="h-4 w-4" aria-hidden /> {uploadingPhoto ? 'Uploading…' : 'Add a photo of your working'}
                                                     <input
                                                         type="file"
                                                         accept="image/*"
@@ -587,25 +583,25 @@ export default function TestTakingUI() {
                                                         onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; void attachPhoto(currentQ.id, file); }}
                                                     />
                                                 </label>
-                                                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Up to {MAX_IMAGES_PER_ANSWER} photos. Write clearly and keep the page flat.</span>
+                                                <span className="text-sm text-muted-ink">Up to {MAX_IMAGES_PER_ANSWER} photos. Write clearly and keep the page flat.</span>
                                             </div>
                                             {(responses[currentQ.id]?.subjectiveImages?.length ?? 0) > 0 && (
                                                 <ul className="mt-3 flex flex-wrap gap-3" aria-label="Attached photos">
                                                     {responses[currentQ.id]!.subjectiveImages!.map((imageId, i) => (
                                                         <li key={imageId} className="relative">
                                                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                            <img src={`/api/answer-images/${imageId}`} alt={`Photo ${i + 1} of your working`} data-testid="answer-photo" className="h-24 w-24 rounded-xl border border-slate-200 object-cover dark:border-white/10" />
-                                                            <button type="button" onClick={() => void removePhoto(currentQ.id, imageId)} aria-label={`Remove photo ${i + 1}`} className="absolute -right-2 -top-2 rounded-full bg-rose-600 p-1.5 text-white shadow"><Trash2 className="h-3 w-3" /></button>
+                                                            <img src={`/api/answer-images/${imageId}`} alt={`Photo ${i + 1} of your working`} data-testid="answer-photo" className="h-24 w-24 rounded-xl border border-border-subtle object-cover" />
+                                                            <button type="button" onClick={() => void removePhoto(currentQ.id, imageId)} aria-label={`Remove photo ${i + 1}`} className="absolute -right-2 -top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-rose-700 text-white transition-colors duration-[var(--dur-micro)] hover:bg-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"><Trash2 className="h-3.5 w-3.5" aria-hidden /></button>
                                                         </li>
                                                     ))}
                                                 </ul>
                                             )}
                                         </div>
-                                        <p className="mt-3 text-xs font-semibold text-slate-500 dark:text-slate-400">Your teacher marks this after the exam. Your total is updated when they do.</p>
+                                        <p className="mt-3 text-sm text-muted-ink">Your teacher marks this after the exam. Your total is updated when they do.</p>
                                     </div>
                                 ) : numerical ? (
                                     <div className="max-w-sm">
-                                        <label htmlFor="numeric-answer" className="mb-2 block text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Your answer</label>
+                                        <label htmlFor="numeric-answer" className="mb-2 block text-sm font-bold text-muted-ink">Your answer</label>
                                         <input
                                             id="numeric-answer"
                                             data-testid="numeric-answer"
@@ -615,14 +611,14 @@ export default function TestTakingUI() {
                                             value={numericValue}
                                             onChange={e => handleNumericChange(currentQ.id, e.target.value)}
                                             placeholder="Type a number"
-                                            className="w-full rounded-2xl border-2 border-slate-200 bg-white px-5 py-4 text-2xl font-black tabular-nums text-slate-900 outline-none focus:border-indigo-600 dark:border-white/10 dark:bg-surface-muted dark:text-white dark:focus:border-brand"
+                                            className="app-field min-h-14 text-2xl font-black tabular-nums"
                                         />
                                         <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Number pad">
                                             {NUMERIC_KEYS.map(key => (
-                                                <button key={key} type="button" onClick={() => handleKeypad(currentQ.id, key)} className="rounded-xl border-2 border-slate-200 bg-slate-50 py-3 text-lg font-black text-slate-800 transition hover:bg-slate-100 active:scale-95 dark:border-white/10 dark:bg-surface-muted dark:text-white dark:hover:bg-white/5">{key}</button>
+                                                <button key={key} type="button" onClick={() => handleKeypad(currentQ.id, key)} className="min-h-12 rounded-xl border border-border-subtle bg-surface-muted font-black text-foreground transition-[background-color,transform] duration-[var(--dur-micro)] hover:bg-border-subtle active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus text-lg tabular-nums">{key}</button>
                                             ))}
-                                            <button type="button" onClick={() => handleBackspace(currentQ.id)} aria-label="Backspace" className="col-span-2 flex items-center justify-center gap-2 rounded-xl border-2 border-slate-200 bg-slate-50 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-surface-muted dark:text-slate-200"><Delete className="h-4 w-4" /> Backspace</button>
-                                            <button type="button" onClick={handleClearResponse} className="rounded-xl border-2 border-slate-200 bg-slate-50 py-3 text-sm font-black text-rose-600 transition hover:bg-rose-50 dark:border-white/10 dark:bg-surface-muted">Clear</button>
+                                            <button type="button" onClick={() => handleBackspace(currentQ.id)} aria-label="Backspace" className="min-h-12 rounded-xl border border-border-subtle bg-surface-muted font-black text-foreground transition-[background-color,transform] duration-[var(--dur-micro)] hover:bg-border-subtle active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus col-span-2 flex items-center justify-center gap-2 text-sm"><Delete className="h-4 w-4" aria-hidden /> Backspace</button>
+                                            <button type="button" onClick={handleClearResponse} className="min-h-12 rounded-xl border border-border-subtle bg-surface-muted font-black text-foreground transition-[background-color,transform] duration-[var(--dur-micro)] hover:bg-border-subtle active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus text-sm !text-rose-700 dark:!text-rose-400">Clear</button>
                                         </div>
                                     </div>
                                 ) : (
@@ -631,16 +627,18 @@ export default function TestTakingUI() {
                                             const displayLetter = String.fromCharCode(65 + idx);
                                             const isSelected = responses[currentQ.id]?.selectedOption === optObj.originalLetter;
                                             return (
-                                                <motion.div
+                                                <motion.button
+                                                    type="button"
                                                     key={optObj.originalLetter}
                                                     data-testid={`option-original-${optObj.originalLetter}`}
+                                                    aria-pressed={isSelected}
                                                     whileTap={{ scale: 0.99 }}
                                                     onClick={() => handleOptionSelect(currentQ.id, optObj.originalLetter)}
-                                                    className={`group flex items-center gap-4 sm:gap-6 p-4 sm:p-5 rounded-2xl border-2 transition-all cursor-pointer shadow-sm ${isSelected ? 'border-indigo-600 dark:border-brand bg-indigo-50/40 dark:bg-brand/10' : 'border-slate-100 dark:border-white/10 hover:border-indigo-300 dark:hover:border-brand/50 hover:bg-slate-50/50 dark:hover:bg-white/5'}`}
+                                                    className={`group flex w-full cursor-pointer items-center gap-4 rounded-2xl border-2 p-4 text-left transition-[background-color,border-color] duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:gap-5 sm:p-5 ${isSelected ? 'border-foreground bg-surface-muted' : 'border-border-subtle hover:border-slate-400 hover:bg-surface-muted/60'}`}
                                                 >
-                                                    <div className={`shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 flex items-center justify-center font-black text-sm transition-colors ${isSelected ? 'border-indigo-600 dark:border-brand bg-indigo-600 dark:bg-brand text-white' : 'border-slate-200 dark:border-white/10 bg-white dark:bg-surface text-slate-400 dark:text-slate-500'}`}>{displayLetter}</div>
-                                                    <div className="text-base sm:text-lg font-bold text-slate-700 dark:text-slate-300 min-w-0"><MathRenderer content={optObj.text} /></div>
-                                                </motion.div>
+                                                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 text-sm font-black transition-colors duration-[var(--dur-micro)] ${isSelected ? 'border-foreground bg-foreground text-background' : 'border-border-subtle bg-surface text-muted-ink'}`}>{displayLetter}</span>
+                                                    <span className="min-w-0 text-base font-bold text-foreground sm:text-lg"><MathRenderer content={optObj.text} /></span>
+                                                </motion.button>
                                             );
                                         })}
                                     </div>
@@ -650,31 +648,31 @@ export default function TestTakingUI() {
                     </div>
 
                     {/* ACTIONS */}
-                    <div className="bg-white dark:bg-surface p-3 sm:p-5 border-t border-slate-200 dark:border-white/10 flex flex-wrap justify-between items-center gap-3 shrink-0">
+                    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border-subtle bg-surface p-3 sm:gap-3 sm:p-4">
                         <div className="flex flex-wrap gap-2 sm:gap-3">
-                            <button type="button" onClick={handleMarkForReview} className="px-4 sm:px-5 py-2.5 rounded-xl font-black text-[11px] uppercase tracking-wider bg-indigo-50 dark:bg-brand/10 text-indigo-700 dark:text-brand hover:bg-indigo-100 dark:hover:bg-brand/15 flex items-center gap-2 border border-indigo-200 dark:border-brand/30"><Flag className="w-4 h-4" /> Mark for Review &amp; Next</button>
-                            <button type="button" onClick={handleSaveAndMarkForReview} className="px-4 sm:px-5 py-2.5 rounded-xl font-black text-[11px] uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 flex items-center gap-2 border border-emerald-200 dark:border-emerald-500/30"><CheckCircle className="w-4 h-4" /> Save &amp; Mark for Review</button>
-                            <button type="button" onClick={handleClearResponse} className="px-4 sm:px-5 py-2.5 rounded-xl font-black text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 flex items-center gap-2 border border-slate-200 dark:border-white/10"><XCircle className="w-4 h-4" /> Clear Response</button>
+                            <button type="button" onClick={handleMarkForReview} className="app-secondary px-3 sm:px-4"><Flag className="h-4 w-4 text-indigo-700 dark:text-brand" aria-hidden /> Mark for Review &amp; Next</button>
+                            <button type="button" onClick={handleSaveAndMarkForReview} className="app-secondary px-3 sm:px-4"><CheckCircle className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden /> Save &amp; Mark for Review</button>
+                            <button type="button" onClick={handleClearResponse} className="app-secondary border-transparent px-3 text-muted-ink sm:px-4"><XCircle className="h-4 w-4" aria-hidden /> Clear Response</button>
                         </div>
                         <div className="flex gap-2 sm:gap-3 ml-auto">
-                            <button type="button" onClick={() => goToQuestion(currentIndex - 1)} disabled={currentIndex === 0} className="px-5 sm:px-7 py-2.5 rounded-xl font-black text-[11px] uppercase tracking-wider border-2 border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 disabled:opacity-30">Previous</button>
-                            <button type="button" onClick={handleSaveAndNext} className="px-6 sm:px-9 py-2.5 rounded-xl font-black text-[11px] uppercase tracking-wider bg-slate-900 dark:bg-slate-700 text-white hover:bg-slate-800 dark:hover:bg-slate-600 flex items-center gap-2">
+                            <button type="button" onClick={() => goToQuestion(currentIndex - 1)} disabled={currentIndex === 0} className="app-secondary">Previous</button>
+                            <button type="button" onClick={handleSaveAndNext} className="app-primary">
                                 {isLastQuestion ? 'Save & Review' : currentIndex === activeSection.startIndex + activeSection.questionIds.length - 1 ? 'Save & Next Section' : 'Save & Continue'}
-                                <ChevronRight className="w-4 h-4" />
+                                <ChevronRight className="h-4 w-4" aria-hidden />
                             </button>
                         </div>
                     </div>
                 </div>
 
                 {/* PALETTE: a side panel on wide screens, a drawer on narrow ones */}
-                <aside className="hidden lg:flex w-[320px] shrink-0 bg-slate-50 dark:bg-surface-muted border-l border-slate-200 dark:border-white/10">
+                <aside className="hidden w-80 shrink-0 border-l border-border-subtle bg-surface-muted lg:flex">
                     <ExamPalette section={activeSection} responses={responses} currentIndex={currentIndex} onGo={goToQuestion} onOverview={() => setShowSummary(true)} onSubmit={() => setShowSummary(true)} submitting={isSubmitting} />
                 </aside>
             </main>
 
             {showPalette && (
                 <div className="lg:hidden fixed inset-0 z-[150] flex flex-col justify-end bg-slate-900/60" onClick={() => setShowPalette(false)}>
-                    <div className="max-h-[80%] overflow-hidden rounded-t-3xl bg-slate-50 dark:bg-surface-muted" onClick={e => e.stopPropagation()}>
+                    <div className="max-h-[80%] overflow-hidden rounded-t-3xl bg-surface-muted" onClick={e => e.stopPropagation()}>
                         <ExamPalette section={activeSection} responses={responses} currentIndex={currentIndex} onGo={goToQuestion} onOverview={() => { setShowPalette(false); setShowSummary(true); }} onSubmit={() => { setShowPalette(false); setShowSummary(true); }} submitting={isSubmitting} />
                     </div>
                 </div>
@@ -686,50 +684,50 @@ export default function TestTakingUI() {
 
             {/* FULLSCREEN (strict mode only) */}
             {strict && !isFullscreen && !showInstructions && !testResult && !isSubmitting && (
-                <div className="fixed inset-0 z-[200] bg-slate-900/90 backdrop-blur-md flex items-center justify-center p-6 text-center">
+                <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/90 p-6 text-center" role="alertdialog" aria-labelledby="fullscreen-title">
                     <div className="max-w-md">
-                        <ShieldAlert className="w-20 h-20 text-rose-500 mx-auto mb-6" />
-                        <h2 className="font-display text-2xl font-black text-white mb-2">Full screen required</h2>
-                        <p className="text-slate-400 font-bold text-sm mb-8 leading-relaxed">This paper must stay in full screen. Leaving it counts as a warning, and the third warning submits your paper.</p>
-                        <button type="button" onClick={requestFullscreen} className="bg-white text-slate-900 font-black px-10 py-4 rounded-2xl hover:bg-slate-100 transition shadow-2xl uppercase tracking-widest text-sm">Return to full screen</button>
+                        <ShieldAlert className="mx-auto mb-6 h-16 w-16 text-rose-400" aria-hidden />
+                        <h2 id="fullscreen-title" className="mb-2 font-display text-2xl font-semibold text-white">Full screen required</h2>
+                        <p className="mb-8 text-sm font-bold leading-relaxed text-slate-300">This paper must stay in full screen. Leaving it counts as a warning, and the third warning submits your paper.</p>
+                        <button type="button" onClick={requestFullscreen} className="app-primary px-8">Return to full screen</button>
                     </div>
                 </div>
             )}
 
             {/* RESULT */}
             {testResult && (
-                <div className="fixed inset-0 z-[300] bg-[#0F172A]/95 backdrop-blur-xl flex items-center justify-center p-6">
-                    <div className="bg-white dark:bg-surface rounded-[32px] max-w-lg w-full p-8 sm:p-12 text-center shadow-2xl relative overflow-hidden">
-                        <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-indigo-500 via-purple-500 to-rose-500"></div>
-                        <div className="w-20 h-20 bg-emerald-50 dark:bg-emerald-500/10 rounded-[26px] flex items-center justify-center mx-auto mb-6"><CheckCircle className="w-10 h-10 text-emerald-600 dark:text-emerald-400" /></div>
-                        <h2 className="font-display text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mb-1 tracking-tight">Paper submitted</h2>
-                        <p className="text-slate-400 dark:text-slate-500 font-bold uppercase text-[10px] tracking-[0.3em] mb-8">Your score</p>
-                        <p className="mb-6 text-5xl font-black tabular-nums text-emerald-600 dark:text-emerald-400">{testResult.totalScore}<span className="text-2xl text-slate-400"> / {instructionData.maxMarks}</span></p>
+                <div className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-950/80 p-6">
+                    <div className="w-full max-w-lg rounded-3xl border border-border-subtle bg-surface p-8 text-center shadow-[var(--shadow-card)] sm:p-10" role="dialog" aria-modal="true" aria-labelledby="submitted-title">
+                        <CheckCircle className="mx-auto mb-4 h-12 w-12 text-emerald-700 dark:text-emerald-400" aria-hidden />
+                        <h2 id="submitted-title" className="mb-4 font-display text-3xl font-semibold text-foreground">Paper submitted</h2>
+                        <p className="text-sm font-bold text-muted-ink">Your score</p>
+                        <p className="mb-6 text-5xl font-black tabular-nums text-foreground">{testResult.totalScore}<span className="text-2xl text-muted-ink"> / {instructionData.maxMarks}</span></p>
                         {testResult.pendingReview > 0 && (
-                            <p className="-mt-3 mb-6 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
+                            <p className="-mt-2 mb-6 rounded-2xl bg-amber-50 p-3 text-sm font-bold text-amber-900 dark:bg-amber-500/10 dark:text-amber-300">
                                 {testResult.pendingReview} written answer{testResult.pendingReview === 1 ? '' : 's'} will be marked by your teacher. This score does not include {testResult.pendingReview === 1 ? 'it' : 'them'} yet.
                             </p>
                         )}
                         {testResult.scoredFromSavedCopy && (
-                            <p className="-mt-3 mb-6 rounded-xl bg-slate-100 p-3 text-sm font-semibold text-slate-700 dark:bg-white/5 dark:text-slate-300">
+                            <p className="-mt-2 mb-6 rounded-2xl bg-surface-muted p-3 text-sm font-bold text-foreground">
                                 Time had already run out, so this paper was scored from the answers saved before the deadline.
                             </p>
                         )}
-                        <dl className="grid grid-cols-3 gap-3 mb-8 text-center">
+                        <dl className="mb-8 grid grid-cols-3 divide-x divide-border-subtle rounded-2xl border border-border-subtle text-center">
                             {[['Correct', testResult.totalCorrect], ['Wrong', testResult.totalIncorrect], ['Skipped', testResult.totalSkipped]].map(([label, value]) => (
-                                <div key={label as string} className="bg-slate-50 dark:bg-surface-muted rounded-2xl p-4 border border-slate-100 dark:border-white/10">
-                                    <dt className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{label}</dt>
-                                    <dd className="mt-1 text-2xl font-black tabular-nums text-slate-900 dark:text-white">{value}</dd>
+                                <div key={label as string} className="p-4">
+                                    <dt className="text-sm font-bold text-muted-ink">{label}</dt>
+                                    <dd className="mt-1 text-2xl font-black tabular-nums text-foreground">{value}</dd>
                                 </div>
                             ))}
                         </dl>
                         <div className="grid grid-cols-1 gap-3">
-                            <button type="button" onClick={() => router.push(`/student/performance/${testResult.id}`)} className="w-full bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white font-black py-4 rounded-2xl hover:opacity-95 transition text-sm uppercase tracking-[0.2em]">View Full Report</button>
-                            <button type="button" onClick={() => router.push('/student/dashboard')} className="w-full bg-slate-900 dark:bg-slate-700 text-white font-black py-4 rounded-2xl hover:bg-slate-800 transition text-sm uppercase tracking-[0.2em]">Return to Command Center</button>
+                            <button type="button" onClick={() => router.push(`/student/performance/${testResult.id}`)} className="app-primary w-full">View Full Report</button>
+                            <button type="button" onClick={() => router.push('/student/dashboard')} className="app-secondary w-full">Return to Command Center</button>
                         </div>
                     </div>
                 </div>
             )}
         </div>
+        </MotionConfig>
     );
 }

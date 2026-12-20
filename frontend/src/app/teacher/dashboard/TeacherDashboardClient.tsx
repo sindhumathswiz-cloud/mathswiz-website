@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Layers, FileText, TrendingUp, Plus, Users, CheckCircle2, Lock, MessageSquare, LineChart, AlertCircle, XCircle, ClipboardList, PenSquare, Trash2, Download, Video, Link as LinkIcon, Book, Loader2, RefreshCw, LogOut } from 'lucide-react';
+import { Layers, FileText, Plus, Users, CheckCircle2, Lock, MessageSquare, ClipboardList, PenSquare, Trash2, Download, Video, Link as LinkIcon, Book, Loader2, RefreshCw, Inbox, X } from 'lucide-react';
 import { QuestionBankStudio } from "@/components/admin/QuestionBankStudio";
 import { TestEngineCreator } from "@/components/admin/TestEngineCreator";
 import { PlatformOverview } from "@/components/admin/PlatformOverview";
@@ -197,7 +197,7 @@ export default function TeacherDashboardClient({
                 toast.success(data.message || "Teams auto-synced successfully!", { id: toastId ?? undefined, duration: 5000 });
                 // Show detailed sync logs
                 if (data.logs && data.logs.length > 0) {
-                    data.logs.forEach((log: string) => toast(log, { icon: '📋', duration: 4000 }));
+                    data.logs.forEach((log: string) => toast(log, { duration: 4000 }));
                 }
             }
             
@@ -281,501 +281,486 @@ export default function TeacherDashboardClient({
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-background flex flex-col">
-            <div className="flex-1 p-8">
-                <div className="max-w-7xl mx-auto text-gray-900 dark:text-foreground">
-                    <TodayDashboard
-                        role="Teacher"
-                        title="Your teaching day"
-                        description="See the learners and classroom work that need your attention before opening the full workspace."
-                        metrics={[
-                            { label: 'Students', value: totalStudents, hint: 'across your batches', icon: Users, tone: 'indigo' },
-                            { label: 'Active batches', value: batches.length, hint: 'your teaching groups', icon: Layers, tone: 'amber' },
-                            { label: 'Pending work', value: pendingAssignments, hint: 'assignments to action', icon: ClipboardList, tone: 'rose' },
-                            { label: 'Live tests', value: liveTests, hint: 'currently available', icon: CheckCircle2, tone: 'emerald' },
-                        ]}
-                        priorities={[
-                            { title: `${totalPending} enrollment requests`, detail: totalPending ? 'Approve or decline learners and parent links.' : 'No enrollment requests are waiting.', tone: totalPending ? 'attention' : 'success' },
-                            { title: `${doubtsCount} open student doubts`, detail: doubtsCount ? 'Reply to learners who need help.' : 'Student questions are up to date.', tone: doubtsCount ? 'attention' : 'success' },
-                        ]}
-                        actions={[
-                            { label: 'Review students', icon: Users, onClick: () => setActiveTab('User Directory') },
-                            { label: isPremium ? 'Plan a live class' : 'Live classes (Premium)', icon: isPremium ? Video : Lock, onClick: () => setActiveTab('Live Classes') },
-                            { label: isPremium ? 'Create or assign a test' : 'Test engine (Premium)', icon: isPremium ? ClipboardList : Lock, onClick: () => setActiveTab('Test & Exam Engine') },
-                        ]}
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 text-foreground sm:px-6 lg:px-8 lg:py-8">
+            <TodayDashboard
+                role="Teacher"
+                title="Your teaching day"
+                description="See the learners and classroom work that need your attention before opening the full workspace."
+                metrics={[
+                    { label: 'Students', value: totalStudents, hint: 'across your batches', icon: Users, tone: 'indigo' },
+                    { label: 'Active batches', value: batches.length, hint: 'your teaching groups', icon: Layers, tone: 'amber' },
+                    { label: 'Pending work', value: pendingAssignments, hint: 'assignments to action', icon: ClipboardList, tone: 'rose' },
+                    { label: 'Live tests', value: liveTests, hint: 'currently available', icon: CheckCircle2, tone: 'emerald' },
+                ]}
+                priorities={[
+                    { title: `${totalPending} enrollment requests`, detail: totalPending ? 'Approve or decline learners and parent links.' : 'No enrollment requests are waiting.', tone: totalPending ? 'attention' : 'success' },
+                    { title: `${doubtsCount} open student doubts`, detail: doubtsCount ? 'Reply to learners who need help.' : 'Student questions are up to date.', tone: doubtsCount ? 'attention' : 'success' },
+                ]}
+                actions={[
+                    { label: 'Review students', icon: Users, onClick: () => setActiveTab('User Directory') },
+                    { label: isPremium ? 'Plan a live class' : 'Live classes (Premium)', icon: isPremium ? Video : Lock, onClick: () => setActiveTab('Live Classes') },
+                    { label: isPremium ? 'Create or assign a test' : 'Test engine (Premium)', icon: isPremium ? ClipboardList : Lock, onClick: () => setActiveTab('Test & Exam Engine') },
+                ]}
+            />
+            {!isPremium && <PremiumBanner audience="teacher" />}
+
+            {/* The open section sits on the page itself: each one draws its own panels, so nothing nests card in card. */}
+            <div className="min-h-[500px] min-w-0">
+                {activeTab === 'Platform Overview' && (
+                    <PlatformOverview
+                        totalPending={totalPending}
+                        doubtsCount={doubtsCount}
+                        engagementData={engagementData}
+                        onActionNow={() => setActiveTab('User Directory')}
                     />
-                    {!isPremium && <PremiumBanner audience="teacher" />}
-                    <div className="min-h-[500px] min-w-0 rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-surface p-5 shadow-sm sm:p-8">
-                        {activeTab === 'Platform Overview' && (
-                            <PlatformOverview 
-                                totalPending={totalPending} 
-                                doubtsCount={doubtsCount}
-                                engagementData={engagementData}
-                                onActionNow={() => setActiveTab('User Directory')} 
-                            />
-                        )}
+                )}
 
-                        {activeTab === 'Live Classes' && (!isPremium ? <PremiumFeatureNotice title="Live class tools are locked" description="Premium teachers can schedule lessons, share meeting links, and manage their live classroom here." /> : (
-                            <div className="animate-in fade-in duration-300">
-                                <LiveClassCalendar teacherId={teacherId} batches={batches} />
-                            </div>
-                        ))}
+                {activeTab === 'Live Classes' && (!isPremium ? <PremiumFeatureNotice title="Live class tools are locked" description="Premium teachers can schedule lessons, share meeting links, and manage their live classroom here." /> : (
+                    <LiveClassCalendar teacherId={teacherId} batches={batches} />
+                ))}
 
-                        {activeTab === 'User Directory' && (
-                            <div className="animate-in fade-in duration-300">
-                                {/* User Directory Summary Tiles */}
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                                    {[
-                                        { label: 'Total Students (My Batches)', value: users.filter(u => u.role === 'STUDENT').length, icon: Users, color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'border-indigo-100' },
-                                        { label: 'Active Students', value: users.filter(u => u.role === 'STUDENT' && u.accountStatus !== 'SUSPENDED').length, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100' },
-                                        { label: 'Suspended Students', value: users.filter(u => u.role === 'STUDENT' && u.accountStatus === 'SUSPENDED').length, icon: XCircle, color: 'text-red-600', bg: 'bg-red-50', border: 'border-red-100' },
-                                    ].map((m, i) => (
-                                        <div key={i} className={`bg-white p-5 rounded-2xl border ${m.border} shadow-sm flex items-center gap-4`}>
-                                            <div className={`p-3 ${m.bg} ${m.color} rounded-xl shrink-0`}>
-                                                <m.icon className="w-6 h-6" />
-                                            </div>
-                                            <div>
-                                                <p className="text-xs font-black text-gray-500 uppercase tracking-widest">{m.label}</p>
-                                                <p className="text-3xl font-black text-gray-900 leading-none mt-1">{m.value}</p>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className="grid xl:grid-cols-2 gap-8 mb-8">
-                                    <div>
-                                        <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
-                                            <h2 className="text-xl font-bold text-gray-900">Active Batches</h2>
-                                            <div className="flex gap-2">
-                                                <button onClick={() => handleGlobalSyncTeams(false)} disabled={isSyncingTeams} className="flex items-center gap-2 text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg font-bold hover:bg-indigo-100 transition shadow-sm text-sm disabled:opacity-50">
-                                                    <RefreshCw className={`w-4 h-4 ${isSyncingTeams ? 'animate-spin' : ''}`} /> Sync MS Teams
-                                                </button>
-                                                <button onClick={() => setAddBatchModalOpen(true)} className="flex items-center gap-2 text-white bg-indigo-600 px-3 py-1.5 rounded-lg font-medium hover:bg-indigo-700 transition shadow-sm text-sm">
-                                                    <Plus className="w-4 h-4" /> Generate Batch
-                                                </button>
-                                            </div>
-                                        </div>
-                                        <div className="overflow-hidden rounded-xl border border-gray-200 mb-8">
-                                            <table className="min-w-full divide-y divide-gray-200">
-                                                <thead className="bg-gray-50">
-                                                    <tr>
-                                                        <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Batch Code</th>
-                                                        <th className="px-5 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Course</th>
-                                                        <th className="px-5 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Manage</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="bg-white divide-y divide-gray-200">
-                                                {batches.map((batch: any) => (
-                                                    <tr key={batch.id} className="hover:bg-gray-50 transition group">
-                                                        <td className="px-5 py-4 whitespace-nowrap">
-                                                            <span className="inline-flex items-center justify-center px-2 py-1 rounded bg-indigo-50 text-indigo-700 font-mono font-bold text-sm mr-2">{batch.batchCode}</span>
-                                                            <button onClick={() => navigator.clipboard.writeText(batch.batchCode)} className="text-xs text-gray-500 hover:text-indigo-600">Copy Link</button>
-                                                        </td>
-                                                        <td className="px-5 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{batch.course?.title}</td>
-                                                        <td className="px-5 py-4 whitespace-nowrap text-right">
-                                                            <div className="flex justify-end gap-2">
-                                                                {batch.oneNoteUrl && (
-                                                                    <a href={batch.oneNoteUrl} target="_blank" rel="noopener noreferrer" className="text-purple-600 p-2 hover:bg-purple-50 rounded-lg transition" title="Open Class Notebook">
-                                                                        <Book size={16} />
-                                                                    </a>
-                                                                )}
-                                                                {batch.teamChatUrl && (
-                                                                    <a href={batch.teamChatUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 p-2 hover:bg-blue-50 rounded-lg transition" title="Open MS Teams Chat">
-                                                                        <MessageSquare size={16} />
-                                                                    </a>
-                                                                )}
-                                                                <Link href={`/teacher/batch-management/${batch.id}`} className="text-indigo-600 p-2 hover:bg-indigo-50 rounded-lg transition" title="Manage Students">
-                                                                    <Users size={16} />
-                                                                </Link>
-                                                                <button onClick={() => handleDeleteBatch(batch.id)} className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors" title="Delete Batch">
-                                                                    <Trash2 size={16} />
-                                                                </button>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                                {batches.length === 0 && (
-                                                    <tr><td colSpan={3} className="px-6 py-6 text-center text-gray-500 text-sm">No active batches available.</td></tr>
-                                                )}
-                                            </tbody>
-                                        </table>
+                {activeTab === 'User Directory' && (
+                    <div className="space-y-8">
+                        <section aria-labelledby="roster-figures" className={`${PANEL} p-5 sm:p-6`}>
+                            <h2 id="roster-figures" className="sr-only">Students in your batches</h2>
+                            <dl className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:divide-x sm:divide-border-subtle">
+                                {[
+                                    { label: 'Total Students (My Batches)', value: users.filter(u => u.role === 'STUDENT').length, tone: 'text-foreground' },
+                                    { label: 'Active Students', value: users.filter(u => u.role === 'STUDENT' && u.accountStatus !== 'SUSPENDED').length, tone: 'text-emerald-700 dark:text-emerald-400' },
+                                    { label: 'Suspended Students', value: users.filter(u => u.role === 'STUDENT' && u.accountStatus === 'SUSPENDED').length, tone: 'text-red-700 dark:text-red-400' },
+                                ].map((m) => (
+                                    <div key={m.label} className="sm:px-5 sm:first:pl-0">
+                                        <dt className="text-sm font-bold text-muted-ink">{m.label}</dt>
+                                        <dd className={`mt-1 font-display text-3xl font-semibold tabular-nums ${m.tone}`}>{m.value}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </section>
+
+                        <div className="grid gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                            <section aria-labelledby="active-batches" className="min-w-0">
+                                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                                    <h2 id="active-batches" className="font-display text-xl font-semibold text-foreground">Active Batches</h2>
+                                    <div className="flex flex-wrap gap-2">
+                                        <button type="button" onClick={() => handleGlobalSyncTeams(false)} disabled={isSyncingTeams} className="app-secondary">
+                                            <RefreshCw className={`h-4 w-4 ${isSyncingTeams ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden /> Sync MS Teams
+                                        </button>
+                                        <button type="button" onClick={() => setAddBatchModalOpen(true)} className="app-primary">
+                                            <Plus className="h-4 w-4" aria-hidden /> Generate Batch
+                                        </button>
                                     </div>
                                 </div>
-                                <div className="space-y-6">
-                                    <h2 className="text-xl font-bold text-amber-900 mb-6 flex items-center gap-2"><Users className="w-5 h-5" /> Authorization Queue</h2>
-                                    <div className="border border-amber-200 bg-amber-50/30 rounded-xl overflow-hidden shadow-sm">
-                                        <div className="px-4 py-3 border-b border-amber-100 bg-amber-100/30">
-                                            <h3 className="font-semibold text-amber-900 text-sm">Student Enrollments ({pendingEnrollments.length})</h3>
-                                        </div>
-                                        {pendingEnrollments.length > 0 ? (
-                                            <ul className="divide-y divide-amber-100/50 bg-white">
-                                                {pendingEnrollments.map((enr) => (
-                                                    <li key={enr.id} className="p-4 flex items-center justify-between hover:bg-gray-50 transition">
-                                                        <div>
-                                                            <p className="font-medium text-gray-900">{enr.student?.firstName} {enr.student?.lastName}</p>
-                                                            <p className="text-xs text-gray-500">{enr.student?.email}</p>
-                                                            <p className="text-xs text-gray-400 font-medium">Phone: {enr.student?.phone || enr.student?.mobileNumber || "N/A"}</p>
-                                                            <p className="text-sm text-indigo-600 font-mono font-bold mt-1">{(enr.batch as any)?.code || (enr.batch as any)?.batchCode}</p>
+                                <div className={`${PANEL} overflow-x-auto`}>
+                                    <table className="min-w-full divide-y divide-border-subtle">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col" className={TH}>Batch Code</th>
+                                                <th scope="col" className={TH}>Course</th>
+                                                <th scope="col" className={`${TH} text-right`}>Manage</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-border-subtle">
+                                            {batches.map((batch: any) => (
+                                                <tr key={batch.id} className="transition-colors duration-[var(--dur-micro)] hover:bg-surface-muted">
+                                                    <td className="whitespace-nowrap px-4 py-3">
+                                                        <span className="mr-2 rounded-lg bg-surface-muted px-2 py-1 font-mono text-sm font-bold text-foreground">{batch.batchCode}</span>
+                                                        <button type="button" onClick={() => navigator.clipboard.writeText(batch.batchCode)} className={TEXT_BTN}>Copy Link</button>
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-4 py-3 text-sm font-bold text-foreground">{batch.course?.title}</td>
+                                                    <td className="whitespace-nowrap px-4 py-2 text-right">
+                                                        <div className="flex justify-end gap-1">
+                                                            {batch.oneNoteUrl && (
+                                                                <a href={batch.oneNoteUrl} target="_blank" rel="noopener noreferrer" className={ICON_BTN} title="Open Class Notebook" aria-label="Open Class Notebook">
+                                                                    <Book size={16} aria-hidden />
+                                                                </a>
+                                                            )}
+                                                            {batch.teamChatUrl && (
+                                                                <a href={batch.teamChatUrl} target="_blank" rel="noopener noreferrer" className={ICON_BTN} title="Open MS Teams Chat" aria-label="Open MS Teams Chat">
+                                                                    <MessageSquare size={16} aria-hidden />
+                                                                </a>
+                                                            )}
+                                                            <Link href={`/teacher/batch-management/${batch.id}`} className={ICON_BTN} title="Manage Students" aria-label="Manage Students">
+                                                                <Users size={16} aria-hidden />
+                                                            </Link>
+                                                            <button type="button" onClick={() => handleDeleteBatch(batch.id)} className={`${ICON_BTN} hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-500/10 dark:hover:text-red-300`} title="Delete Batch" aria-label="Delete Batch">
+                                                                <Trash2 size={16} aria-hidden />
+                                                            </button>
                                                         </div>
-                                                        <div className="flex gap-2">
-                                                            <button onClick={() => handleApproval(enr.id, 'APPROVED', 'ENROLLMENT')} className="text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-3 py-1.5 rounded font-medium text-sm transition">Allow</button>
-                                                            <button onClick={() => handleApproval(enr.id, 'REJECTED', 'ENROLLMENT')} className="text-red-700 bg-red-100 hover:bg-red-200 px-3 py-1.5 rounded font-medium text-sm transition">Deny</button>
-                                                        </div>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        ) : (
-                                            <div className="p-6 text-center text-gray-500 text-sm bg-white">No pending student enrollments.</div>
-                                        )}
-                                    </div>
-
-                                    <div className="border border-amber-200 bg-amber-50/30 rounded-xl overflow-hidden shadow-sm">
-                                        <div className="px-4 py-3 border-b border-amber-100 bg-amber-100/30">
-                                            <h3 className="font-semibold text-amber-900 text-sm">Parent Accounts ({pendingParents.length})</h3>
-                                        </div>
-                                        {pendingParents.length > 0 ? (
-                                            <ul className="divide-y divide-amber-100/50 bg-white">
-                                                {pendingParents.map((parent) => (
-                                                    <li key={parent.id} className="p-4 flex items-center justify-between hover:bg-gray-50 transition">
-                                                        <div>
-                                                            <p className="font-medium text-gray-900">{parent.firstName} {parent.lastName}</p>
-                                                            <p className="text-xs text-gray-500">{parent.email}</p>
-                                                            <p className="text-xs text-amber-600 font-bold uppercase mt-1">Parent Registration</p>
-                                                        </div>
-                                                        <div className="flex gap-2">
-                                                            <button onClick={() => handleApproval(parent.id, 'APPROVED', 'PARENT')} className="text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-3 py-1.5 rounded font-medium text-sm transition">Verify</button>
-                                                            <button onClick={() => handleApproval(parent.id, 'REJECTED', 'PARENT')} className="text-red-700 bg-red-100 hover:bg-red-200 px-3 py-1.5 rounded font-medium text-sm transition">Reject</button>
-                                                        </div>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        ) : (
-                                            <div className="p-6 text-center text-gray-500 text-sm bg-white">No pending parent verifications.</div>
-                                        )}
-                                    </div>
-                                </div>
-                                </div>
-                                
-                                {/* Full Student Directory Table */}
-                                <div className="mt-8">
-                                    <h2 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2"><Users className="w-5 h-5 text-indigo-600" /> All Enrolled Students</h2>
-                                    <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-                                        <table className="min-w-full divide-y divide-gray-200">
-                                            <thead className="bg-gray-50">
-                                                <tr>
-                                                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Student Name</th>
-                                                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Email</th>
-                                                    <th className="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
-                                                    <th className="px-6 py-4 text-right text-xs font-bold text-gray-500 uppercase tracking-wider">Joined</th>
+                                                    </td>
                                                 </tr>
-                                            </thead>
-                                            <tbody className="bg-white divide-y divide-gray-200">
-                                                {users.filter(u => u.role === 'STUDENT').map((student) => (
-                                                    <tr key={student.id} className="hover:bg-gray-50 transition">
-                                                        <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">{student.firstName} {student.lastName}</td>
-                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{student.email}</td>
-                                                        <td className="px-6 py-4 whitespace-nowrap">
-                                                            <span className={`px-2 py-1 inline-flex text-[10px] leading-5 font-black uppercase rounded-full ${student.accountStatus === 'SUSPENDED' ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`}>
-                                                                {student.accountStatus || 'ACTIVE'}
-                                                            </span>
-                                                        </td>
-                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">{new Date(student.createdAt).toLocaleDateString()}</td>
-                                                    </tr>
+                                            ))}
+                                            {batches.length === 0 && (
+                                                <tr><td colSpan={3} className="px-4 py-8 text-center text-sm text-muted-ink">No active batches available.</td></tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </section>
+
+                            <section aria-labelledby="authorization-queue" className="min-w-0">
+                                <h2 id="authorization-queue" className="mb-4 flex min-h-11 items-center font-display text-xl font-semibold text-foreground">Authorization Queue</h2>
+                                <div className={`${PANEL} divide-y divide-border-subtle`}>
+                                    <div>
+                                        <h3 className="px-5 pt-4 text-sm font-bold text-muted-ink">Student Enrollments ({pendingEnrollments.length})</h3>
+                                        {pendingEnrollments.length > 0 ? (
+                                            <ul className="divide-y divide-border-subtle">
+                                                {pendingEnrollments.map((enr) => (
+                                                    <li key={enr.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                                                        <div className="min-w-0">
+                                                            <p className="font-bold text-foreground">{enr.student?.firstName} {enr.student?.lastName}</p>
+                                                            <p className="truncate text-sm text-muted-ink">{enr.student?.email}</p>
+                                                            <p className="text-sm text-muted-ink">Phone: {enr.student?.phone || enr.student?.mobileNumber || "N/A"}</p>
+                                                            <p className="mt-1 font-mono text-sm font-bold text-brand">{(enr.batch as any)?.code || (enr.batch as any)?.batchCode}</p>
+                                                        </div>
+                                                        <div className="flex gap-2">
+                                                            <button type="button" onClick={() => handleApproval(enr.id, 'APPROVED', 'ENROLLMENT')} className={`${SMALL_BTN} text-emerald-800 dark:text-emerald-300`}>Allow</button>
+                                                            <button type="button" onClick={() => handleApproval(enr.id, 'REJECTED', 'ENROLLMENT')} className={`${SMALL_BTN} text-red-700 dark:text-red-300`}>Deny</button>
+                                                        </div>
+                                                    </li>
                                                 ))}
-                                                {users.filter(u => u.role === 'STUDENT').length === 0 && (
-                                                    <tr><td colSpan={4} className="px-6 py-8 text-center text-gray-500">No students found. Enroll students via MS Teams Sync or manually.</td></tr>
-                                                )}
-                                            </tbody>
-                                        </table>
+                                            </ul>
+                                        ) : (
+                                            <p className="px-5 pb-4 pt-2 text-sm text-muted-ink">No pending student enrollments.</p>
+                                        )}
+                                    </div>
+                                    <div>
+                                        <h3 className="px-5 pt-4 text-sm font-bold text-muted-ink">Parent Accounts ({pendingParents.length})</h3>
+                                        {pendingParents.length > 0 ? (
+                                            <ul className="divide-y divide-border-subtle">
+                                                {pendingParents.map((parent) => (
+                                                    <li key={parent.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                                                        <div className="min-w-0">
+                                                            <p className="font-bold text-foreground">{parent.firstName} {parent.lastName}</p>
+                                                            <p className="truncate text-sm text-muted-ink">{parent.email}</p>
+                                                            <p className="mt-1 text-sm font-bold text-amber-800 dark:text-amber-300">Parent Registration</p>
+                                                        </div>
+                                                        <div className="flex gap-2">
+                                                            <button type="button" onClick={() => handleApproval(parent.id, 'APPROVED', 'PARENT')} className={`${SMALL_BTN} text-emerald-800 dark:text-emerald-300`}>Verify</button>
+                                                            <button type="button" onClick={() => handleApproval(parent.id, 'REJECTED', 'PARENT')} className={`${SMALL_BTN} text-red-700 dark:text-red-300`}>Reject</button>
+                                                        </div>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        ) : (
+                                            <p className="px-5 pb-4 pt-2 text-sm text-muted-ink">No pending parent verifications.</p>
+                                        )}
                                     </div>
                                 </div>
+                            </section>
+                        </div>
+
+                        <section aria-labelledby="all-students">
+                            <h2 id="all-students" className="mb-4 font-display text-xl font-semibold text-foreground">All Enrolled Students</h2>
+                            <div className={`${PANEL} overflow-x-auto`}>
+                                <table className="min-w-full divide-y divide-border-subtle">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" className={TH}>Student Name</th>
+                                            <th scope="col" className={TH}>Email</th>
+                                            <th scope="col" className={TH}>Status</th>
+                                            <th scope="col" className={`${TH} text-right`}>Joined</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border-subtle">
+                                        {users.filter(u => u.role === 'STUDENT').map((student) => (
+                                            <tr key={student.id} className="transition-colors duration-[var(--dur-micro)] hover:bg-surface-muted">
+                                                <td className="whitespace-nowrap px-4 py-3 font-bold text-foreground">{student.firstName} {student.lastName}</td>
+                                                <td className="whitespace-nowrap px-4 py-3 text-sm text-muted-ink">{student.email}</td>
+                                                <td className="whitespace-nowrap px-4 py-3">
+                                                    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-sm font-bold ${student.accountStatus === 'SUSPENDED' ? 'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'}`}>
+                                                        {statusLabel(student.accountStatus)}
+                                                    </span>
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3 text-right text-sm tabular-nums text-muted-ink">{new Date(student.createdAt).toLocaleDateString()}</td>
+                                            </tr>
+                                        ))}
+                                        {users.filter(u => u.role === 'STUDENT').length === 0 && (
+                                            <tr><td colSpan={4} className="px-4 py-8 text-center text-sm text-muted-ink">No students found. Enroll students via MS Teams Sync or manually.</td></tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                )}
+
+                {activeTab === 'Test & Exam Engine' && (!isPremium ? <PremiumFeatureNotice title="Test & Exam Engine is locked" description="Premium teachers can build, assign, and analyse class assessments from this workspace." /> : <TestEngineCreator stats={{ liveTests, pendingAssignments }} />)}
+
+                {activeTab === 'Question Bank' && (!isPremium ? <PremiumFeatureNotice title="Question Bank is locked" description="Premium teachers can curate questions, build collections, and use verified items in assessments." /> : <QuestionBankStudio />)}
+
+                {activeTab === 'Study Materials' && (!isPremium ? <PremiumFeatureNotice title="Study materials are locked" description="Premium teachers can upload revision packs, videos, worksheets, and free samples for their learners." /> : (
+                    <section aria-labelledby="materials-heading">
+                        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                            <div>
+                                <h2 id="materials-heading" className="font-display text-2xl font-semibold text-foreground">Study Materials</h2>
+                                <p className="mt-1 text-muted-ink">Manage PDFs, Formulas, and Video links for your students.</p>
+                            </div>
+                            <button type="button" onClick={() => { setEditingMaterial(null); setMaterialModalOpen(true); }} className="app-primary">
+                                <Plus className="h-4 w-4" aria-hidden /> Add Material
+                            </button>
+                        </div>
+
+                        {materials.length === 0 ? (
+                            <div className="dashboard-empty">
+                                <Book className="mx-auto mb-3 h-8 w-8" aria-hidden />
+                                <p className="font-bold">No materials uploaded yet. Start by adding your first PDF or Video link.</p>
+                            </div>
+                        ) : (
+                            <div className={`${PANEL} overflow-x-auto`}>
+                                <table className="min-w-full divide-y divide-border-subtle">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" className={TH}>Material</th>
+                                            <th scope="col" className={TH}>Class</th>
+                                            <th scope="col" className={TH}>Subject</th>
+                                            <th scope="col" className={`${TH} text-right`}><span className="sr-only">Actions</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border-subtle">
+                                        {materials.map((mat: any) => (
+                                            <tr key={mat.id} className="align-top">
+                                                <td className="px-4 py-3">
+                                                    <div className="flex gap-3">
+                                                        <span className="mt-0.5 shrink-0 text-muted-ink" aria-hidden>
+                                                            {mat.type === 'VIDEO' ? <Video className="h-5 w-5" /> : mat.type === 'PDF' ? <FileText className="h-5 w-5" /> : <LinkIcon className="h-5 w-5" />}
+                                                        </span>
+                                                        <div className="min-w-0">
+                                                            <h3 className="font-bold text-foreground">{mat.title}</h3>
+                                                            <p className="line-clamp-2 max-w-prose text-sm text-muted-ink">{mat.description || "No description provided."}</p>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3 text-sm font-bold text-foreground">{mat.class || "All Classes"}</td>
+                                                <td className="whitespace-nowrap px-4 py-3 text-sm text-muted-ink">{mat.subject || "General"}</td>
+                                                <td className="whitespace-nowrap px-4 py-2">
+                                                    <div className="flex items-center justify-end gap-1">
+                                                        <a href={mat.contentUrl} target="_blank" rel="noopener noreferrer" className="app-secondary min-h-10 px-3">
+                                                            <Download className="h-4 w-4" aria-hidden /> View / Download
+                                                        </a>
+                                                        <button type="button" onClick={() => { setEditingMaterial(mat); setMaterialModalOpen(true); }} className={ICON_BTN} aria-label={`Edit ${mat.title}`} title="Edit">
+                                                            <PenSquare className="h-4 w-4" aria-hidden />
+                                                        </button>
+                                                        <button type="button" onClick={() => handleDeleteMaterial(mat.id)} className={`${ICON_BTN} hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-500/10 dark:hover:text-red-300`} aria-label={`Delete ${mat.title}`} title="Delete">
+                                                            <Trash2 className="h-4 w-4" aria-hidden />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
                             </div>
                         )}
+                    </section>
+                ))}
 
-                        {activeTab === 'Test & Exam Engine' && (!isPremium ? <PremiumFeatureNotice title="Test & Exam Engine is locked" description="Premium teachers can build, assign, and analyse class assessments from this workspace." /> : <TestEngineCreator stats={{ liveTests, pendingAssignments }} />)}
+                {activeTab === 'Fee Management' && (!isPremium ? <PremiumFeatureNotice title="Fee management is locked" description="Premium teachers can manage fee structures, payment records, and outstanding balances here." /> : (
+                    <div className="space-y-12">
+                        <FeeStructureGenerator />
+                        <FeeManagement payments={payments} />
+                    </div>
+                ))}
 
-                        {activeTab === 'Question Bank' && (!isPremium ? <PremiumFeatureNotice title="Question Bank is locked" description="Premium teachers can curate questions, build collections, and use verified items in assessments." /> : <QuestionBankStudio />)}
+                {activeTab === 'Lead CRM' && (!isPremium ? <PremiumFeatureNotice title="Lead CRM is locked" description="Premium teachers can manage enquiries and follow up with prospective learners here." /> : (
+                    <LeadCRM leads={leads} teacherId={teacherId} />
+                ))}
 
-                        {activeTab === 'Study Materials' && (!isPremium ? <PremiumFeatureNotice title="Study materials are locked" description="Premium teachers can upload revision packs, videos, worksheets, and free samples for their learners." /> : (
-                            <div className="animate-in fade-in duration-300">
-                                <div className="flex justify-between items-center mb-8">
-                                    <div>
-                                        <h2 className="text-2xl font-black text-gray-900">Study Materials</h2>
-                                        <p className="text-gray-500 font-medium">Manage PDFs, Formulas, and Video links for your students.</p>
+                {activeTab === 'Reports & Export' && (!isPremium ? <PremiumFeatureNotice title="Reports and exports are locked" description="Premium teachers can review class trends and export their teaching reports here." /> : (
+                    <div className="space-y-8">
+                        <section aria-labelledby="report-figures" className={`${PANEL} p-5 sm:p-6`}>
+                            <h2 id="report-figures" className="sr-only">Report summary</h2>
+                            <dl className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+                                {[
+                                    { label: 'Total Students', value: totalStudents },
+                                    { label: 'Total Revenue', value: `₹${payments.filter((p: any) => p.status === 'PAID').reduce((acc: number, p: any) => acc + (p.amount || 0), 0).toLocaleString('en-IN')}` },
+                                    { label: 'Leads Converted', value: leads.filter((l: any) => l.status?.toUpperCase() === 'CONVERTED').length },
+                                    { label: 'Live Tests', value: liveTests },
+                                ].map((m) => (
+                                    <div key={m.label}>
+                                        <dt className="text-sm font-bold text-muted-ink">{m.label}</dt>
+                                        <dd className="mt-1 font-display text-2xl font-semibold tabular-nums text-foreground">{m.value}</dd>
                                     </div>
-                                    <button 
-                                        onClick={() => { setEditingMaterial(null); setMaterialModalOpen(true); }}
-                                        className="bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-indigo-700 transition flex items-center gap-2 shadow-sm"
+                                ))}
+                            </dl>
+                        </section>
+                        <ReportsExport
+                            stats={{ totalStudents, liveTests, activeNow, testAttempts: [], studentProgress: [] }}
+                            users={users}
+                            leads={leads}
+                            payments={payments}
+                        />
+                    </div>
+                ))}
+
+                {activeTab === 'System Features' && (!isPremium ? <PremiumFeatureNotice title="Class announcements are locked" description="Premium teachers can create classroom notices and manage their teaching tools here." /> : (
+                    <div className="grid gap-8 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                        <section aria-labelledby="notice-board">
+                            <h2 id="notice-board" className="font-display text-2xl font-semibold text-foreground">Notice & Announcement Board</h2>
+                            <p className="mb-5 mt-1 text-sm text-muted-ink">Post batch-specific announcements that appear prominently on your students&apos; dashboards.</p>
+
+                            <form
+                                onSubmit={async (e) => {
+                                    e.preventDefault();
+                                    if (!noticeBatchId) { toast.error('Please select a batch'); return; }
+                                    setIsPostingNotice(true);
+                                    try {
+                                        const res = await fetch('/api/teacher/notices', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ title: noticeTitle, content: noticeContent, batchId: noticeBatchId }),
+                                        });
+                                        if (!res.ok) throw new Error((await res.json()).error);
+                                        const newNotice = await res.json();
+                                        setNotices([newNotice, ...notices]);
+                                        setNoticeTitle('');
+                                        setNoticeContent('');
+                                        setNoticeBatchId('');
+                                        toast.success('Announcement posted successfully!');
+                                    } catch (err: any) {
+                                        toast.error(err.message || 'Failed to post notice');
+                                    } finally {
+                                        setIsPostingNotice(false);
+                                    }
+                                }}
+                                className={`${PANEL} space-y-4 p-5 sm:p-6`}
+                            >
+                                <h3 className="font-bold text-foreground">Create New Announcement</h3>
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-1">
+                                    <div>
+                                        <label htmlFor="notice-title" className={LABEL}>Title</label>
+                                        <input
+                                            id="notice-title"
+                                            required
+                                            type="text"
+                                            value={noticeTitle}
+                                            onChange={(e) => setNoticeTitle(e.target.value)}
+                                            placeholder="e.g. Class postponed to Saturday"
+                                            className="app-field"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="notice-batch" className={LABEL}>Target Batch</label>
+                                        <select
+                                            id="notice-batch"
+                                            required
+                                            value={noticeBatchId}
+                                            onChange={(e) => setNoticeBatchId(e.target.value)}
+                                            className="app-field"
+                                        >
+                                            <option value="">Select a batch...</option>
+                                            {batches.map((b: any) => (
+                                                <option key={b.id} value={b.id}>{b.course?.title || b.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label htmlFor="notice-message" className={LABEL}>Message</label>
+                                    <textarea
+                                        id="notice-message"
+                                        required
+                                        rows={3}
+                                        value={noticeContent}
+                                        onChange={(e) => setNoticeContent(e.target.value)}
+                                        placeholder="Write your announcement here..."
+                                        className="app-field resize-none py-2.5"
+                                    />
+                                </div>
+                                <div className="flex justify-end">
+                                    <button
+                                        type="submit"
+                                        disabled={isPostingNotice || !noticeTitle.trim() || !noticeContent.trim() || !noticeBatchId}
+                                        className="app-primary"
                                     >
-                                        <Plus className="w-5 h-5" /> Add Material
+                                        {isPostingNotice ? <><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> Posting...</> : <><Plus className="h-4 w-4" aria-hidden /> Post Announcement</>}
                                     </button>
                                 </div>
+                            </form>
+                        </section>
 
-                                {materials.length === 0 ? (
-                                    <div className="text-center py-24 border-2 border-dashed border-gray-100 rounded-3xl">
-                                        <Book className="w-16 h-16 text-gray-200 mx-auto mb-4" />
-                                        <p className="text-gray-500 font-medium italic">No materials uploaded yet. Start by adding your first PDF or Video link.</p>
-                                    </div>
-                                ) : (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                                        {materials.map((mat: any) => (
-                                            <div key={mat.id} className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-md transition group">
-                                                <div className="flex justify-between items-start mb-4">
-                                                    <div className={`p-3 rounded-xl ${mat.type === 'VIDEO' ? 'bg-red-50 text-red-600' : mat.type === 'PDF' ? 'bg-indigo-50 text-indigo-600' : 'bg-emerald-50 text-emerald-600'}`}>
-                                                        {mat.type === 'VIDEO' ? <Video className="w-6 h-6" /> : mat.type === 'PDF' ? <FileText className="w-6 h-6" /> : <LinkIcon className="w-6 h-6" />}
-                                                    </div>
-                                                    <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition">
-                                                        <button 
-                                                            onClick={() => { setEditingMaterial(mat); setMaterialModalOpen(true); }}
-                                                            className="p-2 text-gray-400 hover:text-indigo-600 transition"
-                                                        >
-                                                            <PenSquare className="w-4 h-4" />
-                                                        </button>
-                                                        <button 
-                                                            onClick={() => handleDeleteMaterial(mat.id)}
-                                                            className="p-2 text-gray-400 hover:text-red-600 transition"
-                                                        >
-                                                            <Trash2 className="w-4 h-4" />
-                                                        </button>
-                                                    </div>
+                        <section aria-labelledby="posted-notices">
+                            <h3 id="posted-notices" className="mb-4 font-display text-xl font-semibold text-foreground">Posted Announcements ({notices.length})</h3>
+                            {notices.length === 0 ? (
+                                <div className="dashboard-empty">
+                                    <Inbox className="mx-auto mb-3 h-8 w-8" aria-hidden />
+                                    <p className="font-bold">No announcements posted yet. Create your first one above.</p>
+                                </div>
+                            ) : (
+                                <ul className={`${PANEL} divide-y divide-border-subtle`}>
+                                    {notices.map((n: any) => (
+                                        <li key={n.id} className="flex items-start justify-between gap-4 px-5 py-4">
+                                            <div className="min-w-0 flex-1">
+                                                <div className="mb-1 flex flex-wrap items-center gap-2">
+                                                    <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-sm font-bold text-foreground">
+                                                        {n.batch?.name || 'All Batches'}
+                                                    </span>
+                                                    <span className="text-sm text-muted-ink" suppressHydrationWarning>
+                                                        {new Date(n.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                                    </span>
                                                 </div>
-                                                <h3 className="text-lg font-black text-gray-900 mb-1">{mat.title}</h3>
-                                                <p className="text-gray-500 text-sm line-clamp-2 mb-4 h-10">{mat.description || "No description provided."}</p>
-                                                <div className="flex flex-wrap gap-2 mb-6">
-                                                    <span className="bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider">{mat.class || "All Classes"}</span>
-                                                    <span className="bg-gray-100 text-gray-600 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider">{mat.subject || "General"}</span>
-                                                </div>
-                                                <a 
-                                                    href={mat.contentUrl} 
-                                                    target="_blank" 
-                                                    rel="noopener noreferrer"
-                                                    className="w-full inline-flex items-center justify-center gap-2 border-2 border-gray-900 text-gray-900 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-gray-900 hover:text-white transition"
-                                                >
-                                                    <Download className="w-4 h-4" /> View / Download
-                                                </a>
+                                                <h4 className="font-bold text-foreground">{n.title}</h4>
+                                                <p className="mt-1 line-clamp-2 text-sm text-muted-ink">{n.content}</p>
                                             </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-
-                        {activeTab === 'Fee Management' && (!isPremium ? <PremiumFeatureNotice title="Fee management is locked" description="Premium teachers can manage fee structures, payment records, and outstanding balances here." /> : (
-                            <div className="space-y-12">
-                                <FeeStructureGenerator />
-                                <FeeManagement payments={payments} />
-                            </div>
-                        ))}
-
-                        {activeTab === 'Lead CRM' && (!isPremium ? <PremiumFeatureNotice title="Lead CRM is locked" description="Premium teachers can manage enquiries and follow up with prospective learners here." /> : (
-                            <div className="animate-in fade-in duration-300">
-                                <LeadCRM leads={leads} teacherId={teacherId} />
-                            </div>
-                        ))}
-
-                        {activeTab === 'Reports & Export' && (!isPremium ? <PremiumFeatureNotice title="Reports and exports are locked" description="Premium teachers can review class trends and export their teaching reports here." /> : (
-                            <div className="animate-in fade-in duration-300">
-                                {/* Reports Summary Tiles */}
-                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                                    {[
-                                        { label: 'Total Students', value: totalStudents, icon: Users, color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'border-indigo-100' },
-                                        { label: 'Total Revenue', value: `₹${payments.filter((p: any) => p.status === 'PAID').reduce((acc: number, p: any) => acc + (p.amount || 0), 0).toLocaleString('en-IN')}`, icon: LineChart, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100' },
-                                        { label: 'Leads Converted', value: leads.filter((l: any) => l.status?.toUpperCase() === 'CONVERTED').length, icon: TrendingUp, color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-100' },
-                                        { label: 'Live Tests', value: liveTests, icon: FileText, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-100' },
-                                    ].map((m, i) => (
-                                        <div key={i} className={`bg-white p-5 rounded-2xl border ${m.border} shadow-sm flex items-center gap-4`}>
-                                            <div className={`p-2.5 ${m.bg} ${m.color} rounded-xl shrink-0`}>
-                                                <m.icon className="w-5 h-5" />
-                                            </div>
-                                            <div>
-                                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{m.label}</p>
-                                                <p className="text-xl font-black text-gray-900 leading-none mt-1">{m.value}</p>
-                                            </div>
-                                        </div>
+                                            <button
+                                                type="button"
+                                                aria-label={`Delete announcement ${n.title}`}
+                                                onClick={async () => {
+                                                    if (!confirm('Delete this announcement?')) return;
+                                                    try {
+                                                        await fetch(`/api/teacher/notices?id=${n.id}`, { method: 'DELETE' });
+                                                        setNotices(notices.filter((x: any) => x.id !== n.id));
+                                                        toast.success('Announcement deleted');
+                                                    } catch {
+                                                        toast.error('Failed to delete');
+                                                    }
+                                                }}
+                                                className={`${ICON_BTN} shrink-0 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-500/10 dark:hover:text-red-300`}
+                                            >
+                                                <Trash2 className="h-4 w-4" aria-hidden />
+                                            </button>
+                                        </li>
                                     ))}
-                                </div>
-                                <ReportsExport 
-                                    stats={{ totalStudents, liveTests, activeNow, testAttempts: [], studentProgress: [] }}
-                                    users={users}
-                                    leads={leads}
-                                    payments={payments}
-                                />
-                            </div>
-                        ))}
+                                </ul>
+                            )}
+                        </section>
+                    </div>
+                ))}
 
-                        {activeTab === 'System Features' && (!isPremium ? <PremiumFeatureNotice title="Class announcements are locked" description="Premium teachers can create classroom notices and manage their teaching tools here." /> : (
-                            <div className="animate-in fade-in duration-300 space-y-8">
-                                {/* Notice / Announcement Creator */}
-                                <div>
-                                    <h2 className="text-2xl font-black text-gray-900 tracking-tight mb-1">📢 Notice & Announcement Board</h2>
-                                    <p className="text-gray-500 text-sm font-medium mb-6">Post batch-specific announcements that appear prominently on your students' dashboards.</p>
-
-                                    {/* Notice form */}
-                                    <div className="bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-100 rounded-2xl p-6 mb-8">
-                                        <h3 className="text-lg font-black text-indigo-900 mb-4 flex items-center gap-2">
-                                            <span className="w-7 h-7 bg-indigo-100 rounded-lg flex items-center justify-center text-sm">✏️</span>
-                                            Create New Announcement
-                                        </h3>
-                                        <form
-                                            onSubmit={async (e) => {
-                                                e.preventDefault();
-                                                if (!noticeBatchId) { toast.error('Please select a batch'); return; }
-                                                setIsPostingNotice(true);
-                                                try {
-                                                    const res = await fetch('/api/teacher/notices', {
-                                                        method: 'POST',
-                                                        headers: { 'Content-Type': 'application/json' },
-                                                        body: JSON.stringify({ title: noticeTitle, content: noticeContent, batchId: noticeBatchId }),
-                                                    });
-                                                    if (!res.ok) throw new Error((await res.json()).error);
-                                                    const newNotice = await res.json();
-                                                    setNotices([newNotice, ...notices]);
-                                                    setNoticeTitle('');
-                                                    setNoticeContent('');
-                                                    setNoticeBatchId('');
-                                                    toast.success('Announcement posted successfully!');
-                                                } catch (err: any) {
-                                                    toast.error(err.message || 'Failed to post notice');
-                                                } finally {
-                                                    setIsPostingNotice(false);
-                                                }
-                                            }}
-                                            className="space-y-4"
-                                        >
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                <div>
-                                                    <label className="block text-xs font-black text-gray-600 uppercase tracking-widest mb-1.5">Title</label>
-                                                    <input
-                                                        required
-                                                        type="text"
-                                                        value={noticeTitle}
-                                                        onChange={(e) => setNoticeTitle(e.target.value)}
-                                                        placeholder="e.g. Class postponed to Saturday"
-                                                        className="w-full border border-indigo-200 rounded-xl p-3 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
-                                                    />
-                                                </div>
-                                                <div>
-                                                    <label className="block text-xs font-black text-gray-600 uppercase tracking-widest mb-1.5">Target Batch</label>
-                                                    <select
-                                                        required
-                                                        value={noticeBatchId}
-                                                        onChange={(e) => setNoticeBatchId(e.target.value)}
-                                                        className="w-full border border-indigo-200 rounded-xl p-3 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
-                                                    >
-                                                        <option value="">Select a batch...</option>
-                                                        {batches.map((b: any) => (
-                                                            <option key={b.id} value={b.id}>{b.course?.title || b.name}</option>
-                                                        ))}
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <label className="block text-xs font-black text-gray-600 uppercase tracking-widest mb-1.5">Message</label>
-                                                <textarea
-                                                    required
-                                                    rows={3}
-                                                    value={noticeContent}
-                                                    onChange={(e) => setNoticeContent(e.target.value)}
-                                                    placeholder="Write your announcement here..."
-                                                    className="w-full border border-indigo-200 rounded-xl p-3 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
-                                                />
-                                            </div>
-                                            <div className="flex justify-end">
-                                                <button
-                                                    type="submit"
-                                                    disabled={isPostingNotice || !noticeTitle.trim() || !noticeContent.trim() || !noticeBatchId}
-                                                    className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl transition shadow-lg shadow-indigo-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                >
-                                                    {isPostingNotice ? <><Loader2 className="w-4 h-4 animate-spin" /> Posting...</> : <><Plus className="w-4 h-4" /> Post Announcement</>}
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-
-                                    {/* Existing Notices */}
-                                    <h3 className="text-lg font-black text-gray-900 mb-4">📋 Posted Announcements ({notices.length})</h3>
-                                    {notices.length === 0 ? (
-                                        <div className="text-center py-16 border-2 border-dashed border-gray-100 rounded-2xl">
-                                            <p className="text-4xl mb-3">📭</p>
-                                            <p className="text-gray-400 font-medium">No announcements posted yet. Create your first one above.</p>
-                                        </div>
-                                    ) : (
-                                        <div className="space-y-3">
-                                            {notices.map((n: any) => (
-                                                <div key={n.id} className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm flex items-start justify-between gap-4 hover:shadow-md transition">
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className="flex items-center gap-2 mb-1">
-                                                            <span className="text-xs font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                                                                {n.batch?.name || 'All Batches'}
-                                                            </span>
-                                                            <span className="text-[10px] text-gray-400 font-medium" suppressHydrationWarning>
-                                                                {new Date(n.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                                                            </span>
-                                                        </div>
-                                                        <h4 className="font-black text-gray-900">{n.title}</h4>
-                                                        <p className="text-sm text-gray-500 mt-1 line-clamp-2">{n.content}</p>
-                                                    </div>
-                                                    <button
-                                                        onClick={async () => {
-                                                            if (!confirm('Delete this announcement?')) return;
-                                                            try {
-                                                                 await fetch(`/api/teacher/notices?id=${n.id}`, { method: 'DELETE' });
-                                                                 setNotices(notices.filter((x: any) => x.id !== n.id));
-                                                                 toast.success('Announcement deleted');
-                                                            } catch {
-                                                                 toast.error('Failed to delete');
-                                                            }
-                                                        }}
-                                                        className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition shrink-0"
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        ))}
-
-                        {activeTab === 'AI Training Content' && (!isPremium ? <PremiumFeatureNotice title="AI training content is locked" description="Premium teachers can manage the AI-assisted content workspace here." /> : (
-                            <div className="animate-in fade-in duration-300">
-                                <KnowledgeBasePage />
-                            </div>
-                        ))}
-                        </div>
-                </div>
+                {activeTab === 'AI Training Content' && (!isPremium ? <PremiumFeatureNotice title="AI training content is locked" description="Premium teachers can manage the AI-assisted content workspace here." /> : (
+                    <KnowledgeBasePage />
+                ))}
             </div>
 
             {/* Add Batch Right Drawer */}
             {isAddBatchModalOpen && (
                 <div className="fixed inset-0 z-50 flex justify-end">
-                    <div className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" onClick={() => setAddBatchModalOpen(false)}></div>
-                    <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-                        <div className="flex justify-between items-center p-6 border-b border-gray-100">
-                            <h2 className="text-xl font-bold text-gray-900">Create New Batch</h2>
-                            <button onClick={() => setAddBatchModalOpen(false)} className="text-gray-400 hover:text-gray-900 transition"><XCircle className="w-6 h-6" /></button>
+                    <div className="absolute inset-0 bg-slate-950/40" onClick={() => setAddBatchModalOpen(false)}></div>
+                    <div role="dialog" aria-modal="true" aria-labelledby="add-batch-title" className="relative flex h-full w-full max-w-md flex-col bg-surface shadow-2xl">
+                        <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
+                            <h2 id="add-batch-title" className="font-display text-xl font-semibold text-foreground">Create New Batch</h2>
+                            <button type="button" onClick={() => setAddBatchModalOpen(false)} className={ICON_BTN} aria-label="Close"><X className="h-5 w-5" aria-hidden /></button>
                         </div>
-                        <form onSubmit={handleAddBatch} className="flex flex-col flex-1">
-                            <div className="p-6 flex-1 overflow-y-auto">
-                                <p className="text-sm text-gray-500 mb-6">Set up a new batch space for your students. Fees are assigned individually later.</p>
+                        <form onSubmit={handleAddBatch} className="flex flex-1 flex-col">
+                            <div className="flex-1 overflow-y-auto p-6">
+                                <p className="mb-6 text-sm text-muted-ink">Set up a new batch space for your students. Fees are assigned individually later.</p>
                                 <div className="space-y-5">
                                     <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Batch Name</label>
-                                        <input required name="name" type="text" value={newCourseName} onChange={(e) => setNewCourseName(e.target.value)} placeholder="e.g. Target JEE 2026" className="w-full border-gray-300 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3 border outline-none" />
+                                        <label htmlFor="batch-name" className={LABEL}>Batch Name</label>
+                                        <input id="batch-name" required name="name" type="text" value={newCourseName} onChange={(e) => setNewCourseName(e.target.value)} placeholder="e.g. Target JEE 2026" className="app-field" />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Batch Code</label>
-                                        <input required name="code" type="text" value={newBatchCode} onChange={(e) => setNewBatchCode(e.target.value)} placeholder="e.g. JEE26" className="w-full border-gray-300 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3 border outline-none uppercase" />
+                                        <label htmlFor="batch-code" className={LABEL}>Batch Code</label>
+                                        <input id="batch-code" required name="code" type="text" value={newBatchCode} onChange={(e) => setNewBatchCode(e.target.value)} placeholder="e.g. JEE26" className="app-field uppercase" />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Batch Start Date</label>
-                                        <input required name="startDate" type="date" value={newBatchDate} onChange={(e) => setNewBatchDate(e.target.value)} className="w-full border-gray-300 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3 border outline-none text-gray-700" />
+                                        <label htmlFor="batch-start" className={LABEL}>Batch Start Date</label>
+                                        <input id="batch-start" required name="startDate" type="date" value={newBatchDate} onChange={(e) => setNewBatchDate(e.target.value)} className="app-field" />
                                     </div>
                                 </div>
                             </div>
-                            <div className="p-6 border-t border-gray-100 bg-gray-50 flex gap-3 justify-end">
-                                <button type="button" onClick={() => setAddBatchModalOpen(false)} className="px-5 py-2.5 rounded-xl text-gray-700 font-bold hover:bg-gray-200 transition">Cancel</button>
-                                <button type="submit" disabled={!newCourseName.trim() || !newBatchCode.trim() || !newBatchDate} className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition disabled:opacity-50 disabled:cursor-not-allowed">Generate Batch</button>
+                            <div className="flex justify-end gap-3 border-t border-border-subtle bg-surface-muted px-6 py-4">
+                                <button type="button" onClick={() => setAddBatchModalOpen(false)} className="app-secondary">Cancel</button>
+                                <button type="submit" disabled={!newCourseName.trim() || !newBatchCode.trim() || !newBatchDate} className="app-primary">Generate Batch</button>
                             </div>
                         </form>
                     </div>
@@ -785,55 +770,35 @@ export default function TeacherDashboardClient({
             {/* Material Modal (Drawer style) */}
             {isMaterialModalOpen && (
                 <div className="fixed inset-0 z-50 flex justify-end">
-                    <div className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm transition-opacity" onClick={() => { setMaterialModalOpen(false); setEditingMaterial(null); }}></div>
-                    <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-                        <div className="flex justify-between items-center p-6 border-b border-gray-100">
-                            <h2 className="text-xl font-bold text-gray-900">{editingMaterial ? 'Edit Material' : 'Add Study Material'}</h2>
-                            <button onClick={() => { setMaterialModalOpen(false); setEditingMaterial(null); }} className="text-gray-400 hover:text-gray-900 transition"><XCircle className="w-6 h-6" /></button>
+                    <div className="absolute inset-0 bg-slate-950/40" onClick={() => { setMaterialModalOpen(false); setEditingMaterial(null); }}></div>
+                    <div role="dialog" aria-modal="true" aria-labelledby="material-title" className="relative flex h-full w-full max-w-md flex-col bg-surface shadow-2xl">
+                        <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
+                            <h2 id="material-title" className="font-display text-xl font-semibold text-foreground">{editingMaterial ? 'Edit Material' : 'Add Study Material'}</h2>
+                            <button type="button" onClick={() => { setMaterialModalOpen(false); setEditingMaterial(null); }} className={ICON_BTN} aria-label="Close"><X className="h-5 w-5" aria-hidden /></button>
                         </div>
-                        <form onSubmit={handleMaterialSubmit} className="flex flex-col flex-1">
-                            <div className="p-6 flex-1 overflow-y-auto">
+                        <form onSubmit={handleMaterialSubmit} className="flex flex-1 flex-col">
+                            <div className="flex-1 overflow-y-auto p-6">
                                 <div className="space-y-5">
                                     <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Title</label>
-                                        <input 
-                                            required name="title" type="text" 
-                                            defaultValue={editingMaterial?.title}
-                                            placeholder="e.g. Limit Formulas PDF" 
-                                            className="w-full border-gray-300 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3 border outline-none" 
-                                        />
+                                        <label htmlFor="material-name" className={LABEL}>Title</label>
+                                        <input id="material-name" required name="title" type="text" defaultValue={editingMaterial?.title} placeholder="e.g. Limit Formulas PDF" className="app-field" />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Description</label>
-                                        <textarea 
-                                            name="description"
-                                            defaultValue={editingMaterial?.description}
-                                            placeholder="Brief overview of the material..." 
-                                            className="w-full border-gray-300 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3 border outline-none h-24"
-                                        />
+                                        <label htmlFor="material-description" className={LABEL}>Description</label>
+                                        <textarea id="material-description" name="description" defaultValue={editingMaterial?.description} placeholder="Brief overview of the material..." className="app-field h-24 py-2.5" />
                                     </div>
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-sm font-bold text-gray-700 mb-2">Type</label>
-                                            <select 
-                                                name="type" 
-                                                required 
-                                                defaultValue={editingMaterial?.type || 'PDF'}
-                                                className="w-full border-gray-300 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3 border outline-none bg-white"
-                                            >
+                                            <label htmlFor="material-type" className={LABEL}>Type</label>
+                                            <select id="material-type" name="type" required defaultValue={editingMaterial?.type || 'PDF'} className="app-field">
                                                 <option value="PDF">PDF Document</option>
                                                 <option value="VIDEO">Video Link</option>
                                                 <option value="LINK">External Link</option>
                                             </select>
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-bold text-gray-700 mb-2">Class (Target Grade)</label>
-                                            <select 
-                                                name="class" 
-                                                required 
-                                                defaultValue={editingMaterial?.class || ''}
-                                                className="w-full border-gray-300 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3 border outline-none bg-white"
-                                            >
+                                            <label htmlFor="material-class" className={LABEL}>Class (Target Grade)</label>
+                                            <select id="material-class" name="class" required defaultValue={editingMaterial?.class || ''} className="app-field">
                                                 <option value="">Select Class...</option>
                                                 <option value="Class 12">Class 12</option>
                                                 <option value="Class 11">Class 11</option>
@@ -843,38 +808,22 @@ export default function TeacherDashboardClient({
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Content URL</label>
-                                        <input 
-                                            required name="contentUrl" type="url" 
-                                            defaultValue={editingMaterial?.contentUrl}
-                                            placeholder="https://drive.google.com/... or https://youtube.com/..." 
-                                            className="w-full border-gray-300 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3 border outline-none" 
-                                        />
+                                        <label htmlFor="material-url" className={LABEL}>Content URL</label>
+                                        <input id="material-url" required name="contentUrl" type="url" defaultValue={editingMaterial?.contentUrl} placeholder="https://drive.google.com/... or https://youtube.com/..." className="app-field" />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-2">Subject</label>
-                                        <input 
-                                            name="subject" type="text" 
-                                            defaultValue={editingMaterial?.subject}
-                                            placeholder="e.g. Mathematics" 
-                                            className="w-full border-gray-300 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-indigo-500 p-3 border outline-none" 
-                                        />
+                                        <label htmlFor="material-subject" className={LABEL}>Subject</label>
+                                        <input id="material-subject" name="subject" type="text" defaultValue={editingMaterial?.subject} placeholder="e.g. Mathematics" className="app-field" />
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        <input 
-                                            type="checkbox" 
-                                            name="isFree" 
-                                            value="true" 
-                                            defaultChecked={editingMaterial?.isFree}
-                                            className="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                                        />
-                                        <label className="text-sm font-bold text-gray-700">Make this material FREE for all classes</label>
-                                    </div>
+                                    <label className="flex min-h-11 items-center gap-3 text-sm font-bold text-foreground">
+                                        <input type="checkbox" name="isFree" value="true" defaultChecked={editingMaterial?.isFree} className="h-5 w-5 rounded border-border-subtle accent-[var(--brand)]" />
+                                        Make this material FREE for all classes
+                                    </label>
                                 </div>
                             </div>
-                            <div className="p-6 border-t border-gray-100 bg-gray-50 flex gap-3 justify-end">
-                                <button type="button" onClick={() => { setMaterialModalOpen(false); setEditingMaterial(null); }} className="px-5 py-2.5 rounded-xl text-gray-700 font-bold hover:bg-gray-200 transition">Cancel</button>
-                                <button type="submit" className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-600/20">
+                            <div className="flex justify-end gap-3 border-t border-border-subtle bg-surface-muted px-6 py-4">
+                                <button type="button" onClick={() => { setMaterialModalOpen(false); setEditingMaterial(null); }} className="app-secondary">Cancel</button>
+                                <button type="submit" className="app-primary">
                                     {editingMaterial ? 'Update Material' : 'Publish Material'}
                                 </button>
                             </div>
@@ -885,3 +834,15 @@ export default function TeacherDashboardClient({
         </div>
     );
 }
+
+// One panel recipe, one table head, one icon button: the teacher workspace's shared pieces.
+const PANEL = 'rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]';
+const TH = 'px-4 py-3 text-left text-sm font-bold text-muted-ink';
+const LABEL = 'mb-1.5 block text-sm font-bold text-foreground';
+const ICON_BTN = 'inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted-ink transition-colors duration-[var(--dur-micro)] hover:bg-surface-muted hover:text-foreground active:bg-border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const SMALL_BTN = 'inline-flex min-h-10 items-center rounded-xl border border-border-subtle bg-surface px-3 text-sm font-bold transition-colors duration-[var(--dur-micro)] hover:bg-surface-muted active:bg-border-subtle disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const TEXT_BTN = 'rounded-md px-1 text-sm font-bold text-brand underline-offset-4 transition-colors duration-[var(--dur-micro)] hover:underline active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const statusLabel = (status?: string) => {
+    const value = status || 'ACTIVE';
+    return value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' ');
+};

@@ -116,9 +116,9 @@ export default function RevisionReviewClient({ bookId }: { bookId: string }) {
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
-      <Link href="/admin/question-bank/books" className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400"><ArrowLeft className="h-4 w-4" /> Book Library</Link>
+      <Link href="/admin/question-bank/books" className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><ArrowLeft className="h-4 w-4" /> Book Library</Link>
       <div>
-        <h1 className="font-display text-2xl font-black text-slate-900 dark:text-white">Revision content{book ? ` · ${book.title}` : ''}</h1>
+        <h1 className="font-display text-3xl font-semibold text-foreground">Revision content{book ? `: ${book.title}` : ''}</h1>
         <p className="mt-1 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
           Definitions, theorem statements, formulas and properties copied from each chapter, for students&apos; revision sheets and flashcards. The text is copied from the book&apos;s pages, never written for it, and each item is checked against its source page. Students only see what you approve.
         </p>
@@ -127,7 +127,7 @@ export default function RevisionReviewClient({ bookId }: { bookId: string }) {
       {message && <p className={`rounded-xl border p-3 text-sm font-semibold ${message.kind === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{message.text}</p>}
 
       {loading ? (
-        <div className="flex h-32 items-center justify-center text-sm text-slate-400"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading…</div>
+        <div className="flex h-32 items-center justify-center text-sm text-slate-400"><Loader2 className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> Loading…</div>
       ) : chapters.length === 0 ? (
         <p className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500">This book has no chapters with page ranges yet. Detect and confirm its chapter manifest first.</p>
       ) : (
@@ -135,10 +135,10 @@ export default function RevisionReviewClient({ bookId }: { bookId: string }) {
           <ul className="h-fit divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-surface">
             {chapters.map((c) => (
               <li key={c.id}>
-                <button type="button" onClick={() => { setChapterId(c.id); setView('DRAFT'); setMessage(null); }} className={`w-full px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-white/5 ${c.id === chapterId ? 'bg-indigo-50 dark:bg-brand/10' : ''}`}>
+                <button type="button" onClick={() => { setChapterId(c.id); setView('DRAFT'); setMessage(null); }} className={`w-full px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-white/5 ${c.id === chapterId ? 'bg-indigo-50 dark:bg-brand/10' : ''} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                   <p className="text-sm font-black text-slate-900 dark:text-white">{c.chapterNumber ? `${c.chapterNumber}. ` : ''}{c.name}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">pages {c.startPage}–{c.endPage}</p>
-                  <p className="mt-1 flex gap-3 text-[11px] font-bold tabular-nums">
+                  <p className="mt-0.5 text-xs text-slate-400">pages {c.startPage} to {c.endPage}</p>
+                  <p className="mt-1 flex gap-3 text-xs font-bold tabular-nums">
                     <span className="text-emerald-700">{c.counts.APPROVED} approved</span>
                     {c.counts.DRAFT > 0 && <span className="text-amber-700">{c.counts.DRAFT} to review</span>}
                   </p>
@@ -154,12 +154,12 @@ export default function RevisionReviewClient({ bookId }: { bookId: string }) {
               <>
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="mr-auto font-display text-lg font-black text-slate-900 dark:text-white">{chapter.name}</h2>
-                  <button type="button" disabled={busy !== null} onClick={() => void extract()} className={`${button} border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100`}>
-                    {busy === 'extract' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Find revision content
+                  <button type="button" disabled={busy !== null} onClick={() => void extract()} className={`${button} border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50`}>
+                    {busy === 'extract' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Sparkles className="h-4 w-4" />} Find revision content
                   </button>
                   {chapter.counts.DRAFT > 0 && (
-                    <button type="button" disabled={busy !== null} onClick={() => void approveExact()} className={`${button} border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100`}>
-                      {busy === 'approve' ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Approve exact matches
+                    <button type="button" disabled={busy !== null} onClick={() => void approveExact()} className={`${button} border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50`}>
+                      {busy === 'approve' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <CheckCircle2 className="h-4 w-4" />} Approve exact matches
                     </button>
                   )}
                 </div>
@@ -167,7 +167,7 @@ export default function RevisionReviewClient({ bookId }: { bookId: string }) {
 
                 <div className="flex gap-2">
                   {(['DRAFT', 'APPROVED'] as const).map((v) => (
-                    <button key={v} type="button" onClick={() => setView(v)} className={`rounded-lg px-3 py-1.5 text-xs font-bold ${view === v ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                    <button key={v} type="button" onClick={() => setView(v)} className={`rounded-lg px-3 py-1.5 text-xs font-bold ${view === v ? 'bg-foreground text-background' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                       {v === 'DRAFT' ? `To review (${chapter.counts.DRAFT})` : `Approved (${chapter.counts.APPROVED})`}
                     </button>
                   ))}
@@ -185,12 +185,12 @@ export default function RevisionReviewClient({ bookId }: { bookId: string }) {
                   return (
                     <article key={item.id} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/10 dark:bg-surface">
                       <div className="flex flex-wrap items-center gap-2">
-                        <select aria-label="Kind" value={kind} onChange={(e) => setEdits({ ...edits, [item.id]: { ...edit, kind: e.target.value as RevisionKind } })} className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold">
+                        <select aria-label="Kind" value={kind} onChange={(e) => setEdits({ ...edits, [item.id]: { ...edit, kind: e.target.value as RevisionKind } })} className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                           {REVISION_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
                         </select>
                         <input aria-label="Title" value={title} onChange={(e) => setEdits({ ...edits, [item.id]: { ...edit, title: e.target.value } })} className="min-w-[12rem] flex-1 rounded-lg border border-slate-200 px-2 py-1 text-sm font-bold" />
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${tier.className}`}>{item.tier !== 'EXACT' && <AlertTriangle className="h-3 w-3" />}{tier.label}</span>
-                        <Link href={`/admin/question-bank/books/${bookId}/source?page=${item.sourcePage}`} target="_blank" className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline"><BookOpen className="h-3 w-3" /> page {item.sourcePage}</Link>
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${tier.className}`}>{item.tier !== 'EXACT' && <AlertTriangle className="h-3 w-3" />}{tier.label}</span>
+                        <Link href={`/admin/question-bank/books/${bookId}/source?page=${item.sourcePage}`} target="_blank" className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><BookOpen className="h-3 w-3" /> page {item.sourcePage}</Link>
                       </div>
                       <div className="grid gap-3 md:grid-cols-2">
                         <textarea aria-label="Text" value={text} rows={5} onChange={(e) => setEdits({ ...edits, [item.id]: { ...edit, body: e.target.value } })} className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs" />
@@ -198,9 +198,9 @@ export default function RevisionReviewClient({ bookId }: { bookId: string }) {
                       </div>
                       {item.reviewNotes && item.status === 'DRAFT' && <p className="text-xs font-semibold text-amber-700">{item.reviewNotes}</p>}
                       <div className="flex flex-wrap gap-2">
-                        {dirty && <button type="button" disabled={busy !== null} onClick={() => void update(item, { ...edit }, 'save')} className={`${button} border-slate-300 bg-white text-slate-700`}><Save className="h-4 w-4" /> Save changes</button>}
-                        {item.status !== 'APPROVED' && <button type="button" disabled={busy !== null} onClick={() => void update(item, { ...edit, status: 'APPROVED' }, 'approve')} className={`${button} border-emerald-300 bg-emerald-50 text-emerald-800`}><CheckCircle2 className="h-4 w-4" /> Approve{dirty ? ' with changes' : ''}</button>}
-                        <button type="button" disabled={busy !== null} onClick={() => void update(item, { status: 'ARCHIVED' }, 'archive')} className={`${button} border-slate-200 bg-white text-slate-500`}><Archive className="h-4 w-4" /> Archive</button>
+                        {dirty && <button type="button" disabled={busy !== null} onClick={() => void update(item, { ...edit }, 'save')} className={`${button} border-slate-300 bg-white text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50`}><Save className="h-4 w-4" /> Save changes</button>}
+                        {item.status !== 'APPROVED' && <button type="button" disabled={busy !== null} onClick={() => void update(item, { ...edit, status: 'APPROVED' }, 'approve')} className={`${button} border-emerald-300 bg-emerald-50 text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50`}><CheckCircle2 className="h-4 w-4" /> Approve{dirty ? ' with changes' : ''}</button>}
+                        <button type="button" disabled={busy !== null} onClick={() => void update(item, { status: 'ARCHIVED' }, 'archive')} className={`${button} border-slate-200 bg-white text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50`}><Archive className="h-4 w-4" /> Archive</button>
                       </div>
                     </article>
                   );

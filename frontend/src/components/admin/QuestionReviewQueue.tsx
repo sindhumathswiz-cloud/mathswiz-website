@@ -105,21 +105,21 @@ export function QuestionReviewQueue({ initialQuestions = [] }: { initialQuestion
   if (loading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600 dark:text-brand" />
+        <Loader2 className="w-8 h-8 animate-spin text-indigo-600 dark:text-brand motion-reduce:animate-none" />
         <span className="ml-3 text-gray-500 font-medium dark:text-slate-400">Loading review queue...</span>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
+    <div className="space-y-8 animate-in fade-in duration-300 motion-reduce:animate-none">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-display text-2xl font-bold text-gray-900 dark:text-white">Question Review Queue</h2>
           <p className="text-sm text-gray-500 mt-1 dark:text-slate-400">Review and approve questions submitted by teachers.</p>
         </div>
-        <button onClick={fetchQuestions} className="flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-lg font-bold text-sm hover:bg-gray-200 dark:bg-white/5">
+        <button onClick={fetchQuestions} className="flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-lg font-bold text-sm hover:bg-gray-200 dark:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
           <Clock className="w-4 h-4" /> Refresh
         </button>
       </div>
@@ -131,7 +131,7 @@ export function QuestionReviewQueue({ initialQuestions = [] }: { initialQuestion
             <Clock className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Pending Review</p>
+            <p className="text-xs font-black text-gray-400 dark:text-slate-500">Pending Review</p>
             <p className="text-2xl font-black text-gray-900 dark:text-white">{questions.length}</p>
           </div>
         </div>
@@ -140,7 +140,7 @@ export function QuestionReviewQueue({ initialQuestions = [] }: { initialQuestion
             <CheckCircle className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Approved Today</p>
+            <p className="text-xs font-black text-gray-400 dark:text-slate-500">Approved Today</p>
             <p className="text-2xl font-black text-gray-900 dark:text-white">{stats.today}</p>
           </div>
         </div>
@@ -149,7 +149,7 @@ export function QuestionReviewQueue({ initialQuestions = [] }: { initialQuestion
             <User className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Contributing Teachers</p>
+            <p className="text-xs font-black text-gray-400 dark:text-slate-500">Contributing Teachers</p>
             <p className="text-2xl font-black text-gray-900 dark:text-white">{new Set(questions.map(q => `${q.createdBy?.firstName}-${q.createdBy?.lastName}`)).size}</p>
           </div>
         </div>
@@ -177,7 +177,7 @@ export function QuestionReviewQueue({ initialQuestions = [] }: { initialQuestion
 
       {/* Question List */}
       {filtered.length === 0 ? (
-        <div className="bg-white p-12 rounded-xl border text-center dark:bg-surface">
+        <div className="bg-white p-12 rounded-xl border text-center dark:bg-surface border-border-subtle">
           <CheckCircle className="w-16 h-16 text-emerald-300 mx-auto mb-4" />
           <h3 className="font-display text-lg font-bold text-gray-700 dark:text-slate-300">Review queue is empty!</h3>
           <p className="text-gray-500 mt-1 dark:text-slate-400">No teacher questions pending approval.</p>
@@ -200,20 +200,20 @@ export function QuestionReviewQueue({ initialQuestions = [] }: { initialQuestion
                       <MathRenderer content={q.content} />
                     </p>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                         q.difficulty === 'HARD' ? 'bg-red-100 text-red-700' :
                         q.difficulty === 'MEDIUM' ? 'bg-amber-100 text-amber-700' :
                         'bg-emerald-100 text-emerald-700'
                       }`}>{q.difficulty}</span>
-                      <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-[10px] font-bold dark:bg-white/5 dark:text-slate-400">{q.subject}</span>
-                      <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-[10px] font-bold dark:bg-white/5 dark:text-slate-400">{q.class}</span>
+                      <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs font-bold dark:bg-white/5 dark:text-slate-400">{q.subject}</span>
+                      <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs font-bold dark:bg-white/5 dark:text-slate-400">{q.class}</span>
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="text-right">
                     <p className="text-xs font-bold text-gray-700 dark:text-slate-300">{q.createdBy?.firstName} {q.createdBy?.lastName}</p>
-                    <p className="text-[10px] text-gray-400 dark:text-slate-500">{new Date(q.createdAt).toLocaleDateString()}</p>
+                    <p className="text-xs text-gray-400 dark:text-slate-500">{new Date(q.createdAt).toLocaleDateString()}</p>
                   </div>
                   {expandedId === q.id ? <ChevronUp className="w-5 h-5 text-gray-400 dark:text-slate-500" /> : <ChevronDown className="w-5 h-5 text-gray-400 dark:text-slate-500" />}
                 </div>
@@ -224,7 +224,7 @@ export function QuestionReviewQueue({ initialQuestions = [] }: { initialQuestion
                 <div className="p-6 bg-gray-50 border-t border-gray-200 space-y-6 dark:border-white/10 dark:bg-surface-muted">
                   {/* Question Display */}
                   <div className="bg-white p-6 rounded-xl border border-gray-200 dark:bg-surface dark:border-white/10">
-                    <h4 className="font-display text-sm font-black text-gray-500 uppercase tracking-widest mb-3 dark:text-slate-400">Question</h4>
+                    <h4 className="font-display text-sm font-black text-gray-500 mb-3 dark:text-slate-400">Question</h4>
                     <div className="prose max-w-none text-gray-900 text-lg mb-6 dark:text-white">
                       <MathRenderer content={q.content} />
                     </div>
@@ -249,7 +249,7 @@ export function QuestionReviewQueue({ initialQuestions = [] }: { initialQuestion
                   {/* Review Actions */}
                   <div className="flex flex-wrap gap-4 items-end">
                     <div className="flex-1">
-                      <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1 dark:text-slate-400">Review Notes (optional)</label>
+                      <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Review Notes (optional)</label>
                       <textarea
                         value={reviewNotes[q.id] || ''}
                         onChange={(e) => setReviewNotes(prev => ({ ...prev, [q.id]: e.target.value }))}
@@ -261,17 +261,17 @@ export function QuestionReviewQueue({ initialQuestions = [] }: { initialQuestion
                       <button
                         onClick={() => handleReview(q.id, 'REJECT')}
                         disabled={processingId === q.id}
-                        className="px-6 py-3 bg-red-100 text-red-700 rounded-xl font-bold hover:bg-red-200 disabled:opacity-50 flex items-center gap-2 dark:text-red-400 dark:bg-red-500/10"
+                        className="px-6 py-3 bg-red-100 text-red-700 rounded-xl font-bold hover:bg-red-200 disabled:opacity-50 flex items-center gap-2 dark:text-red-400 dark:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                       >
-                        {processingId === q.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-5 h-5" />}
+                        {processingId === q.id ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <XCircle className="w-5 h-5" />}
                         Reject
                       </button>
                       <button
                         onClick={() => handleReview(q.id, 'APPROVE')}
                         disabled={processingId === q.id}
-                        className="px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 disabled:opacity-50 flex items-center gap-2"
+                        className="px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 disabled:opacity-50 flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                       >
-                        {processingId === q.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-5 h-5" />}
+                        {processingId === q.id ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <CheckCircle className="w-5 h-5" />}
                         Approve & Publish
                       </button>
                     </div>

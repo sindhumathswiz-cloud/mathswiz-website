@@ -120,7 +120,7 @@ export default function PageSnipTool({
           onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
           className="w-16 rounded-lg border border-gray-200 px-2 py-1 text-sm text-center"
         />
-        <button type="button" onClick={() => goToPage(page + 1)} className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:bg-gray-50">
+        <button type="button" onClick={() => goToPage(page + 1)} className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
           <ChevronRight className="h-4 w-4" />
         </button>
         <span className="text-xs text-gray-400">Drag a box over the text/math to snip, then extract it.</span>
@@ -159,16 +159,16 @@ export default function PageSnipTool({
         type="button"
         onClick={() => void snip()}
         disabled={!selection || selection.w < 5 || selection.h < 5 || snipping}
-        className="inline-flex w-fit items-center gap-2 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+        className="app-secondary w-fit"
       >
-        {snipping ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Crop className="h-3.5 w-3.5" />} Snip &amp; Extract
+        {snipping ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <Crop className="h-3.5 w-3.5" />} Snip &amp; Extract
       </button>
 
       {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
 
       {snipText !== null && (
         <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
-          <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-indigo-500">Extracted</p>
+          <p className="mb-1 text-xs font-black text-indigo-500">Extracted</p>
           <pre className="mb-2 whitespace-pre-wrap break-words font-mono text-xs text-gray-700">{snipText || '(nothing recognized in that region)'}</pre>
           {snipText && (
             <div className="mb-3 rounded-lg bg-white p-2 text-sm">
@@ -177,10 +177,10 @@ export default function PageSnipTool({
           )}
           {snipText && (
             <div className="flex gap-2">
-              <button type="button" onClick={() => onInsert(snipText, 'content')} className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100">
+              <button type="button" onClick={() => onInsert(snipText, 'content')} className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                 Insert into Question
               </button>
-              <button type="button" onClick={() => onInsert(snipText, 'explanation')} className="rounded-lg border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-800 hover:bg-blue-100">
+              <button type="button" onClick={() => onInsert(snipText, 'explanation')} className="rounded-lg border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-800 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                 Insert into Solution
               </button>
             </div>

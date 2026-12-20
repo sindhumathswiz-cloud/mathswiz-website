@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import {
     FileText,
-    Download,
     Calendar,
     Filter,
     BarChart3,
@@ -221,17 +220,17 @@ export const ReportsExport = ({ stats, users, leads, payments }: ReportsExportPr
                 <div className="lg:col-span-1 space-y-6">
                     <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-6 dark:bg-surface dark:border-white/10">
                         <div className="space-y-4">
-                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] dark:text-slate-500">Select Data Entity</label>
+                            <label className="block text-sm font-bold text-muted-ink">Select Data Entity</label>
                             <div className="grid grid-cols-1 gap-2">
                                 {['Financials', 'User Registrations', 'Lead CRM'].map(item => (
                                     <button 
                                         key={item}
                                         onClick={() => setEntity(item)}
-                                        className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-all duration-200 font-bold text-sm ${
+                                        className={`flex items-center justify-between px-4 py-3 rounded-xl border transition-[background-color,border-color,color] duration-[var(--dur-micro)] font-bold text-sm ${
                                             entity === item 
                                             ? 'bg-indigo-50 border-indigo-200 text-indigo-700 ring-2 ring-indigo-50' 
                                             : 'bg-white border-gray-100 text-gray-600 hover:bg-gray-50'
-                                        }`}
+                                        } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                                     >
                                         {item}
                                         {entity === item && <CheckCircle2 className="w-4 h-4" />}
@@ -241,7 +240,7 @@ export const ReportsExport = ({ stats, users, leads, payments }: ReportsExportPr
                         </div>
 
                         <div className="space-y-4">
-                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] dark:text-slate-500">Granular Filter</label>
+                            <label className="block text-sm font-bold text-muted-ink">Granular Filter</label>
                             <select className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-sm transition dark:border-white/10 dark:bg-surface-muted">
                                 <option>All Data</option>
                                 {entity === 'Financials' && (
@@ -269,17 +268,17 @@ export const ReportsExport = ({ stats, users, leads, payments }: ReportsExportPr
                         </div>
 
                         <div className="space-y-4">
-                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] dark:text-slate-500">Reporting Period</label>
+                            <label className="block text-sm font-bold text-muted-ink">Reporting Period</label>
                             <div className="grid grid-cols-2 gap-2">
                                 {['Last 7 Days', 'Last 30 Days', 'This Month', 'Custom'].map(period => (
                                     <button 
                                         key={period}
                                         onClick={() => setDateRange(period)}
-                                        className={`px-3 py-2 rounded-lg border text-xs font-bold transition-all ${
+                                        className={`px-3 py-2 rounded-lg border text-xs font-bold transition-[background-color,border-color,color] duration-[var(--dur-micro)] ${
                                             dateRange === period 
                                             ? 'bg-gray-900 text-white border-gray-900' 
                                             : 'bg-white text-gray-600 border-gray-100 hover:bg-gray-50'
-                                        }`}
+                                        } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                                     >
                                         {period}
                                     </button>
@@ -292,16 +291,16 @@ export const ReportsExport = ({ stats, users, leads, payments }: ReportsExportPr
                                 <button 
                                     onClick={() => handleExport('CSV')}
                                     disabled={isGenerating}
-                                    className="w-full flex items-center justify-center gap-2 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-indigo-100 dark:shadow-none disabled:opacity-50"
+                                    className="app-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                    <Sheet className="w-4 h-4" /> Download CSV Data
+                                    <Sheet className="w-4 h-4" aria-hidden="true" /> Download CSV Data
                                 </button>
                                 <button 
                                     onClick={() => handleExport('PDF')}
                                     disabled={isGenerating}
-                                    className="w-full flex items-center justify-center gap-2 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 font-bold py-3 rounded-xl transition shadow-sm disabled:opacity-50 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted"
+                                    className="app-secondary w-full disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                    <FileText className="w-4 h-4 text-red-500" /> Export Professional PDF
+                                    <FileText className="w-4 h-4" aria-hidden="true" /> Export Professional PDF
                                 </button>
                             </div>
                         </div>
@@ -310,28 +309,22 @@ export const ReportsExport = ({ stats, users, leads, payments }: ReportsExportPr
 
                 {/* Right: Preview/Insights */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-indigo-900 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl shadow-indigo-200">
-                        <div className="relative z-10">
-                            <div className="flex items-center gap-2 text-indigo-300 mb-4">
-                                <BarChart3 className="w-5 h-5" />
-                                <span className="text-[10px] font-black uppercase tracking-widest">Intelligence Preview</span>
+                    <div className="today-hero">
+                        <div>
+                            <div className="flex items-center gap-2 text-slate-300 mb-3">
+                                <BarChart3 className="w-5 h-5" aria-hidden="true" />
+                                <span className="text-sm font-bold">Intelligence preview</span>
                             </div>
                             <h3 className="font-display text-3xl font-black mb-2">{entity} Executive Summary</h3>
-                            <p className="text-indigo-200 font-medium text-sm max-w-md">Real counts from the currently loaded {entity.toLowerCase()} records (reporting period filter: {dateRange.toLowerCase()}, not yet applied server-side).</p>
+                            <p className="text-slate-300 text-base leading-7 max-w-xl">Real counts from the currently loaded {entity.toLowerCase()} records (reporting period filter: {dateRange.toLowerCase()}, not yet applied server-side).</p>
 
                             <div className="grid grid-cols-3 gap-6 mt-8">
                                 {summary.tiles.map((tile) => (
-                                    <div key={tile.label} className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10">
-                                        <p className="text-[10px] font-black text-indigo-300 uppercase mb-1">{tile.label}</p>
-                                        <p className="text-2xl font-black">{tile.value}</p>
+                                    <div key={tile.label} className="border-t border-white/15 pt-3">
+                                        <p className="text-sm font-bold text-slate-300 mb-1">{tile.label}</p>
+                                        <p className="font-display text-2xl font-semibold tabular-nums">{tile.value}</p>
                                     </div>
                                 ))}
-                            </div>
-                        </div>
-                        <div className="absolute -bottom-10 -right-10 w-64 h-64 bg-indigo-500 rounded-full blur-[100px] opacity-20"></div>
-                        <div className="absolute top-0 right-0 p-8">
-                            <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center">
-                                <Download className="w-6 h-6 text-white animate-bounce" />
                             </div>
                         </div>
                     </div>
@@ -345,7 +338,7 @@ export const ReportsExport = ({ stats, users, leads, payments }: ReportsExportPr
 
                         {summary.breakdown.length === 0 ? (
                             <div className="h-32 w-full bg-gray-50 rounded-2xl border border-dashed border-gray-200 flex items-center justify-center dark:border-white/10 dark:bg-surface-muted">
-                                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest dark:text-slate-500">No records loaded for {entity}</p>
+                                <p className="text-sm text-muted-ink">No records loaded for {entity}</p>
                             </div>
                         ) : (
                             <div className="space-y-3">
@@ -365,4 +358,4 @@ export const ReportsExport = ({ stats, users, leads, payments }: ReportsExportPr
             </div>
         </div>
     );
-};
+};`}`

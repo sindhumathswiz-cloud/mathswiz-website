@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, BookX, Loader2, Pin, RotateCcw, Trash2 } from 'lucide-react';
+import { BookX, Pin, RotateCcw, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import MathRenderer from '@/components/MathRenderer';
 import QuestionFigures from '@/components/QuestionFigures';
 import { readJsonResponse } from '@/lib/http-json';
+import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG, TEXT_LINK } from '../_components/screen';
 
 type Entry = {
   questionId: string;
@@ -67,69 +68,67 @@ export default function MistakesNotebookClient() {
   const dueCount = entries.filter((e) => e.dueAt && new Date(e.dueAt).getTime() <= Date.now()).length;
 
   return (
-    <main className="min-h-screen bg-slate-50 dark:bg-background p-6 md:p-10">
-      <div className="mx-auto max-w-4xl">
-        <Link href="/student/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-indigo-700 dark:text-brand">
-          <ArrowLeft className="h-4 w-4" />Student dashboard
-        </Link>
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <BookX className="h-9 w-9 text-indigo-600 dark:text-brand" />
-            <div>
-              <h1 className="font-display text-3xl font-black text-slate-900 dark:text-white">My Mistakes</h1>
-              <p className="text-slate-600 dark:text-slate-400">Questions you got wrong, and questions you pinned for review.</p>
-            </div>
-          </div>
-          {dueCount > 0 && (
-            <Link href="/student/practice?mode=mistakes" className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 dark:bg-accent-warm px-5 py-3 text-sm font-black text-white shadow-lg shadow-amber-200 dark:shadow-none hover:bg-amber-600 transition-colors">
-              <RotateCcw className="h-4 w-4" />Review {dueCount} due now
-            </Link>
-          )}
-        </div>
+    <Screen width="max-w-4xl">
+      <ScreenHeader
+        title="My Mistakes"
+        description="Questions you got wrong, and questions you pinned for review."
+        back={{ href: '/student/dashboard', label: 'Student dashboard' }}
+        actions={dueCount > 0 && (
+          <Link href="/student/practice?mode=mistakes" className="app-primary">
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />Review {dueCount} due now
+          </Link>
+        )}
+      />
 
         {loading ? (
-          <Loader2 className="mx-auto my-20 h-8 w-8 animate-spin text-indigo-600 dark:text-brand" />
+          <RowsSkeleton rows={4} label="Loading your mistakes" />
         ) : entries.length === 0 ? (
-          <div className="rounded-3xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-16 text-center font-bold text-slate-600 dark:text-slate-400">
-            Nothing here yet — wrong answers land here automatically, and you can pin any question from Practice Arena.
-          </div>
+          <EmptyState
+            icon={BookX}
+            title="Nothing here yet"
+            detail="Wrong answers land here automatically, and you can pin any question from Practice Arena."
+            action={<Link href="/student/practice" className="app-secondary">Practice Arena</Link>}
+          />
         ) : (
-          <div className="space-y-4">
-            {entries.map((entry) => (
-              <div key={entry.questionId} data-testid={`mistake-${entry.questionId}`} className="rounded-2xl border dark:border-white/10 bg-white dark:bg-surface p-5">
-                <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-wide">
+          <ul className={`${PANEL} divide-y divide-border-subtle`}>
+            {entries.map((entry) => {
+              const due = Boolean(entry.dueAt && new Date(entry.dueAt).getTime() <= Date.now());
+              return (
+              <li key={entry.questionId} data-testid={`mistake-${entry.questionId}`} className="px-5 py-5 sm:px-6">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
                   {(entry.source === 'auto' || entry.source === 'both') && (
-                    <span className={`rounded-full px-2.5 py-1 ${entry.dueAt && new Date(entry.dueAt).getTime() <= Date.now() ? 'bg-amber-100 text-amber-700 dark:bg-accent-warm/10 dark:text-accent-warm' : 'bg-slate-100 text-slate-500 dark:bg-white/5 dark:text-slate-400'}`}>
-                      {dueLabel(entry.dueAt)} · missed {entry.missCount}×
-                    </span>
+                    <>
+                      {entry.dueAt && <span className={due ? 'inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' : TAG}>{dueLabel(entry.dueAt)}</span>}
+                      <span className={TAG}>missed {entry.missCount}×</span>
+                    </>
                   )}
                   {(entry.source === 'flagged' || entry.source === 'both') && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 dark:bg-brand/10 px-2.5 py-1 text-indigo-700 dark:text-brand"><Pin className="h-3 w-3" />pinned</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-foreground px-2.5 py-1 text-xs font-bold text-background"><Pin className="h-3 w-3" aria-hidden="true" />pinned</span>
                   )}
-                  {entry.question.topic && <span className="rounded-full bg-slate-100 dark:bg-white/5 px-2.5 py-1 text-slate-500 dark:text-slate-400">{entry.question.topic}</span>}
+                  {entry.question.topic && <span className={TAG}>{entry.question.topic}</span>}
                 </div>
-                <div className="mb-3 text-sm text-slate-800 dark:text-slate-200"><MathRenderer content={entry.question.content} /><QuestionFigures questionId={entry.questionId} /></div>
-                {entry.note && <p className="mb-3 text-xs italic text-slate-500 dark:text-slate-400">"{entry.note}"</p>}
-                <div className="flex items-center gap-3">
-                  <Link href={`/student/practice?mode=mistakes${entry.question.topic ? `&topic=${encodeURIComponent(entry.question.topic)}` : ''}`} className="text-xs font-black text-indigo-700 dark:text-brand hover:underline">
-                    Practice this →
+                <div className="text-foreground"><MathRenderer content={entry.question.content} /><QuestionFigures questionId={entry.questionId} /></div>
+                {entry.note && <p className="mt-2 text-sm text-muted-ink">Your note: {entry.note}</p>}
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
+                  <Link href={`/student/practice?mode=mistakes${entry.question.topic ? `&topic=${encodeURIComponent(entry.question.topic)}` : ''}`} className={`inline-flex min-h-10 items-center text-sm ${TEXT_LINK}`}>
+                    Practice this
                   </Link>
                   {entry.flaggedEntryId && (
                     <button
                       type="button"
                       onClick={() => remove(entry.flaggedEntryId!)}
                       disabled={removingId === entry.flaggedEntryId}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline disabled:opacity-50"
+                      className="inline-flex min-h-10 items-center gap-1 rounded-full text-sm font-bold text-rose-600 underline-offset-4 transition-colors duration-[var(--dur-micro)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:text-rose-800 disabled:opacity-50 dark:text-rose-400"
                     >
-                      <Trash2 className="h-3 w-3" />Remove from notebook
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />Remove from notebook
                     </button>
                   )}
                 </div>
-              </div>
-            ))}
-          </div>
+              </li>
+              );
+            })}
+          </ul>
         )}
-      </div>
-    </main>
+    </Screen>
   );
 }

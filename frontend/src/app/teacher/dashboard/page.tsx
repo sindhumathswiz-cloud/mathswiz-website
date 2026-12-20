@@ -25,19 +25,17 @@ export default async function TeacherDashboard() {
 
     if ((session?.user as any)?.accountStatus === 'PENDING') {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center p-8">
-                <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center animate-in fade-in zoom-in duration-300">
-                    <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-6 text-amber-600">
-                        <Lock className="w-8 h-8" />
-                    </div>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-3">Pending Approval</h1>
-                    <p className="text-gray-500 mb-6">
+            <div className="flex min-h-full items-center justify-center p-6 sm:p-10">
+                <section aria-labelledby="pending-title" className="w-full max-w-md rounded-3xl border border-border-subtle bg-surface p-8 shadow-[var(--shadow-card)]">
+                    <Lock className="mb-5 h-7 w-7 text-amber-700 dark:text-amber-300" aria-hidden />
+                    <h1 id="pending-title" className="mb-3 font-display text-2xl font-semibold text-foreground">Pending Approval</h1>
+                    <p className="mb-6 text-muted-ink">
                         Your teacher account is currently under review by an administrator. You will gain access to the dashboard and study materials once approved.
                     </p>
-                    <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 text-sm text-gray-600">
+                    <p className="border-t border-border-subtle pt-4 text-sm text-muted-ink">
                         If you have been waiting for more than 48 hours, please contact support.
-                    </div>
-                </div>
+                    </p>
+                </section>
             </div>
         );
     }
@@ -200,7 +198,7 @@ export default async function TeacherDashboard() {
             isPremium={isPremium}
         />;
     } catch (error) {
-        console.error("🔥 CRITICAL Dashboard Fetch Error:", error);
+        console.error("CRITICAL Dashboard Fetch Error:", error);
         return <TeacherDashboardClient 
             initialBatches={[]} 
             initialPendingEnrollments={[]} 

@@ -31,7 +31,7 @@ type TeacherActivity = {
 function SectionCard({ icon: Icon, title, children }: { icon: any; title: string; children: React.ReactNode }) {
     return (
         <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm dark:bg-surface dark:border-white/10">
-            <h3 className="font-display text-sm font-black text-gray-900 uppercase tracking-wide mb-4 flex items-center gap-2 dark:text-white">
+            <h3 className="font-display text-sm font-black text-gray-900 mb-4 flex items-center gap-2 dark:text-white">
                 <Icon className="w-4 h-4 text-indigo-600 dark:text-brand" /> {title}
             </h3>
             {children}
@@ -61,7 +61,7 @@ export function AdminReportingPanel() {
     if (loading) {
         return (
             <div className="flex items-center justify-center py-16">
-                <Loader2 className="w-6 h-6 animate-spin text-indigo-600 dark:text-brand" />
+                <Loader2 className="w-6 h-6 animate-spin text-indigo-600 dark:text-brand motion-reduce:animate-none" />
             </div>
         );
     }
@@ -80,7 +80,7 @@ export function AdminReportingPanel() {
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="text-left text-[10px] font-black text-gray-400 uppercase tracking-wide border-b border-gray-100 dark:border-white/10 dark:text-slate-500">
+                                <tr className="text-left text-xs font-black text-gray-400 border-b border-gray-100 dark:border-white/10 dark:text-slate-500">
                                     <th className="py-2 pr-4">Book</th>
                                     <th className="py-2 pr-4">Class</th>
                                     <th className="py-2 pr-4">Exercises</th>
@@ -114,7 +114,7 @@ export function AdminReportingPanel() {
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="text-left text-[10px] font-black text-gray-400 uppercase tracking-wide border-b border-gray-100 dark:border-white/10 dark:text-slate-500">
+                                <tr className="text-left text-xs font-black text-gray-400 border-b border-gray-100 dark:border-white/10 dark:text-slate-500">
                                     <th className="py-2 pr-4">Batch</th>
                                     <th className="py-2 pr-4">Teacher</th>
                                     <th className="py-2 pr-4">Students</th>
@@ -145,15 +145,15 @@ export function AdminReportingPanel() {
                     <div className="space-y-4">
                         <div className="grid grid-cols-3 gap-4">
                             <div className="bg-gray-50 rounded-xl p-4 dark:bg-surface-muted">
-                                <p className="text-[10px] font-black text-gray-400 uppercase dark:text-slate-500">Flagged</p>
+                                <p className="text-xs font-black text-gray-400 dark:text-slate-500">Flagged</p>
                                 <p className="text-xl font-black text-gray-900 dark:text-white">{contentQuality.stats.flaggedPercent}%</p>
                             </div>
                             <div className="bg-gray-50 rounded-xl p-4 dark:bg-surface-muted">
-                                <p className="text-[10px] font-black text-gray-400 uppercase dark:text-slate-500">Open Pool Scored</p>
+                                <p className="text-xs font-black text-gray-400 dark:text-slate-500">Open Pool Scored</p>
                                 <p className="text-xl font-black text-gray-900 dark:text-white">{contentQuality.stats.riskPoolSize}{contentQuality.stats.riskPoolCapped ? '+' : ''}</p>
                             </div>
                             <div className="bg-gray-50 rounded-xl p-4 dark:bg-surface-muted">
-                                <p className="text-[10px] font-black text-gray-400 uppercase dark:text-slate-500">Total Questions</p>
+                                <p className="text-xs font-black text-gray-400 dark:text-slate-500">Total Questions</p>
                                 <p className="text-xl font-black text-gray-900 dark:text-white">{contentQuality.stats.total}</p>
                             </div>
                         </div>
@@ -161,7 +161,7 @@ export function AdminReportingPanel() {
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm">
                                     <thead>
-                                        <tr className="text-left text-[10px] font-black text-gray-400 uppercase tracking-wide border-b border-gray-100 dark:border-white/10 dark:text-slate-500">
+                                        <tr className="text-left text-xs font-black text-gray-400 border-b border-gray-100 dark:border-white/10 dark:text-slate-500">
                                             <th className="py-2 pr-4">Book</th>
                                             <th className="py-2 pr-4">Blocked</th>
                                             <th className="py-2">Avg Score</th>
@@ -190,7 +190,7 @@ export function AdminReportingPanel() {
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="text-left text-[10px] font-black text-gray-400 uppercase tracking-wide border-b border-gray-100 dark:border-white/10 dark:text-slate-500">
+                                <tr className="text-left text-xs font-black text-gray-400 border-b border-gray-100 dark:border-white/10 dark:text-slate-500">
                                     <th className="py-2 pr-4">Teacher</th>
                                     <th className="py-2">Total Actions</th>
                                 </tr>

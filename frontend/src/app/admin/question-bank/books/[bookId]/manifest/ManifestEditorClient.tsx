@@ -352,7 +352,7 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
         kind: 'info',
         text: data.tocFound
           ? `Proposed ${data.proposal.chapters.length} chapters from the table of contents (book→PDF offset +${data.pageOffset}). Check the offset and every range, then confirm chapters one at a time. Nothing is saved until you press Save draft; reload to discard it.`
-          : `No table of contents found — proposed ${data.proposal.chapters.length} chapters from running headers. Review carefully. Nothing is saved until you press Save draft; reload to discard it.`,
+          : `No table of contents found. Proposed ${data.proposal.chapters.length} chapters from running headers. Review carefully. Nothing is saved until you press Save draft; reload to discard it.`,
       });
     } catch (e) {
       setMessage({ kind: 'error', text: e instanceof Error ? e.message : 'Auto-detect failed' });
@@ -423,7 +423,7 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
     const start = toInt(chapter.startPage);
     const end = toInt(chapter.endPage);
     if (!runId || start == null || end == null) return;
-    if (force && !confirm(`Re-run OCR + extraction on every page of "${chapter.name}" (${start}–${end})? Already-extracted pages are reprocessed; duplicate questions are skipped.`)) return;
+    if (force && !confirm(`Re-run OCR + extraction on every page of "${chapter.name}" (pages ${start} to ${end})? Already-extracted pages are reprocessed; duplicate questions are skipped.`)) return;
     setBusy(`extract-${index}`);
     setMessage(null);
     let cursor = start;
@@ -433,7 +433,7 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
     const emptySectionPages = new Set<number>();
     try {
       for (;;) {
-        setExtractProgress((p) => ({ ...p, [index]: `pages ${cursor}–${end}… ${saved} saved` }));
+        setExtractProgress((p) => ({ ...p, [index]: `pages ${cursor} to ${end}… ${saved} saved` }));
         const res = await fetch(`/api/admin/books/${bookId}/ingestions/${runId}/extract-questions`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ startPage: cursor, endPage: end, batchSize: 5, force }),
@@ -450,28 +450,28 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
         if (cursor > end) break;
       }
       if (saved === 0 && failures === 0 && !force && alreadyExtracted > 0) {
-        setExtractProgress((p) => ({ ...p, [index]: `${alreadyExtracted} pages already extracted · ${chapter.questionsInRange} questions` }));
+        setExtractProgress((p) => ({ ...p, [index]: `${alreadyExtracted} pages already extracted, ${chapter.questionsInRange} questions` }));
         setMessage({ kind: 'info', text: `${chapter.name}: all ${alreadyExtracted} pages were already extracted earlier (${chapter.questionsInRange} questions in this range). Use "Re-extract" to reprocess them under the manifest, or "Re-file existing questions" to move them into this chapter.` });
       } else {
         const emptyList = [...emptySectionPages].sort((a, b) => a - b);
         let verifyText = '';
         if (saved > 0) {
-          setExtractProgress((p) => ({ ...p, [index]: `extracted ${saved} — verifying…` }));
+          setExtractProgress((p) => ({ ...p, [index]: `extracted ${saved}, verifying…` }));
           const { approved, flagged, errored } = await autoVerifyAndApprove();
           verifyText = approved || flagged || errored
             ? ` ${approved} auto-approved (independently re-derived and confirmed correct), ${flagged} flagged for review${errored ? `, ${errored} pending retry (provider limit)` : ''}.`
             : '';
         }
-        setExtractProgress((p) => ({ ...p, [index]: `done — ${saved} saved${failures ? `, ${failures} page failures` : ''}` }));
+        setExtractProgress((p) => ({ ...p, [index]: `done: ${saved} saved${failures ? `, ${failures} page failures` : ''}` }));
         setMessage({
           kind: emptyList.length ? 'info' : 'success',
           text: `${chapter.name}: extracted ${saved} question${saved === 1 ? '' : 's'}${failures ? ` (${failures} page failures)` : ''}.`
             + verifyText
-            + (emptyList.length ? ` ${emptyList.length} page${emptyList.length === 1 ? '' : 's'} inside a question section produced no questions — check ${emptyList.slice(0, 12).join(', ')}${emptyList.length > 12 ? '…' : ''} (OCR gap, or the section range needs trimming).` : ''),
+            + (emptyList.length ? ` ${emptyList.length} page${emptyList.length === 1 ? '' : 's'} inside a question section produced no questions. Check ${emptyList.slice(0, 12).join(', ')}${emptyList.length > 12 ? '…' : ''} (OCR gap, or the section range needs trimming).` : ''),
         });
       }
     } catch (e) {
-      setExtractProgress((p) => ({ ...p, [index]: `stopped — ${saved} saved` }));
+      setExtractProgress((p) => ({ ...p, [index]: `stopped: ${saved} saved` }));
       setMessage({ kind: 'error', text: `${chapter.name}: ${e instanceof Error ? e.message : 'extraction failed'}. The questions from every page finished before the break are saved as drafts and stay listed here after a reload; use "Continue extraction" to carry on from the next page.` });
     } finally {
       setBusy(null);
@@ -484,12 +484,12 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
     const b = toInt(end) ?? a;
     if (!runId || a == null || b == null) return;
     setPreviewLoading(true);
-    setPreview({ range: `${a}–${b}`, pages: [] });
+    setPreview({ range: `${a} to ${b}`, pages: [] });
     try {
       const res = await fetch(`/api/admin/books/${bookId}/ingestions/${runId}/pages?start=${a}&end=${b}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not load pages');
-      setPreview({ range: `${a}–${b}`, pages: data.pages ?? [] });
+      setPreview({ range: `${a} to ${b}`, pages: data.pages ?? [] });
     } catch (e) {
       setMessage({ kind: 'error', text: e instanceof Error ? e.message : 'Could not load pages' });
       setPreview(null);
@@ -518,21 +518,21 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      <Link href="/admin/question-bank/books" className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-brand">
+      <Link href="/admin/question-bank/books" className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
         <ArrowLeft className="h-4 w-4" /> Book Ingestion Library
       </Link>
 
       <header className="mb-5">
-        <h1 className="font-display text-2xl font-black text-slate-900 dark:text-white">Chapter manifest</h1>
+        <h1 className="font-display text-3xl font-semibold text-foreground">Chapter manifest</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          {book ? <>{book.title} · {book.className}</> : 'Loading…'}{totalPages ? <> · {totalPages} pages</> : null}
+          {book ? <>{book.title}, {book.className}</> : 'Loading…'}{totalPages ? <>, {totalPages} pages</> : null}
         </p>
         <p className="mt-1 text-xs font-bold text-slate-400 dark:text-slate-500">
-          {chapters.length === 0 ? 'No chapters yet — run Auto-detect.' : `${confirmedCount} of ${chapters.length} chapters confirmed`}
+          {chapters.length === 0 ? 'No chapters yet. Run Auto-detect.' : `${confirmedCount} of ${chapters.length} chapters confirmed`}
         </p>
         <p data-testid="manifest-autosave" role="status" className={`mt-1 text-xs font-bold ${autosave.state === 'failed' ? 'text-rose-600 dark:text-rose-400' : autosave.state === 'paused' ? 'text-amber-700 dark:text-amber-400' : 'text-slate-400 dark:text-slate-500'}`}>
           {autosave.state === 'saving' ? 'Saving…'
-            : autosave.state === 'pending' ? 'Unsaved changes — saving in a moment…'
+            : autosave.state === 'pending' ? 'Unsaved changes, saving in a moment…'
             : autosave.state === 'failed' ? `Not saved yet: ${autosave.detail}. Your changes are kept in this browser and saved as soon as they can be.`
             : autosave.state === 'paused' ? 'Auto-detected chapters are not saved until you press Save draft.'
             : autosave.detail ? `All changes saved at ${autosave.detail}` : 'Changes are saved as you type.'}
@@ -540,35 +540,35 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
       </header>
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <button onClick={() => void autoDetect()} disabled={anyBusy} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet px-4 py-2.5 text-sm font-black text-white disabled:opacity-60">
-          {busy === 'detect' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Auto-detect
+        <button onClick={() => void autoDetect()} disabled={anyBusy} className="app-secondary">
+          {busy === 'detect' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Sparkles className="h-4 w-4" />} Auto-detect
         </button>
         <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 dark:bg-surface dark:border-white/10 dark:text-slate-300">
           Book page → PDF offset
           <input inputMode="numeric" value={pageOffset} onChange={(e) => setPageOffset(e.target.value)} className="w-14 rounded-lg border border-slate-200 px-2 py-1 text-sm dark:border-white/10" />
-          <button onClick={reapplyOffset} disabled={anyBusy} className="inline-flex items-center gap-1 text-xs font-black text-indigo-600 disabled:opacity-50 dark:text-brand"><RefreshCw className="h-3.5 w-3.5" /> Re-apply</button>
+          <button onClick={reapplyOffset} disabled={anyBusy} className="inline-flex items-center gap-1 text-xs font-black text-indigo-600 disabled:opacity-50 dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><RefreshCw className="h-3.5 w-3.5" /> Re-apply</button>
         </label>
-        <button onClick={addChapter} disabled={anyBusy} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
+        <button onClick={addChapter} disabled={anyBusy} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
           <Plus className="h-4 w-4" /> Add chapter
         </button>
-        <button onClick={() => void save(chapters, 'Draft saved.')} disabled={anyBusy || chapters.length === 0} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
-          {busy === 'save' ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Save draft
+        <button onClick={() => void save(chapters, 'Draft saved.')} disabled={anyBusy || chapters.length === 0} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+          {busy === 'save' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : null} Save draft
         </button>
-        <button onClick={() => void save(chapters.map((c) => ({ ...c, confirmed: true })), 'All chapters confirmed.')} disabled={anyBusy || chapters.length === 0} className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-black text-emerald-800 disabled:opacity-60 dark:bg-emerald-500/10">
+        <button onClick={() => void save(chapters.map((c) => ({ ...c, confirmed: true })), 'All chapters confirmed.')} disabled={anyBusy || chapters.length === 0} className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-black text-emerald-800 disabled:opacity-60 dark:bg-emerald-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
           <CheckCircle2 className="h-4 w-4" /> Confirm all
         </button>
-        <button onClick={() => void refile()} disabled={anyBusy || confirmedCount === 0} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
-          {busy === 'refile' ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Re-file existing questions
+        <button onClick={() => void refile()} disabled={anyBusy || confirmedCount === 0} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+          {busy === 'refile' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : null} Re-file existing questions
         </button>
         {chapters.some(fullyExtracted) && (
           <button onClick={() => rememberCollapsed(new Set([...collapsed, ...chapters.filter(fullyExtracted).map(rowKey)]))}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
             <ChevronRight className="h-4 w-4" /> Minimise extracted chapters
           </button>
         )}
         {collapsed.size > 0 && (
           <button onClick={() => rememberCollapsed(new Set())}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
             <ChevronDown className="h-4 w-4" /> Expand all
           </button>
         )}
@@ -583,7 +583,7 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>
+        <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> Loading…</div>
       ) : (
         <div className="space-y-5">
           {chapters.map((chapter, ci) => {
@@ -592,17 +592,17 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
             <section key={chapter.key} data-testid={`manifest-chapter-${ci}`} className={`rounded-2xl border bg-white dark:bg-surface p-5 ${chapter.confirmed ? 'border-emerald-300 dark:border-emerald-500/30' : 'border-slate-200 dark:border-white/10'}`}>
               {isCollapsed ? (
                 <button type="button" onClick={() => toggleCollapsed(chapter)} aria-expanded={false}
-                  className="flex w-full items-center gap-2 text-left">
+                  className="flex w-full items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                   <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
                   <span className="text-sm font-black text-slate-900 dark:text-white">{chapter.chapterNumber ? `${chapter.chapterNumber}. ` : ''}{chapter.name || 'Untitled chapter'}</span>
                   <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                    PDF pp. {chapter.startPage || '?'}–{chapter.endPage || '?'} · {chapter.sections.length} section{chapter.sections.length === 1 ? '' : 's'}
+                    PDF pp. {chapter.startPage || '?'} to {chapter.endPage || '?'}, {chapter.sections.length} section{chapter.sections.length === 1 ? '' : 's'}
                   </span>
                 </button>
               ) : (
               <div className="flex items-start gap-2">
               <button type="button" onClick={() => toggleCollapsed(chapter)} aria-expanded aria-label={`Minimise ${chapter.name || 'this chapter'}`} title="Minimise"
-                className="mt-6 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/5 dark:hover:text-slate-200">
+                className="mt-6 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/5 dark:hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                 <ChevronDown className="h-4 w-4" />
               </button>
               <div className="flex flex-1 flex-wrap items-end gap-3">
@@ -612,21 +612,21 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
                 <Field label="Printed pp." width="w-24">
                   <div className="flex items-center gap-1">
                     <input inputMode="numeric" value={chapter.printedStartPage} onChange={(e) => patchChapter(ci, { printedStartPage: e.target.value })} className="w-11 rounded-lg border border-slate-200 px-1.5 py-1.5 text-sm dark:border-white/10" />
-                    <span className="text-slate-400 dark:text-slate-500">–</span>
+                    <span className="text-slate-400 dark:text-slate-500">to</span>
                     <input inputMode="numeric" value={chapter.printedEndPage} onChange={(e) => patchChapter(ci, { printedEndPage: e.target.value })} className="w-11 rounded-lg border border-slate-200 px-1.5 py-1.5 text-sm dark:border-white/10" />
                   </div>
                 </Field>
                 <PageRange label="PDF pages" startValue={chapter.startPage} endValue={chapter.endPage}
                   onStart={(v) => patchChapter(ci, { startPage: v })} onEnd={(v) => patchChapter(ci, { endPage: v })}
                   onView={() => void viewPages(chapter.startPage, chapter.endPage)} />
-                <button onClick={() => removeChapter(ci)} className="mb-1 rounded-lg border border-slate-200 p-2 text-slate-400 hover:border-rose-200 hover:text-rose-600 dark:border-white/10 dark:text-slate-500 hover:dark:text-rose-400 hover:dark:border-rose-500/20" aria-label="Remove chapter"><Trash2 className="h-4 w-4" /></button>
+                <button onClick={() => removeChapter(ci)} className="mb-1 rounded-lg border border-slate-200 p-2 text-slate-400 hover:border-rose-200 hover:text-rose-600 dark:border-white/10 dark:text-slate-500 hover:dark:text-rose-400 hover:dark:border-rose-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80" aria-label="Remove chapter"><Trash2 className="h-4 w-4" /></button>
               </div>
               </div>
               )}
 
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <button onClick={() => void toggleChapterConfirm(ci)} disabled={anyBusy}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black disabled:opacity-50 ${chapter.confirmed ? 'bg-emerald-600 text-white' : 'border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'}`}>
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black disabled:opacity-50 ${chapter.confirmed ? 'bg-emerald-600 text-white' : 'border border-slate-300 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                   {chapter.confirmed ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
                   {chapter.confirmed ? 'Confirmed' : 'Confirm chapter'}
                 </button>
@@ -636,28 +636,28 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
                 {chapter.extraction && (chapter.extraction.done > 0 || chapter.extraction.drafts > 0) && (
                   <span data-testid={`extraction-progress-${ci}`} className="inline-flex items-center rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-700 dark:bg-brand/10 dark:text-brand" title="Saved on the server: shown again after a reload">
                     {chapter.extraction.done} of {chapter.extraction.pages} pages extracted
-                    {chapter.extraction.failed > 0 && ` · ${chapter.extraction.failed} failed`}
-                    {` · ${chapter.extraction.drafts} draft${chapter.extraction.drafts === 1 ? '' : 's'} saved`}
+                    {chapter.extraction.failed > 0 && `, ${chapter.extraction.failed} failed`}
+                    {`, ${chapter.extraction.drafts} draft${chapter.extraction.drafts === 1 ? '' : 's'} saved`}
                   </span>
                 )}
                 {chapter.confirmed && (
                   <>
                     <button onClick={() => void extractChapter(ci)} disabled={anyBusy}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-700 disabled:opacity-50 dark:text-brand dark:bg-brand/10">
-                      {busy === `extract-${ci}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-black text-indigo-700 disabled:opacity-50 dark:text-brand dark:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+                      {busy === `extract-${ci}` ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <Play className="h-3.5 w-3.5" />}
                       {chapter.extraction && chapter.extraction.done > 0 && chapter.extraction.nextPage != null
                         ? `Continue extraction from page ${chapter.extraction.nextPage} (${chapter.extraction.pages - chapter.extraction.done} left)`
                         : 'Extract this chapter'}
                     </button>
                     <button onClick={() => void extractChapter(ci, true)} disabled={anyBusy}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-black text-slate-600 hover:bg-slate-50 disabled:opacity-50 dark:bg-surface dark:border-white/10 dark:text-slate-400 hover:dark:bg-surface-muted">
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-black text-slate-600 hover:bg-slate-50 disabled:opacity-50 dark:bg-surface dark:border-white/10 dark:text-slate-400 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                       Re-extract (force)
                     </button>
                   </>
                 )}
                 {chapter.extraction && chapter.extraction.drafts > 0 && chapter.startPage && (
                   <Link href={`/admin/question-bank/books/${bookId}/read?page=${chapter.startPage}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-black text-indigo-700 hover:bg-indigo-50 dark:text-brand dark:hover:bg-white/5">
+                    className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-black text-indigo-700 hover:bg-indigo-50 dark:text-brand dark:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                     <BookOpen className="h-3.5 w-3.5" /> Review the drafts beside the pages
                   </Link>
                 )}
@@ -671,20 +671,20 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
                     <div className="flex flex-wrap items-end gap-3">
                       <Field label="Section type" width="w-44">
                         <select value={section.sectionType} onChange={(e) => patchSection(ci, si, { sectionType: e.target.value })} className={inputCls}>
-                          {SECTION_TYPES.map((t) => <option key={t} value={t}>{t || '— none —'}</option>)}
+                          {SECTION_TYPES.map((t) => <option key={t} value={t}>{t || 'None'}</option>)}
                         </select>
                       </Field>
                       <Field label="Heading / title" width="flex-1 min-w-40"><input value={section.title} onChange={(e) => patchSection(ci, si, { title: e.target.value })} className={inputCls} /></Field>
                       <PageRange label="Question pages" startValue={section.startPage} endValue={section.endPage}
                         onStart={(v) => patchSection(ci, si, { startPage: v })} onEnd={(v) => patchSection(ci, si, { endPage: v })}
                         onView={() => void viewPages(section.startPage, section.endPage)} />
-                      <button onClick={() => removeSection(ci, si)} className="mb-1 rounded-lg border border-slate-200 p-2 text-slate-400 hover:border-rose-200 hover:text-rose-600 dark:border-white/10 dark:text-slate-500 hover:dark:text-rose-400 hover:dark:border-rose-500/20" aria-label="Remove section"><Trash2 className="h-4 w-4" /></button>
+                      <button onClick={() => removeSection(ci, si)} className="mb-1 rounded-lg border border-slate-200 p-2 text-slate-400 hover:border-rose-200 hover:text-rose-600 dark:border-white/10 dark:text-slate-500 hover:dark:text-rose-400 hover:dark:border-rose-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80" aria-label="Remove section"><Trash2 className="h-4 w-4" /></button>
                     </div>
 
                     <div className="mt-3 space-y-2">
                       <label className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400">
                         <input type="checkbox" checked={section.noAnswers} onChange={(e) => patchSection(ci, si, { noAnswers: e.target.checked })} />
-                        Practice exercise — no answers anywhere
+                        Practice exercise, no answers anywhere
                       </label>
                       <div className={section.noAnswers ? 'pointer-events-none opacity-40' : ''}>
                         <label className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400">
@@ -701,7 +701,7 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
                               <RangeMini startV={section.answerKeyStartPage} endV={section.answerKeyEndPage}
                                 onStart={(v) => patchSection(ci, si, { answerKeyStartPage: v })} onEnd={(v) => patchSection(ci, si, { answerKeyEndPage: v })}
                                 onView={() => void viewPages(section.answerKeyStartPage, section.answerKeyEndPage)} />
-                              <select value={section.answerKeyCoverage} onChange={(e) => patchSection(ci, si, { answerKeyCoverage: e.target.value })} className="rounded-lg border border-slate-200 px-1.5 py-1 text-xs dark:border-white/10">
+                              <select value={section.answerKeyCoverage} onChange={(e) => patchSection(ci, si, { answerKeyCoverage: e.target.value })} className="rounded-lg border border-slate-200 px-1.5 py-1 text-xs dark:border-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                                 <option value="ALL">covers all</option>
                                 <option value="SELECTED">selected only</option>
                               </select>
@@ -718,7 +718,7 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
                               <RangeMini startV={section.solutionsStartPage} endV={section.solutionsEndPage}
                                 onStart={(v) => patchSection(ci, si, { solutionsStartPage: v })} onEnd={(v) => patchSection(ci, si, { solutionsEndPage: v })}
                                 onView={() => void viewPages(section.solutionsStartPage, section.solutionsEndPage)} />
-                              <select value={section.solutionCoverage} onChange={(e) => patchSection(ci, si, { solutionCoverage: e.target.value })} className="rounded-lg border border-slate-200 px-1.5 py-1 text-xs dark:border-white/10">
+                              <select value={section.solutionCoverage} onChange={(e) => patchSection(ci, si, { solutionCoverage: e.target.value })} className="rounded-lg border border-slate-200 px-1.5 py-1 text-xs dark:border-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                                 <option value="ALL">all solutions</option>
                                 <option value="SELECTED">selected only</option>
                                 <option value="HINTS">hints only</option>
@@ -730,7 +730,7 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
                     </div>
                   </div>
                 ))}
-                <button onClick={() => addSection(ci)} className="inline-flex items-center gap-1.5 text-xs font-black text-indigo-600 dark:text-brand"><Plus className="h-3.5 w-3.5" /> Add section</button>
+                <button onClick={() => addSection(ci)} className="inline-flex items-center gap-1.5 text-xs font-black text-indigo-600 dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><Plus className="h-3.5 w-3.5" /> Add section</button>
               </div>
               )}
             </section>
@@ -742,16 +742,16 @@ export default function ManifestEditorClient({ bookId }: { bookId: string }) {
       {preview && (
         <aside className="fixed inset-y-0 right-0 z-40 w-full max-w-lg overflow-y-auto border-l border-slate-200 bg-white p-5 shadow-2xl dark:bg-surface dark:border-white/10">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-sm font-black text-slate-900 dark:text-white">OCR text · pages {preview.range}</h2>
-            <button onClick={() => setPreview(null)} className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500 hover:dark:text-slate-300" aria-label="Close"><X className="h-5 w-5" /></button>
+            <h2 className="font-display text-sm font-black text-slate-900 dark:text-white">OCR text, pages {preview.range}</h2>
+            <button onClick={() => setPreview(null)} className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:text-slate-500 hover:dark:text-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80" aria-label="Close"><X className="h-5 w-5" /></button>
           </div>
           {previewLoading ? (
-            <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>
+            <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> Loading…</div>
           ) : (
             <div className="space-y-4">
               {preview.pages.map((p) => (
                 <div key={p.pageNumber}>
-                  <div className="mb-1 text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Page {p.pageNumber}</div>
+                  <div className="mb-1 text-xs font-black text-slate-400 dark:text-slate-500">Page {p.pageNumber}</div>
                   <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs text-slate-700 dark:bg-surface-muted dark:text-slate-300">{p.rawText || '(no text captured)'}</pre>
                 </div>
               ))}
@@ -768,7 +768,7 @@ const inputCls = 'w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-s
 function Field({ label, width, children }: { label: string; width: string; children: React.ReactNode }) {
   return (
     <label className={`${width} block`}>
-      <span className="mb-1 block text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{label}</span>
+      <span className="mb-1 block text-xs font-black text-slate-400 dark:text-slate-500">{label}</span>
       {children}
     </label>
   );
@@ -779,7 +779,7 @@ function PageRange({ startValue, endValue, onStart, onEnd, onView, label }: {
 }) {
   return (
     <div className="block">
-      <span className="mb-1 block text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">{label}</span>
+      <span className="mb-1 block text-xs font-black text-slate-400 dark:text-slate-500">{label}</span>
       <RangeMini startV={startValue} endV={endValue} onStart={onStart} onEnd={onEnd} onView={onView} />
     </div>
   );
@@ -791,9 +791,9 @@ function RangeMini({ startV, endV, onStart, onEnd, onView }: {
   return (
     <span className="inline-flex items-center gap-1">
       <input inputMode="numeric" value={startV} onChange={(e) => onStart(e.target.value)} placeholder="from" className="w-14 rounded-lg border border-slate-200 px-2 py-1.5 text-sm dark:border-white/10" aria-label="page from" />
-      <span className="text-slate-400 dark:text-slate-500">–</span>
+      <span className="text-slate-400 dark:text-slate-500">to</span>
       <input inputMode="numeric" value={endV} onChange={(e) => onEnd(e.target.value)} placeholder="to" className="w-14 rounded-lg border border-slate-200 px-2 py-1.5 text-sm dark:border-white/10" aria-label="page to" />
-      <button type="button" onClick={onView} disabled={!startV} className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:text-indigo-600 disabled:opacity-40 dark:border-white/10 dark:text-slate-500 hover:dark:text-brand" aria-label="View pages"><Eye className="h-3.5 w-3.5" /></button>
+      <button type="button" onClick={onView} disabled={!startV} className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:text-indigo-600 disabled:opacity-40 dark:border-white/10 dark:text-slate-500 hover:dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80" aria-label="View pages"><Eye className="h-3.5 w-3.5" /></button>
     </span>
   );
 }

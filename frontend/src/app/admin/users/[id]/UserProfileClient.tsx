@@ -101,22 +101,23 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
             <div className="bg-white border-b border-gray-200 sticky top-0 z-10 dark:bg-surface dark:border-white/10">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
                     <div className="flex items-center gap-4">
-                        <Link href="/admin/dashboard" className="p-2 hover:bg-gray-100 rounded-full transition-colors hover:dark:bg-white/5">
+                        <Link href="/admin/dashboard" aria-label="Back to the dashboard" className="p-2 hover:bg-gray-100 rounded-full transition-colors hover:dark:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                             <ChevronLeft className="w-5 h-5 text-gray-500 dark:text-slate-400" />
                         </Link>
-                        <div className="w-12 h-12 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-xl uppercase">
+                        <div className="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center text-foreground font-display font-bold text-xl">
                             {user.firstName?.[0]}{user.lastName?.[0]}
                         </div>
                         <div>
-                            <h1 className="font-display text-xl font-bold text-gray-900 dark:text-white">{user.firstName} {user.lastName}</h1>
+                            <h1 className="font-display text-2xl font-semibold text-foreground">{user.firstName} {user.lastName}</h1>
                             <div className="flex items-center gap-2 mt-0.5">
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                                    user.accountStatus === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' : 
-                                    user.accountStatus === 'BLOCKED' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
+                                <span className={`px-2 py-0.5 rounded text-xs font-bold ${
+                                    user.accountStatus === 'APPROVED' ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300' : 
+                                    user.accountStatus === 'BLOCKED' ? 'bg-red-50 text-red-800 dark:bg-red-500/10 dark:text-red-300' : 'bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300'
                                 }`}>
-                                    {user.accountStatus}
+                                    {user.accountStatus.charAt(0) + user.accountStatus.slice(1).toLowerCase()}
                                 </span>
-                                <span className="text-xs text-gray-400 dark:text-slate-500" suppressHydrationWarning>&bull; {user.role} &bull; Joined {new Date(user.createdAt).toLocaleDateString()}</span>
+                                <span className="text-sm text-muted-ink" suppressHydrationWarning>{user.role.charAt(0) + user.role.slice(1).toLowerCase()}</span>
+                                <span className="text-sm text-muted-ink" suppressHydrationWarning>Joined {new Date(user.createdAt).toLocaleDateString()}</span>
                             </div>
                         </div>
                     </div>
@@ -128,7 +129,7 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                     
                     {/* Left Sidebar: Nav & Stats */}
                     <div className="lg:col-span-1 space-y-6">
-                        <nav className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden dark:bg-surface dark:border-white/10">
+                        <nav className="bg-surface rounded-3xl shadow-[var(--shadow-card)] border border-border-subtle overflow-hidden dark:bg-surface dark:border-white/10">
                             {[
                                 { id: 'details', label: 'Personal Details', icon: UserIcon },
                                 { id: 'financial', label: 'Financial History', icon: DollarSign },
@@ -138,39 +139,36 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                 <button
                                     key={tab.id}
                                     onClick={() => setActiveTab(tab.id as any)}
-                                    className={`w-full flex items-center gap-3 px-6 py-4 text-sm font-bold transition-all border-l-4 ${
+                                    className={`w-full flex items-center gap-3 px-6 py-4 text-sm font-bold transition border-l-4 ${
                                         activeTab === tab.id 
-                                            ? 'bg-indigo-50 text-indigo-700 border-indigo-600' 
-                                            : 'text-gray-500 border-transparent hover:bg-gray-50'
-                                    }`}
+                                            ? 'bg-surface-muted text-foreground border-foreground' 
+                                            : 'text-muted-ink border-transparent hover:bg-surface-muted hover:text-foreground'
+                                    } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                                 >
-                                    <tab.icon className={`w-5 h-5 ${activeTab === tab.id ? 'text-indigo-600' : 'text-gray-400'}`} />
+                                    <tab.icon className="w-5 h-5" aria-hidden="true" />
                                     {tab.label}
                                 </button>
                             ))}
                         </nav>
 
-                        {/* Quick Metrics */}
-                        <div className="bg-indigo-900 rounded-2xl p-6 text-white shadow-lg overflow-hidden relative">
-                            <div className="absolute top-0 right-0 p-4 opacity-10"><Activity className="w-20 h-20" /></div>
-                            <h3 className="font-display text-xs font-bold text-indigo-300 uppercase tracking-widest mb-4">Lifecycle Stats</h3>
-                            <div className="space-y-4 relative z-10">
-                                <div>
-                                    <p className="text-2xl font-black">{user.testAttempts.length}</p>
-                                    <p className="text-[10px] font-bold text-indigo-300 uppercase tracking-tighter">Tests Taken</p>
+                        {/* Quick Metrics: the figures, flat */}
+                        <section aria-labelledby="lifecycle-stats" className="rounded-3xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)]">
+                            <h3 id="lifecycle-stats" className="text-sm font-bold text-muted-ink">Lifecycle Stats</h3>
+                            <dl className="mt-3 divide-y divide-border-subtle">
+                                <div className="py-3 first:pt-0">
+                                    <dd className="font-display text-2xl font-semibold tabular-nums text-foreground">{user.testAttempts.length}</dd>
+                                    <dt className="text-sm text-muted-ink">Tests Taken</dt>
                                 </div>
-                                <div className="h-px bg-white/10"></div>
-                                <div>
-                                    <p className="text-2xl font-black" suppressHydrationWarning>₹ {totalPaid.toLocaleString('en-IN')}</p>
-                                    <p className="text-[10px] font-bold text-indigo-300 uppercase tracking-tighter">Total Contributed</p>
+                                <div className="py-3">
+                                    <dd className="font-display text-2xl font-semibold tabular-nums text-foreground" suppressHydrationWarning>₹ {totalPaid.toLocaleString('en-IN')}</dd>
+                                    <dt className="text-sm text-muted-ink">Total Contributed</dt>
                                 </div>
-                                <div className="h-px bg-white/10"></div>
-                                <div>
-                                    <p className="text-2xl font-black">{user.enrollments.length}</p>
-                                    <p className="text-[10px] font-bold text-indigo-300 uppercase tracking-tighter">Active Batches</p>
+                                <div className="py-3 last:pb-0">
+                                    <dd className="font-display text-2xl font-semibold tabular-nums text-foreground">{user.enrollments.length}</dd>
+                                    <dt className="text-sm text-muted-ink">Active Batches</dt>
                                 </div>
-                            </div>
-                        </div>
+                            </dl>
+                        </section>
                     </div>
 
                     {/* Main Content Area */}
@@ -178,61 +176,61 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                         
                         {/* Tab Content: Details */}
                         {activeTab === 'details' && (
-                            <form onSubmit={handleUpdateDetails} className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden animate-in fade-in slide-in-from-bottom-4 dark:bg-surface dark:border-white/10">
+                            <form onSubmit={handleUpdateDetails} className="bg-surface rounded-3xl shadow-[var(--shadow-card)] border border-border-subtle overflow-hidden animate-in fade-in slide-in-from-bottom-4 dark:bg-surface dark:border-white/10 motion-reduce:animate-none">
                                 <div className="p-8 border-b border-gray-100 flex justify-between items-center dark:border-white/10">
                                     <h2 className="font-display text-xl font-bold text-gray-900 dark:text-white">Personal Details</h2>
                                     <button 
                                         type="submit" 
                                         disabled={isSaving}
-                                        className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white px-6 py-2 rounded-xl font-bold text-sm shadow-md transition flex items-center gap-2 disabled:opacity-50"
+                                        className="app-primary"
                                     >
                                         {isSaving ? 'Saving...' : <><Save className="w-4 h-4" /> Save Changes</>}
                                     </button>
                                 </div>
                                 <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-2">
-                                        <label className="text-xs font-bold text-gray-500 uppercase flex items-center gap-2 dark:text-slate-400"><UserIcon className="w-3 h-3" /> First Name</label>
+                                        <label className="text-sm font-bold text-foreground flex items-center gap-2"><UserIcon className="w-3 h-3" /> First Name</label>
                                         <input 
                                             type="text" 
                                             value={formData.firstName} 
                                             onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-                                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none font-medium transition dark:border-white/10 dark:bg-surface-muted" 
+                                            className="app-field" 
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-xs font-bold text-gray-500 uppercase flex items-center gap-2 dark:text-slate-400"><UserIcon className="w-3 h-3" /> Last Name</label>
+                                        <label className="text-sm font-bold text-foreground flex items-center gap-2"><UserIcon className="w-3 h-3" /> Last Name</label>
                                         <input 
                                             type="text" 
                                             value={formData.lastName} 
                                             onChange={(e) => setFormData({...formData, lastName: e.target.value})}
-                                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none font-medium transition dark:border-white/10 dark:bg-surface-muted" 
+                                            className="app-field" 
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-xs font-bold text-gray-500 uppercase flex items-center gap-2 dark:text-slate-400"><Mail className="w-3 h-3" /> Email Address</label>
+                                        <label className="text-sm font-bold text-foreground flex items-center gap-2"><Mail className="w-3 h-3" /> Email Address</label>
                                         <input 
                                             type="email" 
                                             value={formData.email} 
                                             onChange={(e) => setFormData({...formData, email: e.target.value})}
-                                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none font-medium transition dark:border-white/10 dark:bg-surface-muted" 
+                                            className="app-field" 
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-xs font-bold text-gray-500 uppercase flex items-center gap-2 dark:text-slate-400"><Phone className="w-3 h-3" /> WhatsApp / Phone</label>
+                                        <label className="text-sm font-bold text-foreground flex items-center gap-2"><Phone className="w-3 h-3" /> WhatsApp / Phone</label>
                                         <input 
                                             type="text" 
                                             value={formData.phone} 
                                             onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none font-medium transition dark:border-white/10 dark:bg-surface-muted" 
+                                            className="app-field" 
                                         />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-xs font-bold text-gray-500 uppercase flex items-center gap-2 dark:text-slate-400"><GraduationCap className="w-3 h-3" /> Class / Level</label>
+                                        <label className="text-sm font-bold text-foreground flex items-center gap-2"><GraduationCap className="w-3 h-3" /> Class / Level</label>
                                         <select 
                                             value={formData.class} 
                                             onChange={(e) => setFormData({...formData, class: e.target.value})}
-                                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none font-medium transition dark:border-white/10 dark:bg-surface-muted"
+                                            className="app-field"
                                         >
                                             <option value="">Select Class</option>
                                             <option value="Class 10">Class 10</option>
@@ -242,11 +240,11 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                         </select>
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-xs font-bold text-gray-500 uppercase flex items-center gap-2 dark:text-slate-400"><ShieldAlert className="w-3 h-3" /> Account Role</label>
+                                        <label className="text-sm font-bold text-foreground flex items-center gap-2"><ShieldAlert className="w-3 h-3" /> Account Role</label>
                                         <select 
                                             value={formData.role} 
                                             onChange={(e) => setFormData({...formData, role: e.target.value})}
-                                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none font-medium transition dark:border-white/10 dark:bg-surface-muted"
+                                            className="app-field"
                                         >
                                             <option value="STUDENT">STUDENT</option>
                                             <option value="TEACHER">TEACHER</option>
@@ -259,16 +257,16 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                         )}
                         {/* Tab Content: Enrollments */}
                         {activeTab === 'enrollments' && (
-                            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
+                            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none">
                                 <h2 className="font-display text-xl font-bold text-gray-900 mb-4 px-2 dark:text-white">Manage Active Enrollments</h2>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     {user.enrollments.map((en: any) => (
                                         <div key={en.id} className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition group dark:bg-surface dark:border-white/10">
                                             <div className="flex justify-between items-start mb-6">
-                                                <div className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-lg text-[10px] font-black tracking-widest border border-indigo-100 uppercase dark:text-brand dark:bg-brand/10">
+                                                <div className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-lg text-xs font-black border border-indigo-100 dark:text-brand dark:bg-brand/10">
                                                     {en.batch.code}
                                                 </div>
-                                                <div className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${
+                                                <div className={`px-2.5 py-1 rounded-full text-xs font-black border ${
                                                     en.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
                                                     en.status === 'SUSPENDED' ? 'bg-rose-50 text-rose-600 border-rose-100' :
                                                     'bg-amber-50 text-amber-600 border-amber-100'
@@ -282,17 +280,17 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                             <div className="flex items-center gap-3">
                                                 <button 
                                                     onClick={() => handleToggleEnrollmentStatus(en.id, en.status)}
-                                                    className={`flex-1 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest transition flex items-center justify-center gap-2 ${
+                                                    className={`flex-1 py-3 rounded-2xl font-black text-xs transition flex items-center justify-center gap-2 ${
                                                         en.status === 'SUSPENDED' 
-                                                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-100' 
+                                                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg' 
                                                         : 'bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-100'
-                                                    }`}
+                                                    } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                                                 >
                                                     {en.status === 'SUSPENDED' ? <><CheckCircle2 className="w-3.5 h-3.5" /> Restore Access</> : <><XCircle className="w-3.5 h-3.5" /> Suspend Student</>}
                                                 </button>
                                                 <Link 
                                                     href={`/admin/batches/${en.batch.id}`}
-                                                    className="p-3 bg-gray-50 border border-gray-100 text-gray-400 hover:text-indigo-600 hover:bg-white hover:border-indigo-100 rounded-2xl transition dark:border-white/10 dark:text-slate-500 dark:bg-surface-muted hover:dark:bg-surface hover:dark:text-brand"
+                                                    className="p-3 bg-gray-50 border border-gray-100 text-gray-400 hover:text-indigo-600 hover:bg-white hover:border-indigo-100 rounded-2xl transition dark:border-white/10 dark:text-slate-500 dark:bg-surface-muted hover:dark:bg-surface hover:dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                                 >
                                                     <ArrowUpRight className="w-4 h-4" />
                                                 </Link>
@@ -311,32 +309,32 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
 
                         {/* Tab Content: Financial */}
                         {activeTab === 'financial' && (
-                            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4">
+                            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                     <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 dark:bg-surface dark:border-white/10">
-                                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1 dark:text-slate-500">Total Fee Ledger</p>
+                                        <p className="text-xs font-bold text-gray-400 mb-1 dark:text-slate-500">Total Fee Ledger</p>
                                         <p className="text-3xl font-black text-gray-900 dark:text-white" suppressHydrationWarning>₹ {totalFees.toLocaleString('en-IN')}</p>
                                     </div>
                                     <div className="bg-white p-6 rounded-2xl shadow-sm border border-emerald-100 bg-emerald-50/30 dark:bg-surface dark:bg-emerald-500/10">
-                                        <p className="text-xs font-bold text-emerald-500 uppercase tracking-widest mb-1">Total Received</p>
+                                        <p className="text-xs font-bold text-emerald-500 mb-1">Total Received</p>
                                         <p className="text-3xl font-black text-emerald-700 dark:text-emerald-400" suppressHydrationWarning>₹ {totalPaid.toLocaleString('en-IN')}</p>
                                     </div>
                                     <div className="bg-white p-6 rounded-2xl shadow-sm border border-rose-100 bg-rose-50/30 dark:bg-surface dark:bg-rose-500/10">
-                                        <p className="text-xs font-bold text-rose-500 uppercase tracking-widest mb-1">Outstanding</p>
+                                        <p className="text-xs font-bold text-rose-500 mb-1">Outstanding</p>
                                         <p className="text-3xl font-black text-rose-700 dark:text-rose-400" suppressHydrationWarning>₹ {outstanding.toLocaleString('en-IN')}</p>
                                     </div>
                                 </div>
 
-                                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden dark:bg-surface dark:border-white/10">
+                                <div className="bg-surface rounded-3xl shadow-[var(--shadow-card)] border border-border-subtle overflow-hidden dark:bg-surface dark:border-white/10">
                                     <div className="p-6 border-b border-gray-100 flex justify-between items-center dark:border-white/10">
                                         <h3 className="font-display text-lg font-bold text-gray-900 dark:text-white">Consolidated Fee History</h3>
-                                        <button className="text-xs font-bold text-indigo-600 bg-indigo-50 px-4 py-2 rounded-lg hover:bg-indigo-100 transition flex items-center gap-2 dark:text-brand dark:bg-brand/10 hover:dark:bg-brand/15">
+                                        <button className="text-xs font-bold text-indigo-600 bg-indigo-50 px-4 py-2 rounded-lg hover:bg-indigo-100 transition flex items-center gap-2 dark:text-brand dark:bg-brand/10 hover:dark:bg-brand/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                             <ArrowUpRight className="w-3 h-3" /> Download Full Statement
                                         </button>
                                     </div>
                                     <div className="overflow-x-auto">
                                         <table className="min-w-full divide-y divide-gray-200">
-                                            <thead className="bg-gray-50 text-[10px] font-bold text-gray-500 uppercase tracking-wider dark:text-slate-400 dark:bg-surface-muted">
+                                            <thead className="bg-gray-50 text-xs font-bold text-gray-500 dark:text-slate-400 dark:bg-surface-muted">
                                                 <tr>
                                                     <th className="px-6 py-4 text-left">Batch / Description</th>
                                                     <th className="px-6 py-4 text-left">Amount</th>
@@ -351,23 +349,23 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                                         <tr key={p.id} className="hover:bg-gray-50 transition hover:dark:bg-surface-muted">
                                                             <td className="px-6 py-4">
                                                                 <div className="text-sm font-bold text-gray-900 dark:text-white">{en.batch.name}</div>
-                                                                <div className="text-[10px] text-gray-400 font-medium italic dark:text-slate-500">{p.description}</div>
+                                                                <div className="text-xs text-gray-400 font-medium italic dark:text-slate-500">{p.description}</div>
                                                             </td>
                                                             <td className="px-6 py-4 whitespace-nowrap text-sm font-black text-gray-900 dark:text-white" suppressHydrationWarning>₹ {p.amount.toLocaleString('en-IN')}</td>
                                                             <td className="px-6 py-4 whitespace-nowrap">
                                                                 {p.status === 'PAID' ? (
-                                                                    <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-[10px] font-black tracking-widest flex items-center gap-1 w-fit dark:text-emerald-400 dark:bg-emerald-500/10"><CheckCircle2 className="w-3 h-3" /> PAID</span>
+                                                                    <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-black flex items-center gap-1 w-fit dark:text-emerald-400 dark:bg-emerald-500/10"><CheckCircle2 className="w-3 h-3" /> PAID</span>
                                                                 ) : p.status === 'UPCOMING' ? (
-                                                                    <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-[10px] font-black tracking-widest flex items-center gap-1 w-fit dark:text-blue-400 dark:bg-blue-500/10"><Clock className="w-3 h-3" /> UPCOMING</span>
+                                                                    <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-black flex items-center gap-1 w-fit dark:text-blue-400 dark:bg-blue-500/10"><Clock className="w-3 h-3" /> UPCOMING</span>
                                                                 ) : (
-                                                                    <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-[10px] font-black tracking-widest flex items-center gap-1 w-fit dark:text-amber-400 dark:bg-amber-500/10"><Clock className="w-3 h-3" /> OVERDUE</span>
+                                                                    <span className="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-black flex items-center gap-1 w-fit dark:text-amber-400 dark:bg-amber-500/10"><Clock className="w-3 h-3" /> OVERDUE</span>
                                                                 )}
                                                             </td>
                                                             <td className="px-6 py-4 whitespace-nowrap">
                                                                 {p.paidAt ? (
                                                                     <div className="flex flex-col">
                                                                         <span className="text-xs font-bold text-gray-700 dark:text-slate-300" suppressHydrationWarning>{new Date(p.paidAt).toLocaleDateString()}</span>
-                                                                        <span className="text-[10px] text-gray-400 italic dark:text-slate-500">via {p.paymentMode || 'N/A'}</span>
+                                                                        <span className="text-xs text-gray-400 italic dark:text-slate-500">via {p.paymentMode || 'N/A'}</span>
                                                                     </div>
                                                                 ) : (
                                                                     <span className="text-xs text-gray-400 font-medium italic dark:text-slate-500">Pending</span>
@@ -375,7 +373,7 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                                             </td>
                                                             <td className="px-6 py-4 text-right">
                                                                 {p.status === 'PAID' && (
-                                                                    <button className="text-[10px] font-bold text-indigo-600 hover:underline dark:text-brand">Download</button>
+                                                                    <button className="text-xs font-bold text-indigo-600 hover:underline dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Download</button>
                                                                 )}
                                                             </td>
                                                         </tr>
@@ -393,7 +391,7 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
 
                         {/* Tab Content: Academic */}
                         {activeTab === 'academic' && (
-                            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden animate-in fade-in slide-in-from-bottom-4 dark:bg-surface dark:border-white/10">
+                            <div className="bg-surface rounded-3xl shadow-[var(--shadow-card)] border border-border-subtle overflow-hidden animate-in fade-in slide-in-from-bottom-4 dark:bg-surface dark:border-white/10 motion-reduce:animate-none">
                                 <div className="p-8 border-b border-gray-100 flex justify-between items-center dark:border-white/10">
                                     <h2 className="font-display text-xl font-bold text-gray-900 flex items-center gap-3 dark:text-white">
                                         <Activity className="w-6 h-6 text-emerald-500" /> Academic Performance Ledger
@@ -401,7 +399,7 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                 </div>
                                 <div className="overflow-x-auto">
                                     <table className="min-w-full divide-y divide-gray-200">
-                                        <thead className="bg-gray-50 text-[10px] font-bold text-gray-500 uppercase tracking-widest dark:text-slate-400 dark:bg-surface-muted">
+                                        <thead className="bg-gray-50 text-xs font-bold text-gray-500 dark:text-slate-400 dark:bg-surface-muted">
                                             <tr>
                                                 <th className="px-6 py-4 text-left">Test Title</th>
                                                 <th className="px-6 py-4 text-left">Date & Time</th>
@@ -415,7 +413,7 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                                 <tr key={attempt.id} className="hover:bg-gray-50 transition hover:dark:bg-surface-muted">
                                                     <td className="px-6 py-4">
                                                         <div className="text-sm font-bold text-gray-900 dark:text-white">{attempt.test?.title || (attempt.isPracticeArena ? 'Adaptive Practice session' : 'Unknown Test')}</div>
-                                                        <div className="text-[10px] text-gray-400 flex items-center gap-1 dark:text-slate-500">
+                                                        <div className="text-xs text-gray-400 flex items-center gap-1 dark:text-slate-500">
                                                             {attempt.isPracticeArena ? <span className="text-emerald-500 font-bold">PRACTICE ARENA</span> : <span className="text-indigo-500 font-bold dark:text-brand">FORMAL TEST</span>}
                                                             &bull; {attempt.status}
                                                         </div>
@@ -423,13 +421,13 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <div className="flex flex-col">
                                                             <span className="text-xs font-bold text-gray-700 flex items-center gap-1 dark:text-slate-300" suppressHydrationWarning><Calendar className="w-3 h-3 text-gray-400 dark:text-slate-500" /> {new Date(attempt.startTime).toLocaleDateString()}</span>
-                                                            <span className="text-[10px] text-gray-400 italic dark:text-slate-500" suppressHydrationWarning>{new Date(attempt.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                                            <span className="text-xs text-gray-400 italic dark:text-slate-500" suppressHydrationWarning>{new Date(attempt.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <div className="flex flex-col">
                                                             <div className="text-sm font-black text-gray-900 dark:text-white">{attempt.totalScore} <span className="text-xs text-gray-400 font-medium italic dark:text-slate-500">Marks</span></div>
-                                                            <div className="flex items-center gap-1 text-[10px]">
+                                                            <div className="flex items-center gap-1 text-xs">
                                                                 <span className="text-emerald-600 font-bold dark:text-emerald-400">+{attempt.totalCorrect}</span>
                                                                 <span className="text-red-500 font-bold">-{attempt.totalIncorrect}</span>
                                                                 <span className="text-gray-400 dark:text-slate-500">skipped {attempt.totalSkipped}</span>
@@ -439,7 +437,7 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                                     <td className="px-6 py-4">
                                                         {attempt.totalCorrect + attempt.totalIncorrect > 0 ? (
                                                             <div className="flex flex-col gap-1 w-24">
-                                                                <div className="flex justify-between text-[10px] font-bold">
+                                                                <div className="flex justify-between text-xs font-bold">
                                                                     <span className="text-gray-500 dark:text-slate-400">ACCURACY</span>
                                                                     <span className="text-indigo-600 dark:text-brand">{Math.round((attempt.totalCorrect / (attempt.totalCorrect + attempt.totalIncorrect)) * 100)}%</span>
                                                                 </div>
@@ -453,7 +451,7 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                                         ) : <span className="text-xs text-gray-400 font-medium italic dark:text-slate-500">N/A</span>}
                                                     </td>
                                                     <td className="px-6 py-4 text-right">
-                                                        <Link href={`/student/performance/${attempt.id}`} className="p-2 text-gray-400 hover:text-indigo-600 transition inline-block dark:text-slate-500 hover:dark:text-brand">
+                                                        <Link href={`/student/performance/${attempt.id}`} className="p-2 text-gray-400 hover:text-indigo-600 transition inline-block dark:text-slate-500 hover:dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                                             <FileText className="w-4 h-4" />
                                                         </Link>
                                                     </td>
@@ -470,8 +468,8 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
 
                         {/* Tab Content: Actions */}
                         {activeTab === 'actions' && (
-                            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4">
-                                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden dark:bg-surface dark:border-white/10">
+                            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 motion-reduce:animate-none">
+                                <div className="bg-surface rounded-3xl shadow-[var(--shadow-card)] border border-border-subtle overflow-hidden dark:bg-surface dark:border-white/10">
                                     <div className="p-8 border-b border-gray-100 bg-red-50/30 dark:border-white/10 dark:bg-red-500/10">
                                         <h2 className="font-display text-xl font-black text-red-900 flex items-center gap-2">
                                             <ShieldAlert className="w-6 h-6" /> Danger Zone & Platform Access
@@ -484,7 +482,7 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                                 <h3 className="font-display font-bold text-gray-900 flex items-center gap-2 dark:text-white"><Key className="w-4 h-4 text-amber-500" /> Force Password Reset</h3>
                                                 <p className="text-xs text-gray-500 mt-1 dark:text-slate-400">This will immediately update their password to <code className="bg-amber-100 px-1 rounded text-amber-800 dark:bg-amber-500/10">Mathswiz@123</code></p>
                                             </div>
-                                            <button onClick={() => updateUserDetailsAction(user.id, { password: 'Mathswiz@123' }).then(() => toast.success("Password Reset!"))} className="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-xs transition shadow-sm">Reset Password</button>
+                                            <button onClick={() => updateUserDetailsAction(user.id, { password: 'Mathswiz@123' }).then(() => toast.success("Password Reset!"))} className="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-xs transition shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Reset Password</button>
                                         </div>
 
                                         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gray-50 p-6 rounded-2xl border border-gray-100 dark:border-white/10 dark:bg-surface-muted">
@@ -500,7 +498,7 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                                 onClick={handleToggleBlock}
                                                 className={`px-6 py-2.5 font-bold rounded-xl text-xs transition shadow-sm ${
                                                     user.accountStatus === 'BLOCKED' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-red-600 hover:bg-red-700 text-white'
-                                                }`}
+                                                } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                                             >
                                                 {user.accountStatus === 'BLOCKED' ? 'Restore Access' : 'Suspend Access'}
                                             </button>
@@ -511,7 +509,7 @@ export default function UserProfileClient({ user }: UserProfileClientProps) {
                                                 <h3 className="font-display font-bold text-red-900 flex items-center gap-2"><Trash2 className="w-4 h-4" /> Permanently Delete Account</h3>
                                                 <p className="text-xs text-red-700 mt-1 dark:text-red-400">This will scrub all personal data, financial history, and performance logs. This is IRREVERSIBLE.</p>
                                             </div>
-                                            <button onClick={handleDeleteUser} className="px-6 py-2.5 bg-red-800 hover:bg-red-900 text-white font-bold rounded-xl text-xs transition shadow-sm">Delete Forever</button>
+                                            <button onClick={handleDeleteUser} className="px-6 py-2.5 bg-red-800 hover:bg-red-900 text-white font-bold rounded-xl text-xs transition shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Delete Forever</button>
                                         </div>
                                     </div>
                                 </div>

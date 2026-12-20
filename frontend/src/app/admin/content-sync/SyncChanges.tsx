@@ -93,7 +93,7 @@ export default function SyncChanges({ changes, applied, truncated }: { changes: 
               type="button"
               aria-selected={direction === value}
               onClick={() => switchTo({ direction: value })}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold ${direction === value ? 'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white' : 'text-slate-600 dark:text-slate-400'}`}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold ${direction === value ? 'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white' : 'text-slate-600 dark:text-slate-400'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
             >
               <Icon className="h-3.5 w-3.5" /> {label} <span className="tabular-nums opacity-70">{count.toLocaleString('en-IN')}</span>
             </button>
@@ -108,7 +108,7 @@ export default function SyncChanges({ changes, applied, truncated }: { changes: 
             type="button"
             aria-pressed={view === value}
             onClick={() => switchTo({ view: value })}
-            className={`rounded-lg px-3 py-1.5 text-sm font-bold ${view === value ? 'bg-slate-900 text-white dark:bg-white/15' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5'}`}
+            className={`rounded-lg px-3 py-1.5 text-sm font-bold ${view === value ? 'bg-slate-900 text-white dark:bg-white/15' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
           >
             {label} <span className="tabular-nums opacity-70">{count.toLocaleString('en-IN')}</span>
           </button>
@@ -140,7 +140,7 @@ export default function SyncChanges({ changes, applied, truncated }: { changes: 
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <tr className="text-left text-xs font-black text-slate-500 dark:text-slate-400">
                     <th scope="col" className="py-2 pr-4">What</th>
                     <th scope="col" className="py-2 pr-4">Name</th>
                     <th scope="col" className="py-2">Change</th>
@@ -160,7 +160,7 @@ export default function SyncChanges({ changes, applied, truncated }: { changes: 
           )
         )}
         {(view === 'questions' ? visibleGroups.length : visibleOther.length) > shown && (
-          <button type="button" onClick={() => setShown((s) => s + PAGE * 2)} className="mt-3 rounded-lg px-3 py-1.5 text-sm font-bold text-indigo-700 hover:bg-indigo-50 dark:text-brand dark:hover:bg-white/5">
+          <button type="button" onClick={() => setShown((s) => s + PAGE * 2)} className="mt-3 rounded-lg px-3 py-1.5 text-sm font-bold text-indigo-700 hover:bg-indigo-50 dark:text-brand dark:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
             Show more ({((view === 'questions' ? visibleGroups.length : visibleOther.length) - shown).toLocaleString('en-IN')} left)
           </button>
         )}
@@ -174,7 +174,7 @@ function KindBadge({ kind }: { kind: Change['kind'] }) {
   const style = kind === 'new' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'
     : kind === 'deleted' ? 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300'
     : 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300';
-  return <span className={`inline-block rounded-md px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wider ${style}`}>{kind === 'new' ? 'New' : kind === 'deleted' ? 'Removed' : 'Updated'}</span>;
+  return <span className={`inline-block rounded-md px-1.5 py-0.5 text-xs font-black ${style}`}>{kind === 'new' ? 'New' : kind === 'deleted' ? 'Removed' : 'Updated'}</span>;
 }
 
 function QuestionRow({ group, open, onToggle, beforeName, afterName }: { group: QuestionGroup; open: boolean; onToggle: () => void; beforeName: string; afterName: string }) {
@@ -187,11 +187,11 @@ function QuestionRow({ group, open, onToggle, beforeName, afterName }: { group: 
 
   return (
     <li className="py-3">
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-start gap-2 text-left">
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-start gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
         {open ? <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" /> : <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />}
         <span className="min-w-0 flex-1 space-y-1">
           <span className="flex flex-wrap items-center gap-2">
-            {group.question ? <KindBadge kind={group.question.kind} /> : <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Linked items only</span>}
+            {group.question ? <KindBadge kind={group.question.kind} /> : <span className="text-xs font-black text-slate-500">Linked items only</span>}
             {status?.after && status.after !== status.before && <span className="text-xs font-bold text-slate-600 dark:text-slate-300">{status.before ? `${status.before.toLowerCase()} → ` : ''}{status.after.toLowerCase()}</span>}
           </span>
           <span className="block text-sm text-slate-900 dark:text-white">{group.label || <span className="font-mono text-xs text-slate-500">{group.questionId}</span>}</span>
@@ -211,7 +211,7 @@ function QuestionRow({ group, open, onToggle, beforeName, afterName }: { group: 
               ))}
             </ul>
           )}
-          <p className="font-mono text-[11px] text-slate-400">{group.questionId}</p>
+          <p className="font-mono text-xs text-slate-400">{group.questionId}</p>
         </div>
       )}
     </li>
@@ -239,16 +239,16 @@ function FieldCompare({ field, beforeName, afterName }: { field: ChangeField; be
   const isNew = field.before == null;
   return (
     <div>
-      <p className="mb-1.5 text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">{name}</p>
+      <p className="mb-1.5 text-xs font-black text-slate-500 dark:text-slate-400">{name}</p>
       <div className={`grid gap-3 ${isNew ? '' : 'md:grid-cols-2'}`}>
         {!isNew && (
           <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/[0.03]">
-            <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">{beforeName}</p>
+            <p className="mb-1 text-xs font-black text-slate-400">{beforeName}</p>
             <FieldValue field={field.field} value={field.before} />
           </div>
         )}
         <div className="min-w-0 rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 dark:border-brand/30 dark:bg-brand/5">
-          <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-indigo-500 dark:text-brand">{afterName}</p>
+          <p className="mb-1 text-xs font-black text-indigo-500 dark:text-brand">{afterName}</p>
           <FieldValue field={field.field} value={field.after} />
         </div>
       </div>

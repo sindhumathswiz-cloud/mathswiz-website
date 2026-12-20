@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Swords, Users, Check, X, Loader2, Trophy, Clock, Plus } from 'lucide-react';
+import { Swords, Users, Check, X, Loader2, Trophy, Plus } from 'lucide-react';
+import { EmptyState, PANEL, ROW, RowsSkeleton, Screen, ScreenHeader, TAG } from '../_components/screen';
 import { toast } from 'react-hot-toast';
 
 export default function PeerChallengesPage() {
@@ -86,44 +87,43 @@ export default function PeerChallengesPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen dark:bg-background">
-        <Loader2 className="w-10 h-10 animate-spin text-indigo-600 dark:text-brand" />
-      </div>
-    );
-  }
+  const H2 = 'mb-3 font-display text-2xl font-semibold text-foreground';
+  const opponentOf = (challenge: any) => (challenge.challengerId === userId ? challenge.opponent : challenge.challenger);
 
   return (
-    <div className="p-6 space-y-8 max-w-6xl mx-auto dark:bg-background">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
-            <Swords className="w-8 h-8 text-indigo-600 dark:text-brand" />
-            Peer Challenges
-          </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Challenge your classmates and compete to improve</p>
-        </div>
-        <button
-          onClick={() => setShowCreateForm(!showCreateForm)}
-          className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white px-5 py-2.5 rounded-lg flex items-center gap-2 hover:opacity-90 transition-opacity"
-        >
-          <Plus className="w-4 h-4" />
-          New Challenge
-        </button>
-      </div>
+    <Screen width="max-w-4xl">
+      <ScreenHeader
+        title="Peer Challenges"
+        description="Challenge your classmates and compete to improve"
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowCreateForm(!showCreateForm)}
+            aria-expanded={showCreateForm}
+            aria-controls="new-peer-challenge"
+            className="app-primary"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            New Challenge
+          </button>
+        }
+      />
 
+      {loading ? (
+        <RowsSkeleton rows={3} label="Loading challenges" />
+      ) : (
+      <div className="space-y-8">
       {showCreateForm && (
-        <div className="bg-white dark:bg-surface p-6 rounded-xl border dark:border-white/10 shadow-sm">
-          <h2 className="font-display text-lg font-semibold mb-4 dark:text-white">Create a Challenge</h2>
+        <form
+          id="new-peer-challenge"
+          onSubmit={(e) => { e.preventDefault(); handleCreateChallenge(); }}
+          className={`${PANEL} p-5 sm:p-6`}
+        >
+          <h2 className="mb-4 text-lg font-bold text-foreground">Create a Challenge</h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Select Opponent</label>
-              <select
-                value={selectedPeer}
-                onChange={(e) => setSelectedPeer(e.target.value)}
-                className="w-full border dark:border-white/10 dark:bg-surface-muted dark:text-white rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500 dark:focus:ring-brand focus:border-indigo-500 dark:focus:border-brand"
-              >
+              <label htmlFor="peer-opponent" className="mb-1 block text-sm font-bold text-muted-ink">Select Opponent</label>
+              <select id="peer-opponent" value={selectedPeer} onChange={(e) => setSelectedPeer(e.target.value)} className="app-field">
                 <option value="">Choose a classmate...</option>
                 {peers.map((peer) => (
                   <option key={peer.id} value={peer.id}>
@@ -133,152 +133,95 @@ export default function PeerChallengesPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Topic</label>
-              <input
-                type="text"
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                placeholder="e.g., Calculus, Trigonometry"
-                className="w-full border dark:border-white/10 dark:bg-surface-muted dark:text-white rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-indigo-500 dark:focus:ring-brand focus:border-indigo-500 dark:focus:border-brand"
-              />
+              <label htmlFor="peer-topic" className="mb-1 block text-sm font-bold text-muted-ink">Topic</label>
+              <input id="peer-topic" type="text" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g., Calculus, Trigonometry" className="app-field" />
             </div>
-            <div className="flex gap-3">
-              <button
-                onClick={handleCreateChallenge}
-                disabled={processing === 'create'}
-                className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white px-5 py-2 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2"
-              >
-                {processing === 'create' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Swords className="w-4 h-4" />}
+            <div className="flex flex-wrap gap-3">
+              <button type="submit" disabled={processing === 'create'} className="app-secondary">
+                {processing === 'create' ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Swords className="h-4 w-4" aria-hidden="true" />}
                 Send Challenge
               </button>
-              <button
-                onClick={() => setShowCreateForm(false)}
-                className="bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-slate-300 px-5 py-2 rounded-lg hover:bg-slate-200 dark:hover:bg-white/10 transition-colors"
-              >
+              <button type="button" onClick={() => setShowCreateForm(false)} className="app-secondary">
                 Cancel
               </button>
             </div>
           </div>
-        </div>
+        </form>
       )}
 
       {incoming.length > 0 && (
         <section>
-          <h2 className="font-display text-xl font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
-            <Clock className="w-5 h-5 text-amber-600 dark:text-accent-warm" />
-            Incoming Challenges ({incoming.length})
-          </h2>
-          <div className="grid gap-4">
+          <h2 className={H2}>Incoming Challenges ({incoming.length})</h2>
+          <ul className={`${PANEL} divide-y divide-border-subtle`}>
             {incoming.map((challenge) => (
-              <div key={challenge.id} className="bg-white dark:bg-surface p-6 rounded-xl border dark:border-white/10 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-semibold text-lg dark:text-white">{challenge.topic}</h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                      From: {challenge.challenger?.firstName || 'Classmate'}
-                    </p>
-                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
-                      {new Date(challenge.createdAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => handleAction(challenge.id, 'accept')}
-                      disabled={processing === challenge.id}
-                      className="flex items-center gap-2 bg-emerald-600 dark:bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 dark:hover:bg-emerald-400 transition-colors disabled:opacity-50"
-                    >
-                      <Check className="w-4 h-4" />
-                      Accept
-                    </button>
-                    <button
-                      onClick={() => handleAction(challenge.id, 'decline')}
-                      disabled={processing === challenge.id}
-                      className="flex items-center gap-2 bg-rose-600 dark:bg-rose-500 text-white px-4 py-2 rounded-lg hover:bg-rose-700 dark:hover:bg-rose-400 transition-colors disabled:opacity-50"
-                    >
-                      <X className="w-4 h-4" />
-                      Decline
-                    </button>
-                  </div>
+              <li key={challenge.id} className={ROW}>
+                <div>
+                  <h3 className="text-lg font-bold text-foreground">{challenge.topic}</h3>
+                  <p className="text-sm text-muted-ink">From: {challenge.challenger?.firstName || 'Classmate'}, {new Date(challenge.createdAt).toLocaleDateString()}</p>
                 </div>
-              </div>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => handleAction(challenge.id, 'accept')} disabled={processing === challenge.id} className="app-secondary">
+                    <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                    Accept
+                  </button>
+                  <button type="button" onClick={() => handleAction(challenge.id, 'decline')} disabled={processing === challenge.id} className="app-secondary">
+                    <X className="h-4 w-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+                    Decline
+                  </button>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
 
       {active.length > 0 && (
         <section>
-          <h2 className="font-display text-xl font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
-            <Swords className="w-5 h-5 text-indigo-600 dark:text-brand" />
-            Active Challenges
-          </h2>
-          <div className="grid gap-4">
-            {active.map((challenge) => {
-              const isChallenger = challenge.challengerId === userId;
-              const opponent = isChallenger ? challenge.opponent : challenge.challenger;
-              return (
-                <div key={challenge.id} className="bg-white dark:bg-surface p-6 rounded-xl border dark:border-white/10 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="font-semibold text-lg dark:text-white">{challenge.topic}</h3>
-                      <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                        vs {opponent?.firstName || 'Classmate'}
-                      </p>
-                    </div>
-                    <span className="bg-indigo-100 dark:bg-brand/15 text-indigo-700 dark:text-brand px-3 py-1 rounded-full text-sm font-medium">
-                      In Progress
-                    </span>
-                  </div>
+          <h2 className={H2}>Active Challenges</h2>
+          <ul className={`${PANEL} divide-y divide-border-subtle`}>
+            {active.map((challenge) => (
+              <li key={challenge.id} className={ROW}>
+                <div>
+                  <h3 className="text-lg font-bold text-foreground">{challenge.topic}</h3>
+                  <p className="text-sm text-muted-ink">vs {opponentOf(challenge)?.firstName || 'Classmate'}</p>
                 </div>
-              );
-            })}
-          </div>
+                <span className={TAG}>In Progress</span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
       {completed.length > 0 && (
         <section>
-          <h2 className="font-display text-xl font-semibold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-            Completed Challenges
-          </h2>
-          <div className="grid gap-4">
+          <h2 className={H2}>Completed Challenges</h2>
+          <ul className={`${PANEL} divide-y divide-border-subtle`}>
             {completed.map((challenge) => {
-              const isChallenger = challenge.challengerId === userId;
-              const opponent = isChallenger ? challenge.opponent : challenge.challenger;
               const winner = challenge.winnerId === challenge.challengerId ? challenge.challenger : challenge.opponent;
               return (
-                <div key={challenge.id} className="bg-white dark:bg-surface p-6 rounded-xl border dark:border-white/10 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="font-semibold text-lg dark:text-white">{challenge.topic}</h3>
-                      <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                        vs {opponent?.firstName || 'Classmate'}
-                      </p>
-                    </div>
-                    {winner && (
-                      <div className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-full">
-                        <Trophy className="w-4 h-4" />
-                        <span className="text-sm font-medium">
-                          Winner: {winner?.firstName || 'Unknown'}
-                        </span>
-                      </div>
-                    )}
+                <li key={challenge.id} className={ROW}>
+                  <div>
+                    <h3 className="text-lg font-bold text-foreground">{challenge.topic}</h3>
+                    <p className="text-sm text-muted-ink">vs {opponentOf(challenge)?.firstName || 'Classmate'}</p>
                   </div>
-                </div>
+                  {winner && (
+                    <span className="inline-flex items-center gap-2 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                      <Trophy className="h-4 w-4" aria-hidden="true" />
+                      Winner: {winner?.firstName || 'Unknown'}
+                    </span>
+                  )}
+                </li>
               );
             })}
-          </div>
+          </ul>
         </section>
       )}
 
       {incoming.length === 0 && active.length === 0 && completed.length === 0 && (
-        <div className="bg-white dark:bg-surface p-12 rounded-xl border dark:border-white/10 text-center">
-          <Users className="w-16 h-16 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
-          <h3 className="font-display text-lg font-semibold text-slate-700 dark:text-white">No challenges yet</h3>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Create a new challenge to get started!</p>
-        </div>
+        <EmptyState icon={Users} title="No challenges yet" detail="Create a new challenge to get started!" />
       )}
-    </div>
+      </div>
+      )}
+    </Screen>
   );
 }

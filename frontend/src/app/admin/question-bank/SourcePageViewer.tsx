@@ -240,7 +240,7 @@ export default function SourcePageViewer({
   const needsText = useMemo(() => (overview?.textLayers ? overview.textLayers.none + overview.textLayers.garbledNative : 0), [overview]);
 
   if (error) return <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">{error}</p>;
-  if (!overview) return <div className="flex h-40 items-center justify-center text-sm text-gray-400"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading the book…</div>;
+  if (!overview) return <div className="flex h-40 items-center justify-center text-sm text-gray-400"><Loader2 className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> Loading the book…</div>;
 
   const purged = Boolean(overview.draft.purgedAt);
 
@@ -251,11 +251,11 @@ export default function SourcePageViewer({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-black text-gray-900 dark:text-white">{overview.bookTitle}</p>
-          <p className="truncate text-[11px] text-gray-400">{overview.fileName}</p>
+          <p className="truncate text-xs text-gray-400">{overview.fileName}</p>
         </div>
         <ParityChip parity={overview.parity} pdfPages={overview.pdfPages} purged={purged} />
         <DraftChip bookId={bookId} runId={overview.runId} draft={overview.draft} onExtended={loadOverview} />
-        {showHeaderLink && <Link href={`/admin/question-bank/books/${bookId}/source`} target="_blank" className="text-[11px] font-bold text-indigo-600 hover:underline">Open full page ↗</Link>}
+        {showHeaderLink && <Link href={`/admin/question-bank/books/${bookId}/source`} target="_blank" className="text-xs font-bold text-indigo-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Open full page ↗</Link>}
       </div>
 
       {purged ? (
@@ -269,7 +269,7 @@ export default function SourcePageViewer({
           {needsText > 0 && <TextLayerBuilder bookId={bookId} runId={overview.runId} missing={overview.textLayers?.none ?? 0} garbled={overview.textLayers?.garbledNative ?? 0} onDone={loadOverview} />}
 
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => goTo(Number(pageInput) - step)} className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:bg-gray-50" aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></button>
+            <button type="button" onClick={() => goTo(Number(pageInput) - step)} className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80" aria-label="Previous page"><ChevronLeft className="h-4 w-4" /></button>
             <input
               type="number" min={1} max={pages.length} value={pageInput} aria-label="Go to page"
               onChange={(e) => setPageInput(e.target.value)}
@@ -277,18 +277,18 @@ export default function SourcePageViewer({
               className="w-16 rounded-lg border border-gray-200 px-2 py-1 text-center text-sm"
             />
             <span className="text-xs text-gray-400">of {pages.length}</span>
-            <button type="button" onClick={() => goTo(Number(pageInput) + step)} className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:bg-gray-50" aria-label="Next page"><ChevronRight className="h-4 w-4" /></button>
+            <button type="button" onClick={() => goTo(Number(pageInput) + step)} className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80" aria-label="Next page"><ChevronRight className="h-4 w-4" /></button>
             <span className="mx-1 h-5 w-px bg-gray-200" />
-            <button type="button" onClick={() => setZoom((z) => Math.max(50, z - 15))} className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:bg-gray-50" aria-label="Zoom out"><ZoomOut className="h-4 w-4" /></button>
+            <button type="button" onClick={() => setZoom((z) => Math.max(50, z - 15))} className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80" aria-label="Zoom out"><ZoomOut className="h-4 w-4" /></button>
             <span className="w-10 text-center text-xs tabular-nums text-gray-500">{zoom}%</span>
-            <button type="button" onClick={() => setZoom((z) => Math.min(220, z + 15))} className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:bg-gray-50" aria-label="Zoom in"><ZoomIn className="h-4 w-4" /></button>
+            <button type="button" onClick={() => setZoom((z) => Math.min(220, z + 15))} className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80" aria-label="Zoom in"><ZoomIn className="h-4 w-4" /></button>
             <button
               type="button" onClick={() => setShowText((v) => !v)} aria-pressed={showText}
-              className={`ml-1 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold ${showText ? 'border-indigo-300 bg-indigo-50 text-indigo-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+              className={`ml-1 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold ${showText ? 'border-indigo-300 bg-indigo-50 text-indigo-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
             >
               {showText ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} {showText ? 'Hide extracted text' : 'Show extracted text'}
             </button>
-            <span className="text-[11px] text-gray-400">Select text on the page, then copy it or send it to a field.</span>
+            <span className="text-xs text-gray-400">Select text on the page, then copy it or send it to a field.</span>
           </div>
 
           <div
@@ -299,16 +299,16 @@ export default function SourcePageViewer({
           >
             {picked && (
               <div className="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b border-indigo-200 bg-indigo-50/95 px-3 py-2 backdrop-blur" onMouseDown={(e) => e.preventDefault()}>
-                <span className="text-[11px] font-black uppercase tracking-widest text-indigo-600">{picked.lines.length} line{picked.lines.length === 1 ? '' : 's'} selected{new Set(picked.lines.map((l) => l.page)).size > 1 ? ` · pages ${describePageList([...new Set(picked.lines.map((l) => l.page))])}` : ''}</span>
-                <button type="button" onClick={() => void copySelection()} className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-100">
+                <span className="text-xs font-black text-indigo-600">{picked.lines.length} line{picked.lines.length === 1 ? '' : 's'} selected{new Set(picked.lines.map((l) => l.page)).size > 1 ? `, pages ${describePageList([...new Set(picked.lines.map((l) => l.page))])}` : ''}</span>
+                <button type="button" onClick={() => void copySelection()} className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                   {copied ? <CheckCircle2 className="h-3.5 w-3.5" /> : <ClipboardCopy className="h-3.5 w-3.5" />} {copied ? 'Copied' : 'Copy'}
                 </button>
                 {onInsert && insertTargets?.map((target) => (
-                  <button key={target.id} type="button" onClick={() => onInsert(picked.text, target.id)} className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100">
+                  <button key={target.id} type="button" onClick={() => onInsert(picked.text, target.id)} className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                     <TextCursorInput className="h-3.5 w-3.5" /> {target.label}
                   </button>
                 ))}
-                <p className="w-full truncate font-mono text-[11px] text-indigo-900/70" title={picked.text}>{picked.text.replace(/\s+/g, ' ')}</p>
+                <p className="w-full truncate font-mono text-xs text-indigo-900/70" title={picked.text}>{picked.text.replace(/\s+/g, ' ')}</p>
               </div>
             )}
 
@@ -320,12 +320,12 @@ export default function SourcePageViewer({
                 const layer = layers[page.pageNumber];
                 return (
                   <div key={page.pageNumber} className="w-full">
-                    <div className="mb-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-gray-400">
+                    <div className="mb-1 flex items-center justify-between text-xs font-bold text-gray-400">
                       <span>Page {page.pageNumber}</span>
                       <span className="flex items-center gap-3">
                         {layer === null && page.hasImage && <span className="text-amber-600">no selectable text yet</span>}
-                        {layer && layer.source === 'NATIVE_PDF' && (layer.garbled ?? 0) >= 0.08 && <span className="text-amber-600">PDF text is garbled — build the OCR text layer</span>}
-                        {layer && <button type="button" onClick={() => selectWholePage(page.pageNumber)} className="normal-case tracking-normal text-indigo-600 hover:underline">select page</button>}
+                        {layer && layer.source === 'NATIVE_PDF' && (layer.garbled ?? 0) >= 0.08 && <span className="text-amber-600">PDF text is garbled: build the OCR text layer</span>}
+                        {layer && <button type="button" onClick={() => selectWholePage(page.pageNumber)} className="normal-case tracking-normal text-indigo-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">select page</button>}
                       </span>
                     </div>
                     <div
@@ -350,13 +350,13 @@ export default function SourcePageViewer({
                               ? line.words.map(([x, w, text], wordIndex) => (
                                 <span
                                   key={`${index}:${wordIndex}`} className="srcv-line" data-p={page.pageNumber} data-l={index} data-w={wordIndex}
-                                  style={{ left: `${x * 100}%`, top: `${line.y * 100}%`, width: `${w * 100}%`, height: `${line.h * 100}%`, fontSize: `${line.h * 100 * 0.82}cqh`, color: showText ? '#111' : 'transparent', background: picked?.keys.has(lineKey(page.pageNumber, index, wordIndex)) ? SELECT_TINT : showText ? 'rgba(255,255,255,0.85)' : 'transparent' }}
+                                  style={{ left: `${x * 100}%`, top: `${line.y * 100}%`, width: `${w * 100}%`, height: `${line.h * 100}%`, fontSize: `${line.h * 100 * 0.82}cqh`, color: showText ? 'var(--primary-ink)' : 'transparent', background: picked?.keys.has(lineKey(page.pageNumber, index, wordIndex)) ? SELECT_TINT : showText ? 'rgba(255,255,255,0.85)' : 'transparent' }}
                                 >{text}</span>
                               ))
                               : (
                                 <span
                                   key={index} className="srcv-line" data-p={page.pageNumber} data-l={index}
-                                  style={{ left: `${line.x * 100}%`, top: `${line.y * 100}%`, width: `${line.w * 100}%`, height: `${line.h * 100}%`, fontSize: `${line.h * 100 * 0.82}cqh`, color: showText ? '#111' : 'transparent', userSelect: line.kind === 'text' ? 'text' : 'all', background: picked?.keys.has(lineKey(page.pageNumber, index)) ? SELECT_TINT : showText ? 'rgba(255,255,255,0.85)' : 'transparent' }}
+                                  style={{ left: `${line.x * 100}%`, top: `${line.y * 100}%`, width: `${line.w * 100}%`, height: `${line.h * 100}%`, fontSize: `${line.h * 100 * 0.82}cqh`, color: showText ? 'var(--primary-ink)' : 'transparent', userSelect: line.kind === 'text' ? 'text' : 'all', background: picked?.keys.has(lineKey(page.pageNumber, index)) ? SELECT_TINT : showText ? 'rgba(255,255,255,0.85)' : 'transparent' }}
                                 >{showText && line.text.includes('$') ? <MathRenderer content={line.text} /> : line.text}</span>
                               )
                           ))}
@@ -373,7 +373,7 @@ export default function SourcePageViewer({
                           />
                         );
                       })()}
-                      {isNear && layer === undefined && page.hasImage && <Loader2 className="absolute right-2 top-2 h-4 w-4 animate-spin text-gray-300" />}
+                      {isNear && layer === undefined && page.hasImage && <Loader2 className="absolute right-2 top-2 h-4 w-4 animate-spin text-gray-300 motion-reduce:animate-none" />}
                     </div>
                   </div>
                 );
@@ -389,19 +389,19 @@ export default function SourcePageViewer({
 function ParityChip({ parity, pdfPages, purged }: { parity: Parity | null; pdfPages: number | null; purged: boolean }) {
   if (purged || !parity) return null;
   if (parity.matches) {
-    return <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" /> {parity.pagesHeld} of {pdfPages} pages — matches the PDF</span>;
+    return <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" /> {parity.pagesHeld} of {pdfPages} pages, matching the PDF</span>;
   }
   const detail = [
     parity.missingPages.length ? `missing ${describePageList(parity.missingPages)}` : '',
     parity.missingImagePages.length ? `no image for ${describePageList(parity.missingImagePages)}` : '',
     parity.unexpectedPages.length ? `unexpected ${describePageList(parity.unexpectedPages)}` : '',
-  ].filter(Boolean).join(' · ');
-  return <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-700"><AlertTriangle className="h-3.5 w-3.5" /> {parity.pagesHeld} of {pdfPages} pages — does not match the PDF ({detail})</span>;
+  ].filter(Boolean).join(', ');
+  return <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700"><AlertTriangle className="h-3.5 w-3.5" /> {parity.pagesHeld} of {pdfPages} pages, not matching the PDF ({detail})</span>;
 }
 
 function DraftChip({ bookId, runId, draft, onExtended }: { bookId: string; runId: string; draft: Overview['draft']; onExtended: () => void }) {
   const [busy, setBusy] = useState(false);
-  if (draft.purgedAt) return <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700"><CalendarClock className="h-3.5 w-3.5" /> Draft deleted</span>;
+  if (draft.purgedAt) return <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700"><CalendarClock className="h-3.5 w-3.5" /> Draft deleted</span>;
   if (!draft.expiresAt || draft.daysRemaining === null) return null;
   const soon = draft.daysRemaining <= 14;
   const extend = async () => {
@@ -409,9 +409,9 @@ function DraftChip({ bookId, runId, draft, onExtended }: { bookId: string; runId
     try { await fetch(`/api/admin/book-drafts/${runId}/extend`, { method: 'POST' }); onExtended(); } finally { setBusy(false); }
   };
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${soon ? 'bg-amber-50 text-amber-700' : 'bg-gray-100 text-gray-600'}`} data-book={bookId}>
-      <CalendarClock className="h-3.5 w-3.5" /> Draft kept until {new Date(draft.expiresAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · {Math.max(0, draft.daysRemaining)} day{draft.daysRemaining === 1 ? '' : 's'} left
-      <button type="button" onClick={() => void extend()} disabled={busy} className="rounded bg-white/70 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider hover:bg-white disabled:opacity-50">{busy ? '…' : 'Keep 60 more days'}</button>
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${soon ? 'bg-amber-50 text-amber-700' : 'bg-gray-100 text-gray-600'}`} data-book={bookId}>
+      <CalendarClock className="h-3.5 w-3.5" /> Draft kept until {new Date(draft.expiresAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}, {Math.max(0, draft.daysRemaining)} day{draft.daysRemaining === 1 ? '' : 's'} left
+      <button type="button" onClick={() => void extend()} disabled={busy} className="rounded bg-white/70 px-1.5 py-0.5 text-xs font-black hover:bg-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">{busy ? '…' : 'Keep 60 more days'}</button>
     </span>
   );
 }
@@ -448,7 +448,7 @@ function TextLayerBuilder({ bookId, runId, missing, garbled, onDone }: { bookId:
         if (!data.nextStartPage) break;
         startPage = data.nextStartPage;
       }
-      setStatus(`Done: ${native} from the PDF's text${allowOcr ? `, ${ocr} read with OCR` : skipped ? `, ${skipped} still need OCR` : ''}${failures.length ? ` · ${failures.length} failed (${failures.slice(0, 3).join('; ')})` : ''}.`);
+      setStatus(`Done: ${native} from the PDF's text${allowOcr ? `, ${ocr} read with OCR` : skipped ? `, ${skipped} still need OCR` : ''}${failures.length ? `, ${failures.length} failed (${failures.slice(0, 3).join('; ')})` : ''}.`);
       onDone();
     } catch (e) {
       setStatus(e instanceof Error ? e.message : 'Could not build the text layer');
@@ -469,13 +469,13 @@ function TextLayerBuilder({ bookId, runId, missing, garbled, onDone }: { bookId:
         {missing} page{missing === 1 ? ' has' : 's have'} no selectable text yet{garbled ? ` and ${garbled} ${garbled === 1 ? 'has' : 'have'} unreadable PDF text` : ''}. The page images are complete either way; this only adds the text you select and copy.
       </p>
       {counts && counts.freeToBuild > 0 && (
-        <button type="button" disabled={busy !== null} onClick={() => void run(false)} className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-bold hover:bg-amber-100 disabled:opacity-50">
-          {busy === 'free' ? <Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" /> : null}Build {counts.freeToBuild} from the PDF text (free)
+        <button type="button" disabled={busy !== null} onClick={() => void run(false)} className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-bold hover:bg-amber-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+          {busy === 'free' ? <Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : null}Build {counts.freeToBuild} from the PDF text (free)
         </button>
       )}
       {counts && counts.needOcr > 0 && (
-        <button type="button" disabled={busy !== null} onClick={confirmOcr} className="rounded-lg border border-amber-400 bg-amber-100 px-3 py-1.5 font-bold hover:bg-amber-200 disabled:opacity-50">
-          {busy === 'ocr' ? <Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" /> : null}Read {counts.needOcr} page{counts.needOcr === 1 ? '' : 's'} with OCR (uses Mathpix credits)
+        <button type="button" disabled={busy !== null} onClick={confirmOcr} className="rounded-lg border border-amber-400 bg-amber-100 px-3 py-1.5 font-bold hover:bg-amber-200 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+          {busy === 'ocr' ? <Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : null}Read {counts.needOcr} page{counts.needOcr === 1 ? '' : 's'} with OCR (uses Mathpix credits)
         </button>
       )}
       {status && <p className="w-full font-semibold">{status}</p>}

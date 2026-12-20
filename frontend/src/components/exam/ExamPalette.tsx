@@ -14,7 +14,7 @@ export const QUESTION_STATUS_LEGEND: Array<{ status: QuestionStatus; label: stri
 const CELL: Record<QuestionStatus, string> = {
   ANSWERED: 'bg-emerald-500 text-white border-emerald-600',
   NOT_ANSWERED: 'bg-rose-500 text-white border-rose-600',
-  NOT_VISITED: 'bg-white dark:bg-surface text-slate-600 dark:text-slate-300 border-slate-300 dark:border-white/20',
+  NOT_VISITED: 'bg-surface text-foreground border-slate-300 dark:border-white/20',
   MARKED_FOR_REVIEW: 'bg-indigo-600 text-white border-indigo-700',
   ANSWERED_AND_MARKED: 'bg-indigo-600 text-white border-indigo-700 ring-2 ring-emerald-400 ring-offset-1 dark:ring-offset-surface-muted',
 };
@@ -38,17 +38,17 @@ export default function ExamPalette({
   const counts = statusCounts(slotRepresentatives(section, responses), responses);
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="border-b border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-surface">
+      <div className="border-b border-border-subtle bg-surface p-5">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">{section.title}</h3>
-          <button type="button" onClick={onOverview} className="text-[11px] font-black text-indigo-600 hover:underline dark:text-brand">Overview</button>
+          <h3 className="text-sm font-bold text-foreground">{section.title}</h3>
+          <button type="button" onClick={onOverview} className="min-h-10 rounded-lg px-2 text-sm font-bold text-brand underline-offset-4 transition-colors duration-[var(--dur-micro)] hover:underline focus-visible:outline-2 focus-visible:outline-focus">Overview</button>
         </div>
-        <ul className="grid grid-cols-1 gap-2 text-[11px] font-bold text-slate-600 dark:text-slate-300 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2 text-sm font-bold text-muted-ink sm:grid-cols-2">
           {QUESTION_STATUS_LEGEND.map(item => (
             <li key={item.status} className="flex items-center gap-2">
               <span className={`h-4 w-4 shrink-0 rounded border ${item.swatch}`} aria-hidden />
               <span className="flex-1">{item.label}</span>
-              <span className="tabular-nums text-slate-900 dark:text-white">{counts[item.status]}</span>
+              <span className="tabular-nums text-foreground">{counts[item.status]}</span>
             </li>
           ))}
         </ul>
@@ -68,7 +68,7 @@ export default function ExamPalette({
                 aria-label={`Question ${offset + 1}, ${QUESTION_STATUS_LEGEND.find(item => item.status === status)?.label.toLowerCase()}${section.choiceGroups[id] ? ', has an alternative' : ''}`}
                 title={section.choiceGroups[id] ? 'Internal choice: answer this or its alternative' : undefined}
                 aria-current={current ? 'true' : undefined}
-                className={`flex aspect-square items-center justify-center rounded-lg border-2 text-xs font-black transition ${CELL[status]} ${section.choiceGroups[id] ? '!border-dashed' : ''} ${current ? 'outline outline-2 outline-offset-2 outline-slate-900 dark:outline-white' : ''}`}
+                className={`flex aspect-square min-h-10 items-center justify-center rounded-lg border-2 text-sm font-black tabular-nums transition-[opacity,transform] duration-[var(--dur-micro)] hover:opacity-85 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${CELL[status]} ${section.choiceGroups[id] ? '!border-dashed' : ''} ${current ? 'outline outline-2 outline-offset-2 outline-foreground' : ''}`}
               >
                 {offset + 1}
               </button>
@@ -77,12 +77,12 @@ export default function ExamPalette({
         </div>
       </div>
 
-      <div className="border-t border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-surface">
+      <div className="border-t border-border-subtle bg-surface p-5">
         <button
           type="button"
           onClick={onSubmit}
           disabled={submitting}
-          className="w-full rounded-xl bg-rose-600 py-4 text-sm font-black uppercase tracking-widest text-white transition hover:bg-rose-700 disabled:opacity-50"
+          className="app-secondary w-full"
         >
           Review &amp; Submit
         </button>

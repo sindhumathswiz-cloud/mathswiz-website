@@ -368,48 +368,67 @@ export default function TestCreatorStudio() {
   };
 
   return (
-    <div className="flex h-screen w-full bg-slate-50 dark:bg-background text-slate-900 dark:text-white overflow-hidden print:h-auto print:overflow-visible font-sans">
+    <div className="flex w-full flex-col bg-background text-foreground lg:h-screen lg:overflow-hidden print:h-auto print:overflow-visible">
+
+      {/* ─── TOP BAR: the studio's name and its actions, one primary (Save Test) ─── */}
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-surface px-4 py-3 sm:px-6 print:hidden">
+        <h1 className="font-display text-2xl font-semibold text-foreground">Test Creator Studio</h1>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setIsAIModalOpen(true)} className="app-secondary">
+            <Sparkles className="h-4 w-4" aria-hidden /> Generate with AI
+          </button>
+          <button type="button" onClick={() => setIsPickModalOpen(true)} className="app-secondary">
+            <Filter className="h-4 w-4" aria-hidden /> Auto-pick by Filters
+          </button>
+          <button type="button" onClick={handlePrint} className="app-secondary">
+            <Printer className="h-4 w-4" aria-hidden /> Export PDF
+          </button>
+          <button type="button" onClick={handleSaveTest} disabled={isSaving} className="app-primary">
+            {isSaving ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />} Save Test
+          </button>
+        </div>
+      </header>
+
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row print:block">
 
       {/* ─── LEFT PANEL (REPOSITORY) ─── */}
-      <div className="w-1/2 flex flex-col border-r border-slate-200 dark:border-white/10 bg-white dark:bg-surface print:hidden">
-        <div className="p-4 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.02]">
-          <h2 className="font-display text-lg font-black text-slate-800 dark:text-white mb-4 flex items-center gap-2">
-            <Search className="w-5 h-5 text-indigo-500 dark:text-brand" /> Question Repository
-          </h2>
+      <div className="flex w-full flex-col border-b border-border-subtle bg-surface lg:w-1/2 lg:border-b-0 lg:border-r print:hidden">
+        <div className="border-b border-border-subtle bg-surface p-4">
+          <h2 className="mb-3 font-display text-lg font-semibold text-foreground">Question Repository</h2>
 
           {/* Filters */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <select value={filterSubject} onChange={e => setFilterSubject(e.target.value)} className="bg-white dark:bg-white/5 dark:text-white border dark:border-white/10 rounded p-2 text-sm outline-none focus:border-indigo-500 dark:focus:border-brand">
+          <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
+            <select value={filterSubject} onChange={e => setFilterSubject(e.target.value)} className={FILTER}>
               <option value="All">All Subjects</option>
               <option value="Mathematics">Mathematics</option>
               <option value="Physics">Physics</option>
               <option value="Chemistry">Chemistry</option>
             </select>
-            <select data-testid="filter-topic-select" value={filterTopic} onChange={e => setFilterTopic(e.target.value)} className="bg-white dark:bg-white/5 dark:text-white border dark:border-white/10 rounded p-2 text-sm outline-none focus:border-indigo-500 dark:focus:border-brand">
+            <select data-testid="filter-topic-select" value={filterTopic} onChange={e => setFilterTopic(e.target.value)} className={FILTER}>
               <option value="All">All Topics</option>
               <option value="Calculus">Calculus</option>
               <option value="Algebra">Algebra</option>
               <option value="Mechanics">Mechanics</option>
             </select>
-            <select value={filterDifficulty} onChange={e => setFilterDifficulty(e.target.value)} className="bg-white dark:bg-white/5 dark:text-white border dark:border-white/10 rounded p-2 text-sm outline-none focus:border-indigo-500 dark:focus:border-brand">
+            <select value={filterDifficulty} onChange={e => setFilterDifficulty(e.target.value)} className={FILTER}>
               <option value="All">All Difficulties</option>
               <option value="EASY">Easy</option>
               <option value="MEDIUM">Medium</option>
               <option value="HARD">Hard</option>
             </select>
-            <select data-testid="filter-type-select" value={filterType} onChange={e => setFilterType(e.target.value)} className="bg-white dark:bg-white/5 dark:text-white border dark:border-white/10 rounded p-2 text-sm outline-none focus:border-indigo-500 dark:focus:border-brand">
+            <select data-testid="filter-type-select" value={filterType} onChange={e => setFilterType(e.target.value)} className={FILTER}>
               <option value="All">All Types</option>
               <option value="SINGLE_CHOICE">Single MCQ</option>
               <option value="MULTIPLE_CHOICE">Multi MCQ</option>
               <option value="INTEGER">Integer</option>
               <option value="SUBJECTIVE">Subjective</option>
-              <option value="ASSERTION_REASONING">Assertion–reason</option>
+              <option value="ASSERTION_REASONING">Assertion-reason</option>
               <option value="VERY_SHORT_ANSWER">Very short answer</option>
               <option value="SHORT_ANSWER">Short answer</option>
               <option value="LONG_ANSWER">Long answer</option>
               <option value="CASE_STUDY">Case study</option>
             </select>
-            <select value={filterClass} onChange={e => setFilterClass(e.target.value)} className="bg-white dark:bg-white/5 dark:text-white border dark:border-white/10 rounded p-2 text-sm outline-none focus:border-indigo-500 dark:focus:border-brand">
+            <select value={filterClass} onChange={e => setFilterClass(e.target.value)} className={FILTER}>
                 <option value="All">All Classes</option>
                 <option value="Class 12">Class 12</option>
                 <option value="Class 11">Class 11</option>
@@ -420,13 +439,13 @@ export default function TestCreatorStudio() {
         </div>
 
         {/* Scrollable Question List */}
-        <div className="flex-1 overflow-y-auto p-4 bg-slate-100 dark:bg-background custom-scrollbar">
+        <div className="custom-scrollbar flex-1 bg-surface-muted p-4 lg:overflow-y-auto">
           {isLoadingQuestions ? (
-            <div className="flex items-center justify-center h-full">
-              <Loader2 className="w-8 h-8 text-indigo-500 dark:text-brand animate-spin" />
+            <div className="space-y-4" aria-busy="true" aria-label="Loading questions">
+              {[0, 1, 2].map(i => <div key={i} className="h-28 rounded-2xl border border-border-subtle bg-surface motion-safe:animate-pulse" />)}
             </div>
           ) : availableQuestions.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full opacity-50">
+            <div className="dashboard-empty bg-surface">
               <p className="font-bold">No questions found</p>
             </div>
           ) : (
@@ -437,17 +456,18 @@ export default function TestCreatorStudio() {
                 </p>
               )}
               {availableQuestions.map((q, idx) => (
-                <div key={q.id} className="bg-white dark:bg-surface p-4 rounded-xl border border-slate-200 dark:border-white/10 shadow-sm flex flex-col gap-3 hover:border-indigo-300 dark:hover:border-brand/40 transition-colors">
+                <div key={q.id} className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4">
                   <div className="flex justify-between items-start">
                     <div className="flex gap-2 mb-2 flex-wrap">
-                      <span className="bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 text-[10px] uppercase font-bold px-2 py-0.5 rounded">{q.difficulty}</span>
-                      <span className="bg-indigo-50 dark:bg-brand/15 text-indigo-600 dark:text-brand text-[10px] uppercase font-bold px-2 py-0.5 rounded">{q.type}</span>
+                      <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-sm font-bold text-foreground">{sentence(q.difficulty)}</span>
+                      <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-sm font-bold text-brand dark:bg-brand/15">{sentence(q.type)}</span>
                     </div>
                     <button
+                      type="button"
                       onClick={() => addQuestionToTest(q)}
-                      className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white px-3 py-1 rounded-md text-xs font-bold transition flex items-center gap-1 shadow-sm"
+                      className="app-secondary min-h-10 shrink-0 px-3"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Add
+                      <Plus className="h-4 w-4" aria-hidden /> Add
                     </button>
                   </div>
 
@@ -459,7 +479,7 @@ export default function TestCreatorStudio() {
                   {q.type.includes('CHOICE') && q.options && Array.isArray(q.options) && (
                     <div className="grid grid-cols-2 gap-2 mt-2">
                        {q.options.map((opt: string, i: number) => (
-                          <div key={i} className="text-xs bg-slate-50 dark:bg-white/5 dark:text-slate-300 p-2 rounded border border-slate-100 dark:border-white/10">
+                          <div key={i} className="rounded-xl border border-border-subtle bg-surface-muted p-2 text-sm text-foreground">
                              <span className="font-bold mr-1">{String.fromCharCode(65 + i)}.</span>
                              <MathRenderer content={opt} />
                           </div>
@@ -474,56 +494,38 @@ export default function TestCreatorStudio() {
       </div>
 
       {/* ─── RIGHT PANEL (CURRENT TEST CONFIG/CART) ─── */}
-      <div className="w-1/2 flex flex-col bg-white dark:bg-surface print:w-full print:block">
+      <div className="flex w-full flex-col bg-surface lg:w-1/2 print:w-full print:block">
 
         {/* Test Header Config */}
-        <div className="p-6 border-b border-slate-200 dark:border-white/10 bg-white dark:bg-surface">
-          <div className="flex justify-between items-center mb-6 print:hidden">
-            <h1 className="font-display text-2xl font-black text-slate-900 dark:text-white">Test Creator Studio</h1>
-            <div className="flex gap-2">
-               <button onClick={() => setIsAIModalOpen(true)} className="bg-gradient-to-r from-purple-600 to-indigo-600 dark:from-brand-violet dark:to-brand hover:opacity-90 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg flex items-center gap-2 transition-all">
-                 <Sparkles className="w-4 h-4" /> Generate with AI
-               </button>
-               <button onClick={() => setIsPickModalOpen(true)} className="bg-indigo-50 dark:bg-brand/10 hover:bg-indigo-100 dark:hover:bg-brand/20 text-indigo-700 dark:text-brand border border-indigo-200 dark:border-brand/20 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all">
-                 <Filter className="w-4 h-4" /> Auto-pick by Filters
-               </button>
-               <button onClick={handlePrint} className="bg-slate-800 dark:bg-white/10 hover:bg-slate-700 dark:hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-bold shadow flex items-center gap-2 transition-all">
-                 <Printer className="w-4 h-4" /> Export PDF
-               </button>
-               <button onClick={handleSaveTest} disabled={isSaving} className="bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-500 dark:hover:bg-emerald-400 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg flex items-center gap-2 transition-all">
-                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save Test
-               </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-4 gap-4 mb-4">
+        <div className="border-b border-border-subtle bg-surface p-4 sm:p-6">
+          <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
              <div className="col-span-2">
-               <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Test Title</label>
-               <input type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Midterm Examination" className="w-full border-b-2 border-slate-300 dark:border-white/10 focus:border-indigo-500 dark:focus:border-brand outline-none text-xl font-black py-1 print:border-none bg-transparent dark:text-white" />
+               <label className="mb-1 block text-sm font-bold text-muted-ink">Test Title</label>
+               <input type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Midterm Examination" className="w-full border-b-2 border-border-subtle focus:border-indigo-500 dark:focus:border-brand outline-none text-xl font-black py-1 print:border-none bg-transparent dark:text-white" />
              </div>
              <div>
-               <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Mode</label>
-               <select value={mode} onChange={e => setMode(e.target.value)} className="w-full border-b-2 border-slate-300 dark:border-white/10 focus:border-indigo-500 dark:focus:border-brand outline-none text-sm font-bold py-1.5 print:appearance-none bg-transparent dark:text-white">
+               <label className="mb-1 block text-sm font-bold text-muted-ink">Mode</label>
+               <select value={mode} onChange={e => setMode(e.target.value)} className="w-full border-b-2 border-border-subtle focus:border-indigo-500 dark:focus:border-brand outline-none text-sm font-bold py-1.5 print:appearance-none bg-transparent dark:text-white">
                  <option value="STRICT">Strict Evaluation</option>
                  <option value="PRACTICE">Practice Mode</option>
                </select>
              </div>
              <div>
-               <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Duration (mins)</label>
-               <input type="number" value={duration} onChange={e => setDuration(e.target.value)} className="w-full border-b-2 border-slate-300 dark:border-white/10 focus:border-indigo-500 dark:focus:border-brand outline-none text-sm font-bold py-1.5 print:border-none bg-transparent dark:text-white" />
+               <label className="mb-1 block text-sm font-bold text-muted-ink">Duration (mins)</label>
+               <input type="number" value={duration} onChange={e => setDuration(e.target.value)} className="w-full border-b-2 border-border-subtle focus:border-indigo-500 dark:focus:border-brand outline-none text-sm font-bold py-1.5 print:border-none bg-transparent dark:text-white" />
              </div>
           </div>
           <div className="mb-4 print:hidden" data-testid="exam-pattern-picker">
-             <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Start from an exam pattern</label>
-             <select aria-label="Exam pattern" value={examPattern} onChange={e => applyPattern(e.target.value)} className="w-full border dark:border-white/10 bg-white dark:bg-white/5 dark:text-white rounded-lg p-2 text-sm outline-none focus:border-indigo-500 dark:focus:border-brand">
-                <option value="">Custom — build the sections yourself</option>
+             <label className="mb-1 block text-sm font-bold text-muted-ink">Start from an exam pattern</label>
+             <select aria-label="Exam pattern" value={examPattern} onChange={e => applyPattern(e.target.value)} className="app-field text-sm">
+                <option value="">Custom: build the sections yourself</option>
                 {EXAM_PATTERNS.map(pattern => <option key={pattern.id} value={pattern.id}>{pattern.name} · {pattern.summary}</option>)}
              </select>
-             {findExamPattern(examPattern) && <p className="mt-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">{findExamPattern(examPattern)!.verifyNote}</p>}
+             {findExamPattern(examPattern) && <p className="mt-1.5 text-sm font-bold text-amber-800 dark:text-amber-300">{findExamPattern(examPattern)!.verifyNote}</p>}
           </div>
           <div className="mb-4 print:hidden">
-             <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Save as</label>
-             <select data-testid="save-as-select" value={templateType} onChange={e => setTemplateType(e.target.value)} className="w-full border dark:border-white/10 bg-white dark:bg-white/5 dark:text-white rounded-lg p-2 text-sm outline-none focus:border-indigo-500 dark:focus:border-brand">
+             <label className="mb-1 block text-sm font-bold text-muted-ink">Save as</label>
+             <select data-testid="save-as-select" value={templateType} onChange={e => setTemplateType(e.target.value)} className="app-field text-sm">
                 <option value="">Live test / homework</option>
                 <option value="WORKSHEET">Reusable template — Worksheet</option>
                 <option value="REVISION_PACK">Reusable template — Revision pack</option>
@@ -532,8 +534,8 @@ export default function TestCreatorStudio() {
              </select>
           </div>
           <div className="print:hidden">
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Description / General Instructions</label>
-              <textarea value={description} onChange={e => setDescription(e.target.value)} rows={2} className="w-full border dark:border-white/10 bg-white dark:bg-white/5 dark:text-white rounded-lg p-3 text-sm outline-none focus:border-indigo-500 dark:focus:border-brand custom-scrollbar" placeholder="General test instructions..." />
+              <label className="mb-1 block text-sm font-bold text-muted-ink">Description / General Instructions</label>
+              <textarea value={description} onChange={e => setDescription(e.target.value)} rows={2} className="app-field custom-scrollbar py-2.5 text-sm" placeholder="General test instructions..." />
           </div>
           {/* Print only description view */}
           {description && (
@@ -544,45 +546,45 @@ export default function TestCreatorStudio() {
         </div>
 
         {/* Sections & Added Questions List */}
-        <div className="flex-1 overflow-y-auto p-6 bg-slate-50 dark:bg-background print:bg-white print:p-0 custom-scrollbar">
+        <div className="custom-scrollbar flex-1 bg-background p-4 sm:p-6 lg:overflow-y-auto print:bg-white print:p-0">
 
            <div className="flex items-center justify-between mb-6 print:hidden">
-              <h3 className="font-display text-lg font-black text-slate-800 dark:text-white">Test Sections</h3>
-              <button onClick={addSection} className="text-indigo-600 dark:text-brand hover:bg-indigo-50 dark:hover:bg-brand/10 font-bold text-sm px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-brand/20 flex items-center gap-1 transition-colors">
-                 <Plus className="w-4 h-4" /> Add Section
+              <h2 className="font-display text-lg font-semibold text-foreground">Test Sections</h2>
+              <button type="button" onClick={addSection} className="app-secondary min-h-10 px-3">
+                 <Plus className="h-4 w-4" aria-hidden /> Add Section
               </button>
            </div>
 
            {sections.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-12 opacity-50 border-2 border-dashed border-slate-300 dark:border-white/10 rounded-xl print:hidden">
-                 <p className="font-bold text-lg">No sections added</p>
-                 <p className="text-sm">Click "Add Section" or generate a blueprint to start</p>
+              <div className="dashboard-empty print:hidden">
+                 <p className="text-lg font-bold text-foreground">No sections added</p>
+                 <p className="text-sm">Click &ldquo;Add Section&rdquo; or generate a blueprint to start</p>
               </div>
            ) : (
              <div className="space-y-8">
                {sections.map((section, sIdx) => (
-                 <div key={section.id} className={`bg-white dark:bg-surface rounded-xl ${activeSectionId === section.id ? 'ring-2 ring-indigo-500 dark:ring-brand' : 'border border-slate-200 dark:border-white/10'} shadow-sm overflow-hidden print:ring-0 print:border-none print:shadow-none`}>
+                 <div key={section.id} className={`overflow-hidden rounded-3xl bg-surface shadow-[var(--shadow-card)] ${activeSectionId === section.id ? 'ring-2 ring-focus' : 'border border-border-subtle'} print:rounded-none print:border-none print:shadow-none print:ring-0`}>
 
                    {/* Section Header */}
                    <div
                       onClick={() => setActiveSectionId(section.id)}
-                      className={`p-4 border-b border-slate-100 dark:border-white/10 cursor-pointer print:p-0 print:border-b-2 print:border-black print:mb-4 print:pb-2 ${activeSectionId === section.id ? 'bg-indigo-50/50 dark:bg-brand/10' : ''}`}
+                      className={`p-4 border-b border-border-subtle cursor-pointer print:p-0 print:border-b-2 print:border-black print:mb-4 print:pb-2 ${activeSectionId === section.id ? 'bg-surface-muted' : ''}`}
                    >
                      <div className="flex justify-between items-start print:items-end">
                        <div className="flex-1 pr-4">
-                          <input type="text" value={section.title} onChange={e => updateSection(section.id, 'title', e.target.value)} onClick={e => e.stopPropagation()} placeholder="Section Title..." className="w-full font-black text-lg bg-transparent outline-none mb-1 text-slate-800 dark:text-white" />
-                          <input type="text" value={section.instructions} onChange={e => updateSection(section.id, 'instructions', e.target.value)} onClick={e => e.stopPropagation()} placeholder="Section instructions..." className="w-full text-xs text-slate-500 dark:text-slate-400 bg-transparent outline-none" />
+                          <input type="text" value={section.title} onChange={e => updateSection(section.id, 'title', e.target.value)} onClick={e => e.stopPropagation()} placeholder="Section Title..." className="w-full font-black text-lg bg-transparent outline-none mb-1 text-foreground" />
+                          <input type="text" value={section.instructions} onChange={e => updateSection(section.id, 'instructions', e.target.value)} onClick={e => e.stopPropagation()} placeholder="Section instructions..." className="w-full text-xs text-muted-ink bg-transparent outline-none" />
                        </div>
                        <div className="flex flex-col items-end gap-2 shrink-0 print:flex-row print:gap-4 print:items-center">
-                          <div className="flex gap-2 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
-                            <span className="bg-slate-100 dark:bg-white/5 px-2 py-1 rounded print:bg-transparent print:p-0">Marks: <input type="number" step="0.5" value={section.marksPerQuestion} onChange={e => updateSection(section.id, 'marksPerQuestion', parseFloat(e.target.value))} onClick={e => e.stopPropagation()} className="w-10 bg-transparent text-slate-800 dark:text-white border-b border-slate-300 dark:border-white/20 text-center outline-none" /></span>
+                          <div className="flex gap-2 text-xs font-bold text-muted-ink">
+                            <span className="bg-surface-muted px-2 py-1 rounded print:bg-transparent print:p-0">Marks: <input type="number" step="0.5" value={section.marksPerQuestion} onChange={e => updateSection(section.id, 'marksPerQuestion', parseFloat(e.target.value))} onClick={e => e.stopPropagation()} className="w-10 bg-transparent text-foreground border-b border-border-subtle text-center outline-none" /></span>
                             <span className="bg-red-50 dark:bg-rose-500/10 text-red-600 dark:text-rose-400 px-2 py-1 rounded print:bg-transparent print:p-0">Neg: <input type="number" step="0.5" value={section.negativeMarks} onChange={e => updateSection(section.id, 'negativeMarks', parseFloat(e.target.value))} onClick={e => e.stopPropagation()} className="w-10 bg-transparent text-red-700 dark:text-rose-400 border-b border-red-300 dark:border-rose-500/30 text-center outline-none" /></span>
                           </div>
-                          <div className="flex items-center gap-2 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 print:hidden">
-                            <span className="bg-indigo-50 dark:bg-brand/10 text-indigo-700 dark:text-brand px-2 py-1 rounded">Attempt any <input type="number" min={1} max={Math.max(1, slotCountOf(section.questions))} placeholder="all" aria-label={`${section.title} attempt limit`} value={section.attemptLimit ?? ''} onChange={e => { const n = parseInt(e.target.value, 10); updateSection(section.id, 'attemptLimit', Number.isInteger(n) && n > 0 ? n : null); }} onClick={e => e.stopPropagation()} className="w-10 bg-transparent border-b border-indigo-300 text-center outline-none" /> of {slotCountOf(section.questions)}</span>
+                          <div className="flex items-center gap-2 text-xs font-bold text-muted-ink print:hidden">
+                            <span className="bg-indigo-50 dark:bg-brand/10 text-brand px-2 py-1 rounded">Attempt any <input type="number" min={1} max={Math.max(1, slotCountOf(section.questions))} placeholder="all" aria-label={`${section.title} attempt limit`} value={section.attemptLimit ?? ''} onChange={e => { const n = parseInt(e.target.value, 10); updateSection(section.id, 'attemptLimit', Number.isInteger(n) && n > 0 ? n : null); }} onClick={e => e.stopPropagation()} className="w-10 bg-transparent border-b border-indigo-300 text-center outline-none" /> of {slotCountOf(section.questions)}</span>
                             {section.targetQuestions ? <span className={slotCountOf(section.questions) >= section.targetQuestions ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}>{slotCountOf(section.questions)}/{section.targetQuestions} questions</span> : null}
                           </div>
-                          <button onClick={(e) => { e.stopPropagation(); removeSection(section.id); }} className="text-slate-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-rose-400 print:hidden transition-colors"><Trash2 className="w-4 h-4" /></button>
+                          <button type="button" aria-label={`Remove ${section.title || 'section'}`} onClick={(e) => { e.stopPropagation(); removeSection(section.id); }} className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted-ink transition-colors duration-[var(--dur-micro)] hover:bg-red-50 hover:text-red-700 active:bg-red-100 dark:hover:bg-red-500/10 dark:hover:text-red-300 print:hidden"><Trash2 className="h-4 w-4" aria-hidden /></button>
                        </div>
                      </div>
                    </div>
@@ -590,41 +592,41 @@ export default function TestCreatorStudio() {
                    {/* Section Questions */}
                    <div className="p-4 space-y-4 print:p-0">
                       {section.questions.length === 0 ? (
-                        <div className="text-center p-6 text-sm text-slate-400 font-bold print:hidden">
-                           Empty Section - Click "+ Add" on questions from the repository.
+                        <div className="text-center p-6 text-sm text-muted-ink font-bold print:hidden">
+                           Empty section. Click &ldquo;+ Add&rdquo; on questions from the repository.
                         </div>
                       ) : (
                         section.questions.map((q, qIndex) => (
                            <div key={q.id} className="group relative pl-8 print:pl-6 print:break-inside-avoid print:mb-6">
                               {qIndex > 0 && (
                                 <div className="mb-2 flex items-center gap-2 print:mb-1">
-                                  <span className={`text-[10px] font-black uppercase tracking-widest ${q.choiceGroup && q.choiceGroup === section.questions[qIndex - 1].choiceGroup ? 'text-indigo-600 dark:text-brand' : 'hidden print:hidden'}`}>— OR —</span>
+                                  <span className={`text-xs font-black ${q.choiceGroup && q.choiceGroup === section.questions[qIndex - 1].choiceGroup ? 'text-brand' : 'hidden print:hidden'}`}>— OR —</span>
                                   <button
                                     type="button"
                                     data-testid={`alt-toggle-${section.id}-${qIndex}`}
                                     onClick={() => toggleAlternativeAt(section.id, qIndex)}
-                                    className="print:hidden rounded-md border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-500 opacity-0 transition-opacity hover:border-indigo-300 hover:text-indigo-600 focus:opacity-100 group-hover:opacity-100 dark:border-white/10 dark:text-slate-400"
+                                    className="print:hidden rounded-md border border-border-subtle px-2 py-0.5 text-xs font-bold text-muted-ink opacity-0 transition-opacity hover:border-indigo-300 hover:text-indigo-600 focus:opacity-100 group-hover:opacity-100"
                                   >
                                     {q.choiceGroup && q.choiceGroup === section.questions[qIndex - 1].choiceGroup ? `Not an alternative to Q${qIndex}` : `Make this an alternative to Q${qIndex}`}
                                   </button>
                                 </div>
                               )}
                               {/* Controls */}
-                              <div className="absolute left-0 top-0 bottom-0 w-8 flex flex-col items-center pt-1 print:hidden opacity-0 group-hover:opacity-100 transition-opacity">
-                                 <button onClick={() => moveQuestion(section.id, qIndex, 'up')} disabled={qIndex === 0} className="text-slate-400 hover:text-indigo-600 disabled:opacity-30"><ArrowUp className="w-3.5 h-3.5" /></button>
-                                 <span className="text-[10px] font-black text-slate-300 my-1">{qIndex + 1}</span>
-                                 <button onClick={() => moveQuestion(section.id, qIndex, 'down')} disabled={qIndex === section.questions.length - 1} className="text-slate-400 hover:text-indigo-600 disabled:opacity-30"><ArrowDown className="w-3.5 h-3.5" /></button>
+                              <div className="absolute left-0 top-0 bottom-0 w-8 flex flex-col items-center pt-1 print:hidden opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+                                 <button type="button" aria-label={`Move question ${qIndex + 1} up`} onClick={() => moveQuestion(section.id, qIndex, 'up')} disabled={qIndex === 0} className="text-muted-ink hover:text-indigo-600 disabled:opacity-30"><ArrowUp className="w-3.5 h-3.5" /></button>
+                                 <span className="my-1 text-xs font-black text-muted-ink">{qIndex + 1}</span>
+                                 <button type="button" aria-label={`Move question ${qIndex + 1} down`} onClick={() => moveQuestion(section.id, qIndex, 'down')} disabled={qIndex === section.questions.length - 1} className="text-muted-ink hover:text-indigo-600 disabled:opacity-30"><ArrowDown className="w-3.5 h-3.5" /></button>
                               </div>
 
-                              <div className="absolute -left-2 top-0 print:left-0 print:top-0 w-8 text-center text-sm font-black text-slate-800">
+                              <div className="absolute -left-2 top-0 print:left-0 print:top-0 w-8 text-center text-sm font-black text-foreground">
                                  {qIndex + 1}.
                               </div>
                               
                               <div className="flex justify-between items-start gap-4">
-                                <div className="text-sm flex-1 text-slate-900 dark:text-white">
+                                <div className="text-sm flex-1 text-foreground">
                                   <MathRenderer content={q.content} /><QuestionFigures questionId={q.id} />
                                 </div>
-                                <button onClick={() => removeQuestionFromTest(section.id, q.id)} className="text-slate-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-rose-400 shrink-0 print:hidden opacity-0 group-hover:opacity-100 transition-opacity"><X className="w-4 h-4" /></button>
+                                <button type="button" aria-label={`Remove question ${qIndex + 1}`} onClick={() => removeQuestionFromTest(section.id, q.id)} className="shrink-0 text-muted-ink opacity-0 transition-opacity hover:text-red-700 focus:opacity-100 group-hover:opacity-100 dark:hover:text-red-300 print:hidden"><X className="h-4 w-4" aria-hidden /></button>
                               </div>
                               
                               {/* Print / Render Options */}
@@ -650,31 +652,32 @@ export default function TestCreatorStudio() {
            )}
         </div>
       </div>
+      </div>
 
       {/* ─── AI BLUEPRINT MODAL ─── */}
       {isAIModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 print:hidden">
-           <div className="bg-white dark:bg-surface rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden border border-slate-200 dark:border-white/10">
-              <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex justify-between items-center bg-slate-50 dark:bg-white/[0.02]">
-                 <h2 className="font-display text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-purple-600 dark:text-brand-violet" /> AI Blueprint Generator
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 print:hidden">
+           <div role="dialog" aria-modal="true" aria-label="AI Blueprint Generator" className="w-full max-w-2xl overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-2xl">
+              <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
+                 <h2 className="font-display text-lg font-semibold text-foreground">
+                    AI Blueprint Generator
                  </h2>
-                 <button onClick={() => setIsAIModalOpen(false)} className="text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-white"><X className="w-5 h-5" /></button>
+                 <button type="button" onClick={() => setIsAIModalOpen(false)} className={ICON_BTN} aria-label="Close"><X className="h-5 w-5" aria-hidden /></button>
               </div>
               <div className="p-6">
-                 <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mb-4">
+                 <p className="mb-4 text-sm text-muted-ink">
                      Describe your ideal test paper. The AI will parse your requirements, set up filters, and randomly auto-populate questions from your bank.
                  </p>
                  <textarea
                     value={aiPrompt}
                     onChange={e => setAiPrompt(e.target.value)}
                     placeholder="E.g., Give me a 50-mark test on Calculus, 60% Medium, 20% Hard. Include 10 MCQs and 2 Subjective."
-                    className="w-full border-2 border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 dark:text-white rounded-xl p-4 text-sm resize-none outline-none focus:border-purple-400 dark:focus:border-brand-violet transition-colors mb-6 h-32"
+                    className="app-field mb-6 h-32 resize-none py-3 text-sm"
                  />
                  <div className="flex justify-end gap-3">
-                    <button onClick={() => setIsAIModalOpen(false)} className="px-5 py-2 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 transition-colors">Cancel</button>
-                    <button onClick={handleGenerateBlueprint} disabled={isGeneratingBlueprint || !aiPrompt.trim()} className="bg-gradient-to-r from-purple-600 to-indigo-600 dark:from-brand-violet dark:to-brand hover:opacity-90 disabled:opacity-50 text-white px-6 py-2 rounded-xl text-sm font-black shadow-lg shadow-purple-900/20 dark:shadow-none flex items-center gap-2 transition-all">
-                       {isGeneratingBlueprint ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                    <button type="button" onClick={() => setIsAIModalOpen(false)} className="app-secondary">Cancel</button>
+                    <button type="button" onClick={handleGenerateBlueprint} disabled={isGeneratingBlueprint || !aiPrompt.trim()} className="app-primary">
+                       {isGeneratingBlueprint ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Sparkles className="h-4 w-4" aria-hidden />}
                        Generate Magic Blueprint
                     </button>
                  </div>
@@ -685,20 +688,20 @@ export default function TestCreatorStudio() {
 
       {/* ─── STRUCTURED FILTER-PICK MODAL ─── */}
       {isPickModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 print:hidden">
-           <div className="bg-white dark:bg-surface rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-slate-200 dark:border-white/10">
-              <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex justify-between items-center bg-slate-50 dark:bg-white/[0.02]">
-                 <h2 className="font-display text-lg font-black text-slate-800 dark:text-white flex items-center gap-2">
-                    <Filter className="w-5 h-5 text-indigo-600 dark:text-brand" /> Auto-pick by Filters
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 print:hidden">
+           <div role="dialog" aria-modal="true" aria-label="Auto-pick by Filters" className="w-full max-w-md overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-2xl">
+              <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
+                 <h2 className="font-display text-lg font-semibold text-foreground">
+                    Auto-pick by Filters
                  </h2>
-                 <button onClick={() => setIsPickModalOpen(false)} className="text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-white"><X className="w-5 h-5" /></button>
+                 <button type="button" onClick={() => setIsPickModalOpen(false)} className={ICON_BTN} aria-label="Close"><X className="h-5 w-5" aria-hidden /></button>
               </div>
               <div className="p-6">
-                 <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mb-4">
-                     Uses the topic/difficulty/type filters from the left panel — no AI involved, just a
+                 <p className="mb-4 text-sm text-muted-ink">
+                     Uses the topic, difficulty and type filters from the question panel. No AI involved: a
                      direct pick from questions matching those filters.
                  </p>
-                 <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">How many questions?</label>
+                 <label className="mb-1 block text-sm font-bold text-muted-ink">How many questions?</label>
                  <input
                     type="number"
                     min={1}
@@ -706,12 +709,12 @@ export default function TestCreatorStudio() {
                     data-testid="pick-count-input"
                     value={pickCount}
                     onChange={e => setPickCount(e.target.value)}
-                    className="w-full border-2 border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 dark:text-white rounded-xl p-3 text-sm outline-none focus:border-indigo-400 dark:focus:border-brand transition-colors mb-6"
+                    className="app-field mb-6"
                  />
                  <div className="flex justify-end gap-3">
-                    <button onClick={() => setIsPickModalOpen(false)} className="px-5 py-2 hover:bg-slate-100 dark:hover:bg-white/5 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 transition-colors">Cancel</button>
-                    <button onClick={handlePickByFilters} disabled={isPicking} className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 disabled:opacity-50 text-white px-6 py-2 rounded-xl text-sm font-black shadow-lg flex items-center gap-2 transition-all">
-                       {isPicking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Filter className="w-4 h-4" />}
+                    <button type="button" onClick={() => setIsPickModalOpen(false)} className="app-secondary">Cancel</button>
+                    <button type="button" onClick={handlePickByFilters} disabled={isPicking} className="app-primary">
+                       {isPicking ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Filter className="h-4 w-4" aria-hidden />}
                        Pick Questions
                     </button>
                  </div>
@@ -723,3 +726,8 @@ export default function TestCreatorStudio() {
     </div>
   );
 }
+
+// The builder's quiet controls: a compact filter select and an icon button, with every state.
+const FILTER = 'min-h-10 w-full rounded-xl border border-border-subtle bg-surface px-2.5 text-sm font-bold text-foreground transition-colors duration-[var(--dur-micro)] hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const ICON_BTN = 'inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted-ink transition-colors duration-[var(--dur-micro)] hover:bg-surface-muted hover:text-foreground active:bg-border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const sentence = (value: string) => value ? value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' ') : value;

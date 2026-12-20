@@ -78,16 +78,16 @@ export const FeeStructureGenerator = () => {
             <div className="p-8 border-b border-gray-50 bg-gray-50/50 flex flex-col md:flex-row md:items-center justify-between gap-4 dark:bg-surface-muted">
                 <div>
                     <h3 className="font-display text-xl font-black text-gray-900 tracking-tight dark:text-white">Smart Fee Architect</h3>
-                    <p className="text-xs text-gray-500 font-bold uppercase tracking-widest mt-1 dark:text-slate-400">Design Custom Installment Blueprints</p>
+                    <p className="text-xs text-gray-500 font-bold mt-1 dark:text-slate-400">Design Custom Installment Blueprints</p>
                 </div>
                 <div className="flex bg-white rounded-2xl p-2 border border-gray-200 items-center gap-4 dark:bg-surface dark:border-white/10">
                     <div className="pl-4">
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Total Valuation</p>
+                        <p className="text-xs font-black text-gray-400 dark:text-slate-500">Total Valuation</p>
                         <p className="text-lg font-black text-indigo-600 dark:text-brand">₹{totalAmount.toLocaleString()}</p>
                     </div>
                     <button 
                         onClick={handleSave}
-                        className="bg-gray-900 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-indigo-600 transition shadow-lg shadow-gray-200"
+                        className="bg-gray-900 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-indigo-600 transition shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                     >
                         <Save className="w-4 h-4" /> Deploy Blueprint
                     </button>
@@ -98,7 +98,7 @@ export const FeeStructureGenerator = () => {
                 {/* Configuration */}
                 <div className="space-y-8">
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 dark:text-slate-500">Blueprint Name</label>
+                        <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Blueprint Name</label>
                         <input 
                             type="text" 
                             placeholder="e.g. JEE Intensive 2026 - Standard Plan"
@@ -110,10 +110,10 @@ export const FeeStructureGenerator = () => {
 
                     <div className="space-y-4">
                         <div className="flex items-center justify-between mb-4">
-                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 dark:text-slate-500">Installment Sequence</label>
+                            <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Installment Sequence</label>
                             <button 
                                 onClick={addInstallment}
-                                className="text-[10px] font-extrabold text-indigo-600 flex items-center gap-1 hover:underline dark:text-brand"
+                                className="text-xs font-extrabold text-indigo-600 flex items-center gap-1 hover:underline dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                             >
                                 <Plus className="w-3 h-3" /> Append Slab
                             </button>
@@ -122,7 +122,7 @@ export const FeeStructureGenerator = () => {
                         <div className="space-y-4">
                             {installments.map((inst, idx) => (
                                 <div key={idx} className="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm flex flex-col gap-4 relative group dark:bg-surface dark:border-white/10">
-                                    <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-white border-2 border-indigo-600 rounded-full flex items-center justify-center text-[10px] font-black text-indigo-600 z-10 shadow-sm dark:bg-surface dark:text-brand">
+                                    <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-white border-2 border-indigo-600 rounded-full flex items-center justify-center text-xs font-black text-indigo-600 z-10 shadow-sm dark:bg-surface dark:text-brand">
                                         {idx + 1}
                                     </div>
                                     
@@ -156,7 +156,7 @@ export const FeeStructureGenerator = () => {
                                             <button 
                                                 onClick={() => removeInstallment(idx)}
                                                 disabled={installments.length === 1}
-                                                className="p-2 text-rose-300 hover:text-rose-600 transition disabled:opacity-0 hover:dark:text-rose-400"
+                                                className="p-2 text-rose-300 hover:text-rose-600 transition disabled:opacity-0 hover:dark:text-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
@@ -169,11 +169,11 @@ export const FeeStructureGenerator = () => {
                 </div>
 
                 {/* Preview / Intelligence */}
-                <div className="bg-indigo-900 rounded-[32px] p-10 text-white relative overflow-hidden shadow-2xl shadow-indigo-100">
+                <div className="bg-indigo-900 rounded-[32px] p-10 text-white relative overflow-hidden shadow-2xl">
                     <div className="relative z-10 h-full flex flex-col">
                         <div className="flex items-center gap-2 text-indigo-300 mb-8">
                             <Calculator className="w-5 h-5" />
-                            <span className="text-[10px] font-black uppercase tracking-widest">Projection Vectors</span>
+                            <span className="text-xs font-black">Projection Vectors</span>
                         </div>
 
                         <div className="flex-1 space-y-12">
@@ -190,7 +190,7 @@ export const FeeStructureGenerator = () => {
                                         <div className="space-y-1">
                                             <p className="text-sm font-black flex items-center gap-2">
                                                 {inst.description || `Slab ${idx + 1}`}
-                                                <span className="text-[10px] bg-white/10 px-2 py-0.5 rounded-full text-indigo-300 font-black">+{inst.dueOffsetDays}d</span>
+                                                <span className="text-xs bg-white/10 px-2 py-0.5 rounded-full text-indigo-300 font-black">+{inst.dueOffsetDays}d</span>
                                             </p>
                                             <p className="text-2xl font-black text-emerald-400">₹{Number(inst.amount).toLocaleString()}</p>
                                         </div>
@@ -205,12 +205,12 @@ export const FeeStructureGenerator = () => {
                                     <CheckCircle2 className="w-6 h-6 text-emerald-400" />
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-black text-indigo-300 uppercase">Status</p>
+                                    <p className="text-xs font-black text-indigo-300">Status</p>
                                     <p className="text-sm font-bold">Verified Blueprint</p>
                                 </div>
                             </div>
                             <div className="text-right">
-                                <p className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Yield Velocity</p>
+                                <p className="text-xs font-black text-indigo-300">Yield Velocity</p>
                                 <p className="text-xl font-black">HIGH</p>
                             </div>
                         </div>

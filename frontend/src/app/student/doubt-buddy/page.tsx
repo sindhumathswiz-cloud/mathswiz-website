@@ -5,16 +5,11 @@ import { useSearchParams } from 'next/navigation';
 import { 
     Bot, 
     Send, 
-    Sparkles, 
-    MessageSquare, 
-    CheckCircle2, 
     ArrowLeft, 
     UploadCloud, 
-    Trash2, 
-    Loader2, 
-    Brain 
+    Loader2
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -29,7 +24,7 @@ interface Message {
 
 export default function DoubtBuddyPage() {
     return (
-        <Suspense fallback={<div className="flex items-center justify-center min-h-screen bg-[#F8FAFF] dark:bg-background"><Loader2 className="w-8 h-8 animate-spin text-indigo-600 dark:text-brand" /></div>}>
+        <Suspense fallback={<div role="status" aria-label="Loading Doubt Buddy" className="flex min-h-full items-center justify-center bg-background p-10"><Loader2 className="h-8 w-8 text-muted-ink motion-safe:animate-spin" aria-hidden="true" /></div>}>
             <DoubtBuddyContent />
         </Suspense>
     );
@@ -121,95 +116,94 @@ function DoubtBuddyContent() {
     };
 
     return (
-        <div className="min-h-screen bg-[#F8FAFF] dark:bg-background flex flex-col md:flex-row font-sans">
-            {/* Sidebar / Context Panel */}
-            <aside className="w-full md:w-80 bg-white dark:bg-surface border-r border-slate-100 dark:border-white/10 p-8 flex flex-col shrink-0">
-                <div className="flex items-center gap-3 mb-10">
-                    <div className="w-12 h-12 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet rounded-2xl flex items-center justify-center shadow-xl shadow-indigo-100 dark:shadow-none">
-                        <Bot className="w-6 h-6 text-white" />
-                    </div>
+        <MotionConfig reducedMotion="user">
+        <div className="min-h-full bg-background">
+            <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 md:px-8 md:py-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
+            {/* Context panel */}
+            <aside className="flex flex-col rounded-3xl border border-border-subtle bg-surface p-6 shadow-[var(--shadow-card)] lg:self-start">
+                <div className="flex items-center gap-3">
+                    <Bot className="h-7 w-7 text-brand" aria-hidden="true" />
                     <div>
-                        <h1 className="font-display text-xl font-black text-slate-900 dark:text-white tracking-tight leading-none">Doubt Buddy</h1>
-                        <span className="text-[10px] font-black text-indigo-600 dark:text-brand uppercase tracking-widest mt-1 block">AI Tutor v2</span>
+                        <h1 className="font-display text-2xl font-semibold leading-none text-foreground">Doubt Buddy</h1>
+                        <p className="mt-1 text-sm font-bold text-muted-ink">AI Tutor v2</p>
                     </div>
                 </div>
 
-                <div className="space-y-6 flex-1">
+                <div className="mt-6 flex-1">
                     {contextQ ? (
-                        <div className="animate-in slide-in-from-left-4">
-                            <h3 className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mb-4">Active Question</h3>
-                            <div className="bg-indigo-50 dark:bg-brand/10 border border-indigo-100 dark:border-brand/20 p-6 rounded-3xl text-sm font-bold text-slate-800 dark:text-slate-300">
+                        <div>
+                            <h2 className="text-sm font-bold text-muted-ink">Active Question</h2>
+                            <div className="mt-2 rounded-2xl bg-surface-muted p-4 text-sm text-foreground">
                                 <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
                                     {decodeURIComponent(contextQ)}
                                 </ReactMarkdown>
                             </div>
                             <button
+                                type="button"
                                 onClick={() => { window.history.pushState({}, '', '/student/doubt-buddy'); window.location.reload(); }}
-                                className="mt-4 text-xs font-black text-rose-500 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 flex items-center gap-1 transition-colors"
+                                className="mt-3 inline-flex min-h-10 items-center gap-1 rounded-full px-2 text-sm font-bold text-rose-600 transition-colors duration-[var(--dur-micro)] hover:text-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:text-rose-900 dark:text-rose-400 dark:hover:text-rose-300"
                             >
-                                <XCircle className="w-3 h-3" /> Clear Context
+                                <XCircle className="h-4 w-4" aria-hidden="true" /> Clear Context
                             </button>
                         </div>
                     ) : (
-                        <div className="p-8 border-2 border-dashed border-slate-100 dark:border-white/10 rounded-[2.5rem] text-center">
-                            <UploadCloud className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
-                            <p className="text-slate-400 dark:text-slate-500 text-xs font-bold leading-relaxed">No active question context found. Upload an image to start a new tutor session.</p>
-                        </div>
+                        <p className="text-sm text-muted-ink">No active question context found. Upload an image to start a new tutor session.</p>
                     )}
                 </div>
 
-                <div className="mt-auto pt-8 border-t border-slate-100 dark:border-white/10">
-                    <Link href="/student/practice-arena" className="flex items-center gap-2 text-slate-400 hover:text-slate-900 dark:hover:text-white font-bold transition">
-                        <ArrowLeft className="w-4 h-4" />
+                <div className="mt-6 border-t border-border-subtle pt-4">
+                    <Link href="/student/practice-arena" className="inline-flex min-h-10 items-center gap-2 rounded-full text-sm font-bold text-brand underline-offset-4 transition-colors duration-[var(--dur-micro)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                         Back to Practice
                     </Link>
                 </div>
             </aside>
 
-            {/* Main Interaction Area */}
-            <main className="flex-1 flex flex-col relative max-h-screen">
+            {/* Main interaction area */}
+            <main className="flex min-h-[32rem] flex-col">
                 <AnimatePresence mode="wait">
                     {view === 'UPLOAD' && !contextQ ? (
-                        <motion.div 
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
+                        <motion.div
+                            key="upload"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="flex-1 flex flex-col items-center justify-center p-10"
+                            className="flex flex-1"
                         >
-                            <label className="group w-full max-w-2xl aspect-[16/9] bg-white dark:bg-surface border-4 border-dashed border-slate-100 dark:border-white/10 rounded-[4rem] flex flex-col items-center justify-center cursor-pointer hover:border-indigo-500 dark:hover:border-brand hover:bg-white dark:hover:bg-surface transition-all shadow-2xl shadow-indigo-50/50 dark:shadow-none">
-                                <input type="file" className="hidden" accept="image/*" onChange={(e) => e.target.files && handleFileUpload(e.target.files[0])} />
+                            <label className="group flex w-full cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-border-subtle bg-surface p-10 text-center transition-colors duration-[var(--dur-short)] hover:border-foreground/40 hover:bg-surface-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus active:bg-surface-muted">
+                                <input type="file" className="sr-only" accept="image/*" disabled={isAnalyzing} onChange={(e) => e.target.files && handleFileUpload(e.target.files[0])} />
                                 {isAnalyzing ? (
-                                    <div className="flex flex-col items-center gap-4">
-                                        <Loader2 className="w-12 h-12 text-indigo-600 dark:text-brand animate-spin" />
-                                        <p className="font-black text-slate-900 dark:text-white">AI is reading the problem...</p>
+                                    <div className="flex flex-col items-center gap-4" role="status">
+                                        <Loader2 className="h-10 w-10 text-muted-ink motion-safe:animate-spin" aria-hidden="true" />
+                                        <p className="font-bold text-foreground">AI is reading the problem...</p>
                                     </div>
                                 ) : (
-                                    <div className="flex flex-col items-center text-center px-10">
-                                        <div className="w-20 h-20 bg-indigo-50 dark:bg-brand/10 rounded-[2rem] flex items-center justify-center text-indigo-600 dark:text-brand mb-6 group-hover:scale-110 transition-transform">
-                                            <UploadCloud className="w-10 h-10" />
-                                        </div>
-                                        <h2 className="font-display text-3xl font-black text-slate-900 dark:text-white tracking-tight mb-2">Drop your math doubt here</h2>
-                                        <p className="text-slate-400 font-bold max-w-xs">Snap a photo of your school worksheet or handwritten notes.</p>
-                                    </div>
+                                    <>
+                                        <UploadCloud className="h-12 w-12 text-muted-ink" aria-hidden="true" />
+                                        <h2 className="mt-4 font-display text-3xl font-semibold text-foreground">Drop your math doubt here</h2>
+                                        <p className="mt-2 max-w-xs text-muted-ink">Snap a photo of your school worksheet or handwritten notes.</p>
+                                        <span className="app-primary mt-6 pointer-events-none">Choose a photo</span>
+                                    </>
                                 )}
                             </label>
                         </motion.div>
                     ) : (
-                        <motion.div 
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="flex-1 flex flex-col p-6 lg:p-12"
+                        <motion.div
+                            key="chat"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="flex flex-1 flex-col rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]"
                         >
-                            {/* Chat Messages */}
-                            <div ref={scrollRef} className="flex-1 space-y-6 overflow-y-auto mb-6 pr-4 custom-scrollbar">
+                            {/* Chat messages */}
+                            <div ref={scrollRef} className="max-h-[60vh] flex-1 space-y-4 overflow-y-auto p-4 sm:p-6" aria-live="polite">
                                 {messages.map((m, i) => (
                                     <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                        <div className={`max-w-[80%] rounded-[2rem] p-8 shadow-sm ${
+                                        <div className={`max-w-[85%] rounded-3xl px-5 py-4 ${
                                             m.role === 'user'
-                                                ? 'bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white rounded-br-none'
-                                                : 'bg-white dark:bg-surface text-slate-900 dark:text-white border border-slate-100 dark:border-white/10 rounded-bl-none'
+                                                ? 'rounded-br-md bg-foreground text-background'
+                                                : 'rounded-bl-md bg-surface-muted text-foreground'
                                         }`}>
-                                            <div className="font-medium text-sm lg:text-base leading-relaxed">
+                                            <div className="text-sm leading-relaxed lg:text-base">
                                                 <ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[rehypeKatex]}>
                                                     {m.content}
                                                 </ReactMarkdown>
@@ -218,44 +212,52 @@ function DoubtBuddyContent() {
                                     </div>
                                 ))}
                                 {isLoading && (
-                                    <div className="flex justify-start">
-                                        <div className="bg-white dark:bg-surface p-8 rounded-[2rem] rounded-bl-none border border-slate-100 dark:border-white/10 flex items-center gap-3">
-                                            <Loader2 className="w-4 h-4 text-indigo-600 dark:text-brand animate-spin" />
-                                            <span className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Tutor is thinking...</span>
+                                    <div className="flex justify-start" role="status">
+                                        <div className="flex items-center gap-3 rounded-3xl rounded-bl-md bg-surface-muted px-5 py-4">
+                                            <Loader2 className="h-4 w-4 text-muted-ink motion-safe:animate-spin" aria-hidden="true" />
+                                            <span className="text-sm font-bold text-muted-ink">Tutor is thinking...</span>
                                         </div>
                                     </div>
                                 )}
                             </div>
 
-                            {/* Chat Input */}
-                            <div className="sticky bottom-0 bg-white dark:bg-surface border border-slate-100 dark:border-white/10 p-4 rounded-[2.5rem] flex items-center gap-2 shadow-2xl">
+                            {/* Chat input */}
+                            <form
+                                onSubmit={(e) => { e.preventDefault(); handleSendMessage(); }}
+                                className="flex items-center gap-2 border-t border-border-subtle p-3 sm:p-4"
+                            >
+                                <label htmlFor="doubt-message" className="sr-only">Message to Doubt Buddy</label>
                                 <input
-                                    onKeyDown={e => e.key === 'Enter' && handleSendMessage()}
+                                    id="doubt-message"
                                     type="text"
                                     placeholder="Explain your approach or ask for a hint..."
                                     value={input}
                                     onChange={e => setInput(e.target.value)}
-                                    className="flex-1 bg-transparent px-6 py-4 font-bold text-slate-900 dark:text-white focus:outline-none"
+                                    className="app-field min-w-0 flex-1"
                                 />
                                 <button
-                                    onClick={handleSendMessage}
+                                    type="submit"
+                                    aria-label="Send message"
                                     disabled={!input.trim() || isLoading}
-                                    className="w-14 h-14 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white rounded-[1.5rem] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-lg shadow-indigo-100 dark:shadow-none disabled:opacity-50"
+                                    className="app-primary w-12 shrink-0 px-0"
                                 >
-                                    <Send className="w-6 h-6" />
+                                    <Send className="h-5 w-5" aria-hidden="true" />
                                 </button>
-                            </div>
+                            </form>
                         </motion.div>
                     )}
                 </AnimatePresence>
             </main>
+            </div>
         </div>
+        </MotionConfig>
     );
 }
 
 function XCircle(props: any) {
   return (
     <svg
+      aria-hidden="true"
       {...props}
       xmlns="http://www.w3.org/2000/svg"
       width="24"

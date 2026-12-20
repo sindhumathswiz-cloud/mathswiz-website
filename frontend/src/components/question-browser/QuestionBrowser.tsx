@@ -129,7 +129,7 @@ export default function QuestionBrowser({ role, books }: { role: 'ADMIN' | 'TEAC
             {isAdmin ? ' Only approved questions can go into a paper.' : ' You see approved questions and your own.'}
           </p>
         </div>
-        <Link href={isAdmin ? '/admin/question-bank' : '/teacher/tests'} className="text-sm font-bold text-indigo-600 hover:underline dark:text-brand">
+        <Link href={isAdmin ? '/admin/question-bank' : '/teacher/tests'} className="text-sm font-bold text-indigo-600 hover:underline dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
           {isAdmin ? 'Review and edit questions →' : 'My tests →'}
         </Link>
       </header>
@@ -164,7 +164,7 @@ export default function QuestionBrowser({ role, books }: { role: 'ADMIN' | 'TEAC
                 className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500 dark:border-white/10 dark:bg-surface dark:text-white"
               />
             </label>
-            <select id="qb-sort" aria-label="Order" value={filters.sort} onChange={(e) => update({ sort: e.target.value as Filters['sort'] })} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm dark:border-white/10 dark:bg-surface dark:text-slate-200">
+            <select id="qb-sort" aria-label="Order" value={filters.sort} onChange={(e) => update({ sort: e.target.value as Filters['sort'] })} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm dark:border-white/10 dark:bg-surface dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
               <option value="book">Book order</option>
               <option value="newest">Newest first</option>
             </select>
@@ -175,7 +175,7 @@ export default function QuestionBrowser({ role, books }: { role: 'ADMIN' | 'TEAC
               {loading ? 'Loading…' : total === 0 ? 'No questions match' : `${((page - 1) * pageSize + 1).toLocaleString('en-IN')}–${Math.min(page * pageSize, total).toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')} questions`}
             </p>
             {questions.length > 0 && (
-              <button type="button" onClick={pickPage} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-300 dark:border-white/10 dark:bg-surface dark:text-slate-300">
+              <button type="button" onClick={pickPage} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-300 dark:border-white/10 dark:bg-surface dark:text-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                 <Check className="h-3.5 w-3.5" /> {allOnPage ? 'Untick this page' : 'Tick all on this page'}
               </button>
             )}
@@ -199,10 +199,10 @@ export default function QuestionBrowser({ role, books }: { role: 'ADMIN' | 'TEAC
                   <div className="flex gap-3">
                     <label className="flex shrink-0 flex-col items-center gap-1 pt-0.5">
                       <input type="checkbox" checked={isPicked} onChange={() => pick(q)} className="h-5 w-5 accent-indigo-600" aria-label={`Select question ${(page - 1) * pageSize + i + 1}`} />
-                      <span className="text-[10px] font-black tabular-nums text-slate-400">{(page - 1) * pageSize + i + 1}</span>
+                      <span className="text-xs font-black tabular-nums text-slate-400">{(page - 1) * pageSize + i + 1}</span>
                     </label>
                     <div className="min-w-0 flex-1">
-                      <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                      <div className="mb-2 flex flex-wrap items-center gap-1.5 text-xs font-bold">
                         <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-indigo-700 dark:bg-brand/10 dark:text-brand">{TYPE_LABEL[q.type] ?? q.type}</span>
                         <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-600 dark:bg-white/5 dark:text-slate-400">{DIFFICULTY_LABEL[q.difficulty] ?? q.difficulty}</span>
                         {q.topic && <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-600 dark:bg-white/5 dark:text-slate-400">{q.topic}</span>}
@@ -220,7 +220,7 @@ export default function QuestionBrowser({ role, books }: { role: 'ADMIN' | 'TEAC
                         </ol>
                       )}
                       <button type="button" onClick={() => setShown((s) => { const n = new Set(s); if (n.has(q.id)) n.delete(q.id); else n.add(q.id); return n; })}
-                        className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-brand">
+                        className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                         {open ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} {open ? 'Hide answer and solution' : 'Show answer and solution'}
                       </button>
                       {open && (
@@ -241,11 +241,11 @@ export default function QuestionBrowser({ role, books }: { role: 'ADMIN' | 'TEAC
               <div className="flex items-center gap-2">
                 <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-bold disabled:opacity-40 dark:border-white/10 dark:bg-surface dark:text-slate-200"><ChevronLeft className="h-4 w-4" /> Previous</button>
                 <span className="text-sm font-bold tabular-nums text-slate-600 dark:text-slate-300">Page {page} of {pages}</span>
-                <button type="button" disabled={page >= pages || loading} onClick={() => setPage((p) => p + 1)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-bold disabled:opacity-40 dark:border-white/10 dark:bg-surface dark:text-slate-200">Next <ChevronRight className="h-4 w-4" /></button>
+                <button type="button" disabled={page >= pages || loading} onClick={() => setPage((p) => p + 1)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-bold disabled:opacity-40 dark:border-white/10 dark:bg-surface dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Next <ChevronRight className="h-4 w-4" /></button>
               </div>
               <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
                 Per page
-                <select id="qb-page-size" value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }} className="rounded-lg border border-slate-200 bg-white px-2 py-1 dark:border-white/10 dark:bg-surface">
+                <select id="qb-page-size" value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }} className="rounded-lg border border-slate-200 bg-white px-2 py-1 dark:border-white/10 dark:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                   {[25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
               </label>
@@ -256,7 +256,7 @@ export default function QuestionBrowser({ role, books }: { role: 'ADMIN' | 'TEAC
 
       {/* ---------------- selection tray ---------------- */}
       {picked.length > 0 && (
-        <div data-testid="qb-tray" className="sticky bottom-0 z-20 -mx-4 mt-2 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_-12px_rgb(15_23_42/0.25)] backdrop-blur dark:border-white/10 dark:bg-surface/95 sm:-mx-6 sm:px-6">
+        <div data-testid="qb-tray" className="sticky bottom-0 z-20 -mx-4 mt-2 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[var(--shadow-card)] backdrop-blur dark:border-white/10 dark:bg-surface/95 sm:-mx-6 sm:px-6">
           {trayOpen && (
             <ol className="mb-3 max-h-64 space-y-1 overflow-y-auto pr-1">
               {picked.map((p, i) => (
@@ -265,20 +265,20 @@ export default function QuestionBrowser({ role, books }: { role: 'ADMIN' | 'TEAC
                   <span className="min-w-0 flex-1 text-slate-700 dark:text-slate-300" title={p.source}>
                     {/* The question as it displays, clipped to one line; older saved picks have only a plain preview. */}
                     <span className="block max-h-6 overflow-hidden [&_.katex-display]:my-0 [&_p]:my-0">{p.content ? <MathRenderer content={p.content} /> : p.preview || '(no text)'}</span>
-                    <span className="block truncate text-[11px] text-slate-400">{TYPE_LABEL[p.type] ?? p.type}{p.source ? ` · ${p.source}` : ''}</span>
+                    <span className="block truncate text-xs text-slate-400">{TYPE_LABEL[p.type] ?? p.type}{p.source ? ` · ${p.source}` : ''}</span>
                   </span>
-                  <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)} className="rounded p-1 text-slate-400 hover:text-indigo-600 disabled:opacity-30"><ArrowUp className="h-3.5 w-3.5" /></button>
-                  <button type="button" aria-label="Move down" disabled={i === picked.length - 1} onClick={() => move(i, 1)} className="rounded p-1 text-slate-400 hover:text-indigo-600 disabled:opacity-30"><ArrowDown className="h-3.5 w-3.5" /></button>
-                  <button type="button" aria-label="Remove" onClick={() => setPicked((l) => l.filter((x) => x.id !== p.id))} className="rounded p-1 text-slate-400 hover:text-rose-600"><X className="h-3.5 w-3.5" /></button>
+                  <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)} className="rounded p-1 text-slate-400 hover:text-indigo-600 disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><ArrowUp className="h-3.5 w-3.5" /></button>
+                  <button type="button" aria-label="Move down" disabled={i === picked.length - 1} onClick={() => move(i, 1)} className="rounded p-1 text-slate-400 hover:text-indigo-600 disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><ArrowDown className="h-3.5 w-3.5" /></button>
+                  <button type="button" aria-label="Remove" onClick={() => setPicked((l) => l.filter((x) => x.id !== p.id))} className="rounded p-1 text-slate-400 hover:text-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><X className="h-3.5 w-3.5" /></button>
                 </li>
               ))}
             </ol>
           )}
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-black text-slate-900 dark:text-white">{picked.length} question{picked.length === 1 ? '' : 's'} selected</span>
-            <button type="button" onClick={() => setTrayOpen((o) => !o)} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-indigo-600 hover:bg-indigo-50 dark:text-brand dark:hover:bg-white/5">{trayOpen ? 'Hide list' : 'Review and order'}</button>
-            <button type="button" onClick={() => { setPicked([]); setTrayOpen(false); }} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5"><Trash2 className="h-3.5 w-3.5" /> Clear</button>
-            <button type="button" data-testid="qb-add" onClick={() => setDialogOpen(true)} className="ml-auto inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:opacity-90 dark:from-brand dark:to-brand-violet">
+            <button type="button" onClick={() => setTrayOpen((o) => !o)} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-indigo-600 hover:bg-indigo-50 dark:text-brand dark:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">{trayOpen ? 'Hide list' : 'Review and order'}</button>
+            <button type="button" onClick={() => { setPicked([]); setTrayOpen(false); }} className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><Trash2 className="h-3.5 w-3.5" /> Clear</button>
+            <button type="button" data-testid="qb-add" onClick={() => setDialogOpen(true)} className="ml-auto inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-black text-white shadow-sm hover:opacity-90 dark:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
               <FilePlus2 className="h-4 w-4" /> Add to a paper or sheet
             </button>
           </div>
@@ -364,7 +364,7 @@ function AddToPaperDialog({ role, picked, defaultClass, defaultTitle, onClose, o
           <h2 id="qb-dialog-title" className="font-display text-lg font-black text-slate-900 dark:text-white">
             {result ? 'Added' : `Add ${picked.length} question${picked.length === 1 ? '' : 's'}`}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"><X className="h-5 w-5" /></button>
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><X className="h-5 w-5" /></button>
         </div>
 
         {result ? (
@@ -379,14 +379,14 @@ function AddToPaperDialog({ role, picked, defaultClass, defaultTitle, onClose, o
             <div className="flex flex-wrap gap-2">
               {role === 'TEACHER' ? (
                 <>
-                  <Link href={`/teacher/tests/${result.test.id}/assign`} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-black text-white dark:bg-brand"><ClipboardList className="h-4 w-4" /> Publish and assign</Link>
-                  <Link href={`/teacher/tests/${result.test.id}/print`} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 dark:border-white/15 dark:text-slate-200">Print</Link>
-                  <Link href="/teacher/tests" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 dark:border-white/15 dark:text-slate-200">My tests</Link>
+                  <Link href={`/teacher/tests/${result.test.id}/assign`} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-black text-white dark:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><ClipboardList className="h-4 w-4" /> Publish and assign</Link>
+                  <Link href={`/teacher/tests/${result.test.id}/print`} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 dark:border-white/15 dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Print</Link>
+                  <Link href="/teacher/tests" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 dark:border-white/15 dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">My tests</Link>
                 </>
               ) : (
-                <Link href="/admin/dashboard?tab=Test%20%26%20Exam%20Engine" className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-black text-white dark:bg-brand"><BookOpen className="h-4 w-4" /> Open Test &amp; Exam Engine</Link>
+                <Link href="/admin/dashboard?tab=Test%20%26%20Exam%20Engine" className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-black text-white dark:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><BookOpen className="h-4 w-4" /> Open Test &amp; Exam Engine</Link>
               )}
-              <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5">Keep finding questions</button>
+              <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Keep finding questions</button>
             </div>
           </div>
         ) : (
@@ -394,7 +394,7 @@ function AddToPaperDialog({ role, picked, defaultClass, defaultTitle, onClose, o
             <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-white/5">
               {([['new', 'Start a new one'], ['existing', 'Add to one I started']] as const).map(([v, label]) => (
                 <button key={v} role="tab" type="button" aria-selected={mode === v} onClick={() => setMode(v)}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-bold ${mode === v ? 'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white' : 'text-slate-600 dark:text-slate-400'}`}>{label}</button>
+                  className={`rounded-lg px-3 py-1.5 text-sm font-bold ${mode === v ? 'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white' : 'text-slate-600 dark:text-slate-400'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>{label}</button>
               ))}
             </div>
 
@@ -420,7 +420,7 @@ function AddToPaperDialog({ role, picked, defaultClass, defaultTitle, onClose, o
                 <p className="text-xs text-slate-500 dark:text-slate-400">The questions go into one section, in the order of your selection (use Review and order to change it first). Every question gets the same marks.</p>
               </>
             ) : tests === null ? (
-              <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading your unpublished papers…</p>
+              <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> Loading your unpublished papers…</p>
             ) : tests.length === 0 ? (
               <p className="text-sm text-slate-500 dark:text-slate-400">You have no unpublished papers or sheets. Start a new one instead.</p>
             ) : (
@@ -435,11 +435,11 @@ function AddToPaperDialog({ role, picked, defaultClass, defaultTitle, onClose, o
 
             {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800 dark:bg-rose-500/10 dark:text-rose-300">{error}</p>}
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5">Cancel</button>
+              <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Cancel</button>
               <button type="button" data-testid="qb-confirm" onClick={() => void submit()}
                 disabled={busy || (mode === 'new' ? !title.trim() : !testId)}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-black text-white disabled:opacity-50 dark:bg-brand">
-                {busy && <Loader2 className="h-4 w-4 animate-spin" />} {mode === 'new' ? `Create ${kind === 'sheet' ? 'practice sheet' : 'question paper'}` : 'Add to it'}
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-black text-white disabled:opacity-50 dark:bg-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+                {busy && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />} {mode === 'new' ? `Create ${kind === 'sheet' ? 'practice sheet' : 'question paper'}` : 'Add to it'}
               </button>
             </div>
           </div>

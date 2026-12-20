@@ -1050,7 +1050,7 @@ export default function BulkImportStudio() {
             {errorMsg && (
                 <div className="flex items-center gap-3 bg-red-500 text-white px-5 py-3 rounded-xl shadow-2xl border border-red-400 pointer-events-auto text-sm font-bold">
                     <AlertCircle className="w-4 h-4 shrink-0" /> {errorMsg}
-                    <button onClick={() => setErrorMsg('')} className="ml-2 opacity-60 hover:opacity-100"><X className="w-4 h-4" /></button>
+                    <button onClick={() => setErrorMsg('')} className="ml-2 opacity-60 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><X className="w-4 h-4" /></button>
                 </div>
             )}
             {successMsg && (
@@ -1067,43 +1067,38 @@ export default function BulkImportStudio() {
     // UPLOAD / LANDING VIEW
     // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     return (
-        <div className="min-h-screen bg-slate-950 flex flex-col font-sans">
+        <div className="min-h-screen bg-background flex flex-col font-sans">
             <AlertOverlay />
 
             {/* Header */}
-            <div className="bg-slate-900 border-b border-slate-800 px-8 py-4 flex items-center justify-between">
+            <div className="bg-surface border-b border-border-subtle px-4 py-4 sm:px-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
                 <Link 
                     href={session?.user && (session.user as any).role === 'TEACHER' ? "/teacher/dashboard" : "/admin/dashboard"} 
-                    className="flex items-center gap-3 text-indigo-400 hover:text-indigo-300 transition-all group"
+                    className="flex items-center gap-3 text-indigo-700 dark:text-indigo-300 hover:text-indigo-700 dark:hover:text-indigo-300 transition group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                 >
-                    <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center group-hover:bg-indigo-500 group-hover:text-white transition-all">
+                    <div className="w-10 h-10 rounded-xl border border-border-subtle flex items-center justify-center group-hover:bg-surface-muted transition-[background-color]">
                         <ChevronLeft className="w-5 h-5" />
                     </div>
                     <div className="flex flex-col">
-                        <span className="font-black text-[11px] uppercase tracking-[0.2em] leading-none">Back to Admin</span>
-                        <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1 dark:text-slate-400">Dashboard</span>
+                        <span className="font-black text-xs leading-none">Back to Admin</span>
+                        <span className="text-xs font-bold text-muted-ink mt-1 dark:text-slate-400">Dashboard</span>
                     </div>
                 </Link>
                 <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 bg-indigo-500/10 rounded-xl flex items-center justify-center">
-                        <BookOpen className="w-5 h-5 text-indigo-400" />
-                    </div>
+                    <BookOpen className="w-5 h-5 text-brand" aria-hidden="true" />
                     <div>
-                        <h1 className="font-display text-base font-black text-white tracking-tight">AI Extraction Studio</h1>
-                        <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold dark:text-slate-400">Mathpix OCR Â· Bulk Import</p>
+                        <h1 className="font-display text-xl font-semibold text-foreground">AI Extraction Studio</h1>
+                        <p className="text-xs text-muted-ink font-bold dark:text-slate-400">Mathpix OCR, bulk import</p>
                     </div>
                 </div>
-                <GlobalMathToolbar />
+                <GlobalMathToolbar className="w-full sm:w-auto" />
             </div>
 
             <div className={`${mainTab === 'drafts' || mainTab === 'qa' || mainTab === 'auto' ? 'max-w-[98vw] mx-4' : 'max-w-4xl mx-auto'} mt-10 px-8 w-full pb-20`}>
-                <Link href="/admin/dashboard" className="flex items-center text-blue-600 hover:text-blue-800 mb-6 font-semibold dark:text-blue-400">
-                    <ArrowLeft className="w-4 h-4 mr-2"/> Back to Admin Dashboard
-                </Link>
                 {/* Primary tabs */}
-                <div className="flex flex-wrap justify-center gap-2 mb-10 bg-slate-800 p-1.5 rounded-2xl w-fit mx-auto">
+                <div className="flex flex-wrap justify-center gap-2 mb-10 bg-surface-muted p-1.5 rounded-2xl w-fit mx-auto">
                     <Link href="/admin/question-bank/books"
-                        className="px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 text-slate-400 hover:text-white hover:bg-cyan-600/40 dark:text-slate-500"
+                        className="px-6 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 text-muted-ink hover:text-foreground hover:bg-surface-muted dark:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                         title="Register a book edition, upload its PDF, and confirm its chapter manifest before extracting questions">
                         <BookOpen className="w-4 h-4" /> Book Ingestion
                     </Link>
@@ -1111,15 +1106,15 @@ export default function BulkImportStudio() {
                         { key: 'pdf' as const, label: 'PDF / Image', icon: <UploadCloud className="w-4 h-4" />, color: 'bg-indigo-600', badge: undefined },
                         { key: 'word' as const, label: 'Word Document', icon: <FileUp className="w-4 h-4" />, color: 'bg-violet-600', badge: undefined },
                         { key: 'excel' as const, label: 'Excel / CSV', icon: <FileText className="w-4 h-4" />, color: 'bg-emerald-600', badge: undefined },
-                        { key: 'manual' as const, label: 'Manual Entry', icon: <PenLine className="w-4 h-4" />, color: 'bg-slate-600', badge: undefined },
+                        { key: 'manual' as const, label: 'Manual Entry', icon: <PenLine className="w-4 h-4" />, color: 'bg-border-subtle', badge: undefined },
                         { key: 'drafts' as const, label: 'Pending Drafts', icon: <Clock className="w-4 h-4" />, color: 'bg-amber-600', badge: draftQuestions.length },
                         { key: 'qa' as const, label: 'QA Issues', icon: <AlertTriangle className="w-4 h-4" />, color: 'bg-red-600', badge: flaggedDrafts.length },
                         { key: 'auto' as const, label: 'Auto-Populate', icon: <Zap className="w-4 h-4" />, color: 'bg-green-600', badge: undefined },
-                    ] as { key: 'pdf' | 'word' | 'excel' | 'manual' | 'drafts' | 'qa' | 'auto'; label: string; icon: React.ReactNode; color: string; badge: number | undefined }[]).map(({ key, label, icon, color, badge }) => (
+                    ] as { key: 'pdf' | 'word' | 'excel' | 'manual' | 'drafts' | 'qa' | 'auto'; label: string; icon: React.ReactNode; color: string; badge: number | undefined }[]).map(({ key, label, icon, badge }) => (
                         <button key={key} onClick={() => setMainTab(key)}
-                            className={`px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 ${mainTab === key ? `${color} text-white shadow-lg` : 'text-slate-400 hover:text-white'}`}>
+                            className={`px-6 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 ${mainTab === key ? 'bg-foreground text-background' : 'text-muted-ink hover:bg-surface-muted hover:text-foreground'}`}>
                             {icon} {label}
-                            {badge != null && badge > 0 && <span className="bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full font-black">{badge}</span>}
+                            {badge != null && badge > 0 && <span className="bg-primary text-primary-ink text-xs px-2 py-0.5 rounded-full font-black tabular-nums">{badge}</span>}
                         </button>
                     ))}
                 </div>
@@ -1127,10 +1122,10 @@ export default function BulkImportStudio() {
                 {/* â”€â”€ Tab: PDF / Image â”€â”€ */}
                 {mainTab === 'pdf' && (
                     <div className="space-y-6">
-                        <div className="bg-slate-900 border border-slate-800 rounded-[2rem] p-8">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="font-display text-xs font-black text-slate-500 uppercase tracking-[0.2em] flex items-center gap-2 dark:text-slate-400">
-                                    <Folder className="w-4 h-4 text-indigo-400" /> 1. Select Topic
+                        <div className="space-y-5 rounded-3xl border border-border-subtle bg-surface p-6">
+                            <div className="flex items-center justify-between">
+                                <h3 className="font-display text-base font-semibold text-foreground flex items-center gap-2">
+                                    <Folder className="w-4 h-4 text-brand" aria-hidden="true" /> 1. Select Topic
                                 </h3>
                                 <button 
                                     onClick={async () => {
@@ -1144,7 +1139,7 @@ export default function BulkImportStudio() {
                                             toast.error(err.message, { id: loading });
                                         }
                                     }}
-                                    className="px-3 py-1 bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white rounded-lg text-xs font-bold transition-colors"
+                                    className="px-3 py-1 bg-red-500/10 text-red-700 dark:text-red-300 hover:bg-red-500 hover:text-white rounded-lg text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                 >
                                     Wipe Stuck Jobs (Temp)
                                 </button>
@@ -1163,13 +1158,13 @@ export default function BulkImportStudio() {
                                 }
                                 fileInputRef.current?.click();
                             }}
-                            className="w-full border-2 border-dashed border-slate-700 hover:border-indigo-500 bg-slate-900 hover:bg-slate-800/80 rounded-[3rem] p-16 flex flex-col items-center justify-center text-center transition-all cursor-pointer group mt-6"
+                            className="w-full border-2 border-dashed border-border-subtle hover:border-indigo-500 bg-surface hover:bg-surface-muted rounded-[3rem] p-16 flex flex-col items-center justify-center text-center transition cursor-pointer group mt-6"
                         >
-                            <div className="w-20 h-20 bg-indigo-500/10 rounded-3xl flex items-center justify-center mb-6 text-indigo-400 group-hover:scale-110 transition-transform">
+                            <div className="w-20 h-20 bg-indigo-500/10 rounded-3xl flex items-center justify-center mb-6 text-indigo-700 dark:text-indigo-300 group-hover:scale-110 transition-transform motion-reduce:transition-none">
                                 <UploadCloud className="w-10 h-10" />
                             </div>
-                            <h3 className="font-display text-xl font-black text-white mb-2">Click to browse or drag and drop a PDF here</h3>
-                            <p className="text-[11px] text-slate-500 font-bold uppercase tracking-widest mt-2 dark:text-slate-400">Local PDF Batch Extraction via Mathpix</p>
+                            <h3 className="font-display text-xl font-black text-foreground mb-2">Click to browse or drag and drop a PDF here</h3>
+                            <p className="text-xs text-muted-ink font-bold mt-2 dark:text-slate-400">Local PDF Batch Extraction via Mathpix</p>
                             <input ref={fileInputRef} type="file" onChange={handleFileUpload} className="hidden" accept="application/pdf,image/*" id="pdf-upload" />
                         </div>
                     </div>
@@ -1180,17 +1175,17 @@ export default function BulkImportStudio() {
                     <div className="space-y-6">
                         <div
                             onClick={() => docxInputRef.current?.click()}
-                            className="border-2 border-dashed border-slate-700 hover:border-violet-500 bg-slate-900 hover:bg-slate-800/80 rounded-3xl p-16 flex flex-col items-center justify-center text-center transition-all cursor-pointer group"
+                            className="border-2 border-dashed border-border-subtle hover:border-violet-500 bg-surface hover:bg-surface-muted rounded-3xl p-16 flex flex-col items-center justify-center text-center transition cursor-pointer group"
                         >
-                            <div className="w-20 h-20 bg-violet-500/10 rounded-3xl flex items-center justify-center mb-6 text-violet-400 group-hover:scale-110 transition-transform">
+                            <div className="w-20 h-20 bg-violet-500/10 rounded-3xl flex items-center justify-center mb-6 text-violet-700 dark:text-violet-300 group-hover:scale-110 transition-transform motion-reduce:transition-none">
                                 <FileUp className="w-10 h-10" />
                             </div>
-                            <h3 className="font-display text-xl font-black text-white mb-2">Upload Word Document</h3>
-                            <p className="text-slate-500 font-medium text-sm flex items-center gap-2 mt-1 dark:text-slate-400">
+                            <h3 className="font-display text-xl font-black text-foreground mb-2">Upload Word Document</h3>
+                            <p className="text-muted-ink font-medium text-sm flex items-center gap-2 mt-1 dark:text-slate-400">
                                 <MousePointerClick className="w-4 h-4" /> Click or drag &amp; drop (.docx)
                             </p>
                             <div className="mt-5 flex items-center gap-2 bg-violet-500/10 border border-violet-500/20 rounded-xl px-4 py-2">
-                                <span className="text-[11px] text-violet-300 font-bold">mammoth text extraction â†’ OpenRouter LLM structuring</span>
+                                <span className="text-xs text-violet-700 dark:text-violet-300 font-bold">mammoth text extraction â†’ OpenRouter LLM structuring</span>
                             </div>
                             <input ref={docxInputRef} type="file" onChange={handleWordUpload} className="hidden" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
                         </div>
@@ -1198,17 +1193,17 @@ export default function BulkImportStudio() {
                         {/* Word processing status */}
                         {wordStatus !== 'idle' && (
                             <div className={`rounded-2xl border p-5 flex items-center gap-4 ${wordStatus === 'error' ? 'bg-red-500/10 border-red-500/30' : wordStatus === 'done' ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-violet-500/10 border-violet-500/30'}`}>
-                                {(wordStatus === 'parsing' || wordStatus === 'structuring') && <Loader2 className="w-5 h-5 text-violet-400 animate-spin shrink-0" />}
-                                {wordStatus === 'done' && <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />}
-                                {wordStatus === 'error' && <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />}
+                                {(wordStatus === 'parsing' || wordStatus === 'structuring') && <Loader2 className="w-5 h-5 text-violet-700 dark:text-violet-300 animate-spin shrink-0 motion-reduce:animate-none" />}
+                                {wordStatus === 'done' && <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-300 shrink-0" />}
+                                {wordStatus === 'error' && <AlertCircle className="w-5 h-5 text-red-700 dark:text-red-300 shrink-0" />}
                                 <div>
-                                    <p className="text-sm font-black text-white">
+                                    <p className="text-sm font-black text-foreground">
                                         {wordStatus === 'parsing' && `Parsing "${wordFileName}"...`}
                                         {wordStatus === 'structuring' && 'Sending to AI for question extraction...'}
-                                        {wordStatus === 'done' && `"${wordFileName}" processed successfully â€” check the queue below!`}
+                                        {wordStatus === 'done' && `"${wordFileName}" processed successfully. Check the queue below!`}
                                         {wordStatus === 'error' && 'Processing failed'}
                                     </p>
-                                    {wordStatus === 'error' && <p className="text-xs text-red-400 mt-1">{wordError}</p>}
+                                    {wordStatus === 'error' && <p className="text-xs text-red-700 dark:text-red-300 mt-1">{wordError}</p>}
                                 </div>
                             </div>
                         )}
@@ -1223,7 +1218,7 @@ export default function BulkImportStudio() {
                                     {rawMarkdown && (
                                         <div className="flex items-center justify-end">
                                             <button onClick={() => setShowRawMarkdown(v => !v)}
-                                                className={`flex items-center gap-1.5 border text-xs font-bold transition-all px-3 py-1.5 rounded-lg ${showRawMarkdown ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-400 hover:bg-indigo-500/30' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}`}>
+                                                className={`flex items-center gap-1.5 border text-xs font-bold transition px-3 py-1.5 rounded-lg ${showRawMarkdown ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/30' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                                                 <FileText className="w-3.5 h-3.5" /> {showRawMarkdown ? 'Hide Source' : 'View Source'}
                                             </button>
                                         </div>
@@ -1265,74 +1260,74 @@ export default function BulkImportStudio() {
                 )}
                 {/* â”€â”€ Tab: Excel / CSV â”€â”€ */}
                 {mainTab === 'excel' && (
-                    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                             {/* Upload Area */}
                             <div 
                                 onClick={() => excelInputRef.current?.click()}
-                                className="border-2 border-dashed border-slate-700 hover:border-emerald-500 bg-slate-900 hover:bg-slate-800/80 rounded-3xl p-10 flex flex-col items-center justify-center text-center transition-all cursor-pointer group"
+                                className="border-2 border-dashed border-border-subtle hover:border-emerald-500 bg-surface hover:bg-surface-muted rounded-3xl p-10 flex flex-col items-center justify-center text-center transition cursor-pointer group"
                             >
-                                <div className="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-4 text-emerald-400 group-hover:scale-110 transition-transform">
+                                <div className="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-4 text-emerald-700 dark:text-emerald-300 group-hover:scale-110 transition-transform motion-reduce:transition-none">
                                     <FileText className="w-8 h-8" />
                                 </div>
-                                <h3 className="font-display text-lg font-black text-white mb-1">Upload Spreadsheet</h3>
-                                <p className="text-slate-500 text-xs font-medium dark:text-slate-400">Click to select .xlsx or .csv file</p>
+                                <h3 className="font-display text-lg font-black text-foreground mb-1">Upload Spreadsheet</h3>
+                                <p className="text-muted-ink text-xs font-medium dark:text-slate-400">Click to select .xlsx or .csv file</p>
                                 <input ref={excelInputRef} type="file" onChange={handleExcelUpload} className="hidden" accept=".xlsx,.csv" />
                             </div>
 
                             {/* Template Area */}
                             {/* Template Area - Highly Aesthetic Cards */}
-                            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 flex flex-col justify-center">
-                                <h3 className="font-display text-xs font-black text-slate-500 mb-6 uppercase tracking-[0.2em] flex items-center gap-2 dark:text-slate-400">
-                                    <Clipboard className="w-4 h-4 text-emerald-400" /> Standardized Templates
+                            <div className="bg-surface border border-border-subtle rounded-3xl p-8 flex flex-col justify-center">
+                                <h3 className="font-display text-xs font-black text-muted-ink mb-6 flex items-center gap-2 dark:text-slate-400">
+                                    <Clipboard className="w-4 h-4 text-emerald-700 dark:text-emerald-300" /> Standardized Templates
                                 </h3>
                                 <div className="grid grid-cols-1 gap-4">
                                     <button 
                                         onClick={() => downloadTemplate('MCQ')}
-                                        className="group flex items-center justify-between p-5 bg-gradient-to-br from-indigo-500/10 to-purple-600/5 hover:from-indigo-600 hover:to-purple-700 border border-indigo-500/20 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-indigo-500/20"
+                                        className="group flex items-center justify-between p-5 bg-surface hover:bg-surface-muted border border-border-subtle rounded-2xl transition-[background-color] duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                     >
                                         <div className="flex items-center gap-4">
-                                            <div className="p-3 bg-white dark:bg-slate-800 rounded-xl text-indigo-600 group-hover:scale-110 transition-transform dark:bg-surface dark:text-brand">
+                                            <div className="p-3 bg-white dark:bg-slate-800 rounded-xl text-indigo-600 group-hover:scale-110 transition-transform dark:bg-surface dark:text-brand motion-reduce:transition-none">
                                                 <FileSpreadsheet className="w-5 h-5" />
                                             </div>
                                             <div className="text-left">
-                                                <p className="text-sm font-black text-white group-hover:text-white">Objective (MCQ/MSQ)</p>
-                                                <p className="text-[10px] text-slate-500 group-hover:text-indigo-100 font-bold uppercase tracking-wider dark:text-slate-400">CBSE / JEE Format</p>
+                                                <p className="text-sm font-black text-foreground group-hover:text-foreground">Objective (MCQ/MSQ)</p>
+                                                <p className="text-xs text-muted-ink  font-bold dark:text-slate-400">CBSE / JEE Format</p>
                                             </div>
                                         </div>
-                                        <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-white dark:text-slate-400" />
+                                        <ChevronRight className="w-4 h-4 text-muted-ink group-hover:text-foreground dark:text-slate-400" />
                                     </button>
 
                                     <button 
                                         onClick={() => downloadTemplate('SUBJECTIVE')}
-                                        className="group flex items-center justify-between p-5 bg-gradient-to-br from-emerald-500/10 to-teal-600/5 hover:from-emerald-600 hover:to-teal-700 border border-emerald-500/20 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-emerald-500/20"
+                                        className="group flex items-center justify-between p-5 bg-surface hover:bg-surface-muted border border-border-subtle rounded-2xl transition duration-300 shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                     >
                                         <div className="flex items-center gap-4">
-                                            <div className="p-3 bg-white dark:bg-slate-800 rounded-xl text-emerald-600 group-hover:scale-110 transition-transform dark:bg-surface dark:text-emerald-400">
+                                            <div className="p-3 bg-white dark:bg-slate-800 rounded-xl text-emerald-600 group-hover:scale-110 transition-transform dark:bg-surface dark:text-emerald-400 motion-reduce:transition-none">
                                                 <FileText className="w-5 h-5" />
                                             </div>
                                             <div className="text-left">
-                                                <p className="text-sm font-black text-white group-hover:text-white">Subjective (VSA/SA/LA)</p>
-                                                <p className="text-[10px] text-slate-500 group-hover:text-emerald-100 font-bold uppercase tracking-wider dark:text-slate-400">Theory & Answers</p>
+                                                <p className="text-sm font-black text-foreground group-hover:text-foreground">Subjective (VSA/SA/LA)</p>
+                                                <p className="text-xs text-muted-ink  font-bold dark:text-slate-400">Theory & Answers</p>
                                             </div>
                                         </div>
-                                        <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-white dark:text-slate-400" />
+                                        <ChevronRight className="w-4 h-4 text-muted-ink group-hover:text-foreground dark:text-slate-400" />
                                     </button>
 
                                     <button 
                                         onClick={() => downloadTemplate('CASE_STUDY')}
-                                        className="group flex items-center justify-between p-5 bg-gradient-to-br from-amber-500/10 to-orange-600/5 hover:from-amber-600 hover:to-orange-700 border border-amber-500/20 rounded-2xl transition-all duration-300 shadow-lg hover:shadow-amber-500/20"
+                                        className="group flex items-center justify-between p-5 bg-surface hover:bg-surface-muted border border-border-subtle rounded-2xl transition duration-300 shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                     >
                                         <div className="flex items-center gap-4">
-                                            <div className="p-3 bg-white dark:bg-slate-800 rounded-xl text-amber-600 group-hover:scale-110 transition-transform dark:bg-surface dark:text-amber-400">
+                                            <div className="p-3 bg-white dark:bg-slate-800 rounded-xl text-amber-600 group-hover:scale-110 transition-transform dark:bg-surface dark:text-amber-400 motion-reduce:transition-none">
                                                 <BookOpen className="w-5 h-5" />
                                             </div>
                                             <div className="text-left">
-                                                <p className="text-sm font-black text-white group-hover:text-white">Case Study / Passage</p>
-                                                <p className="text-[10px] text-slate-500 group-hover:text-amber-100 font-bold uppercase tracking-wider dark:text-slate-400">Contextual Quests</p>
+                                                <p className="text-sm font-black text-foreground group-hover:text-foreground">Case Study / Passage</p>
+                                                <p className="text-xs text-muted-ink  font-bold dark:text-slate-400">Contextual Quests</p>
                                             </div>
                                         </div>
-                                        <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-white dark:text-slate-400" />
+                                        <ChevronRight className="w-4 h-4 text-muted-ink group-hover:text-foreground dark:text-slate-400" />
                                     </button>
                                 </div>
                             </div>
@@ -1340,16 +1335,16 @@ export default function BulkImportStudio() {
 
                         {excelStatus !== 'idle' && (
                             <div className={`rounded-2xl border p-5 flex items-center gap-4 ${excelStatus === 'error' ? 'bg-red-500/10 border-red-500/30' : excelStatus === 'done' ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-indigo-500/10 border-indigo-500/30'}`}>
-                                {excelStatus === 'parsing' && <Loader2 className="w-5 h-5 text-indigo-400 animate-spin shrink-0" />}
-                                {excelStatus === 'done' && <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />}
-                                {excelStatus === 'error' && <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />}
+                                {excelStatus === 'parsing' && <Loader2 className="w-5 h-5 text-indigo-700 dark:text-indigo-300 animate-spin shrink-0 motion-reduce:animate-none" />}
+                                {excelStatus === 'done' && <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-300 shrink-0" />}
+                                {excelStatus === 'error' && <AlertCircle className="w-5 h-5 text-red-700 dark:text-red-300 shrink-0" />}
                                 <div>
-                                    <p className="text-sm font-black text-white">
+                                    <p className="text-sm font-black text-foreground">
                                         {excelStatus === 'parsing' && 'Analyzing spreadsheet data...'}
-                                        {excelStatus === 'done' && 'Import complete â€” check the queue below!'}
+                                        {excelStatus === 'done' && 'Import complete. Check the queue below!'}
                                         {excelStatus === 'error' && 'Excel processing failed'}
                                     </p>
-                                    {excelStatus === 'error' && <p className="text-xs text-red-400 mt-1">{excelError}</p>}
+                                    {excelStatus === 'error' && <p className="text-xs text-red-700 dark:text-red-300 mt-1">{excelError}</p>}
                                 </div>
                             </div>
                         )}
@@ -1364,7 +1359,7 @@ export default function BulkImportStudio() {
                                     {rawMarkdown && (
                                         <div className="flex items-center justify-end">
                                             <button onClick={() => setShowRawMarkdown(v => !v)}
-                                                className={`flex items-center gap-1.5 border text-xs font-bold transition-all px-3 py-1.5 rounded-lg ${showRawMarkdown ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/30' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}`}>
+                                                className={`flex items-center gap-1.5 border text-xs font-bold transition px-3 py-1.5 rounded-lg ${showRawMarkdown ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                                                 <FileText className="w-3.5 h-3.5" /> {showRawMarkdown ? 'Hide Source' : 'View Source'}
                                             </button>
                                         </div>
@@ -1411,30 +1406,30 @@ export default function BulkImportStudio() {
                 {mainTab === 'manual' && (
                     <div className="space-y-6">
                         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-                            <h2 className="font-display text-xl font-black text-white flex items-center gap-2">
-                                <PenLine className="w-6 h-6 text-emerald-400" /> Manual Question Entry
+                            <h2 className="font-display text-xl font-black text-foreground flex items-center gap-2">
+                                <PenLine className="w-6 h-6 text-emerald-700 dark:text-emerald-300" /> Manual Question Entry
                             </h2>
                             <div className="flex items-center gap-4">
-                                <div className="w-full">
+                                <div className="w-full rounded-3xl border border-border-subtle bg-surface p-6">
                                     <TaxonomyCascadeSelector 
                                         selectedIds={selectedTaxonomyIds} 
                                         onSelectMultiple={setSelectedTaxonomyIds}
                                     />
                                 </div>
                                 <button onClick={() => setQuestions(prev => [blankQuestion(), ...prev])}
-                                    className="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-3 rounded-2xl font-black text-sm transition-all shadow-lg shadow-emerald-900/40 flex items-center gap-2">
+                                    className="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-3 rounded-2xl font-black text-sm transition shadow-lg flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                     <Plus className="w-5 h-5" /> Add New Card
                                 </button>
                             </div>
                         </div>
                         
                         {questions.length === 0 ? (
-                            <div className="border-2 border-dashed border-slate-800 bg-slate-900/50 rounded-3xl p-20 flex flex-col items-center justify-center text-center">
-                                <div className="w-16 h-16 bg-slate-800 rounded-2xl flex items-center justify-center mb-4 text-slate-500 dark:text-slate-400">
+                            <div className="border-2 border-dashed border-border-subtle bg-surface rounded-3xl p-20 flex flex-col items-center justify-center text-center">
+                                <div className="w-16 h-16 bg-surface-muted rounded-2xl flex items-center justify-center mb-4 text-muted-ink dark:text-slate-400">
                                     <Clipboard className="w-8 h-8" />
                                 </div>
-                                <p className="text-slate-500 font-bold dark:text-slate-400">No items in the creation queue.</p>
-                                <button onClick={() => setQuestions([blankQuestion()])} className="mt-4 text-emerald-400 hover:text-emerald-300 font-black text-sm transition-colors">
+                                <p className="text-muted-ink font-bold dark:text-slate-400">No items in the creation queue.</p>
+                                <button onClick={() => setQuestions([blankQuestion()])} className="mt-4 text-emerald-700 dark:text-emerald-300 hover:text-emerald-700 dark:hover:text-emerald-300 font-black text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                     Click here to start with a blank question â†’
                                 </button>
                             </div>
@@ -1447,7 +1442,7 @@ export default function BulkImportStudio() {
                                     {rawMarkdown && (
                                         <div className="flex items-center justify-end">
                                             <button onClick={() => setShowRawMarkdown(v => !v)}
-                                                className={`flex items-center gap-1.5 border text-xs font-bold transition-all px-3 py-1.5 rounded-lg ${showRawMarkdown ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/30' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}`}>
+                                                className={`flex items-center gap-1.5 border text-xs font-bold transition px-3 py-1.5 rounded-lg ${showRawMarkdown ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                                                 <FileText className="w-3.5 h-3.5" /> {showRawMarkdown ? 'Hide Source' : 'View Source'}
                                             </button>
                                         </div>
@@ -1494,32 +1489,32 @@ export default function BulkImportStudio() {
                     <div>
                         <div className="flex items-center justify-between mb-6">
                             <div>
-                                <h2 className="font-display text-lg font-black text-white flex items-center gap-2">
-                                    <Clock className="w-5 h-5 text-amber-400" /> Pending Drafts
-                                    {!isDraftsLoading && <span className="bg-amber-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black">{draftQuestions.length}</span>}
+                                <h2 className="font-display text-lg font-black text-foreground flex items-center gap-2">
+                                    <Clock className="w-5 h-5 text-amber-700 dark:text-amber-300" /> Pending Drafts
+                                    {!isDraftsLoading && <span className="bg-amber-600 text-white text-xs px-2 py-0.5 rounded-full font-black">{draftQuestions.length}</span>}
                                 </h2>
-                                <p className="text-[11px] text-slate-500 mt-0.5 uppercase tracking-widest font-bold dark:text-slate-400">Review, edit &amp; publish questions from external imports</p>
+                                <p className="text-xs text-muted-ink mt-0.5 font-bold dark:text-slate-400">Review, edit &amp; publish questions from external imports</p>
                             </div>
                             <div className="flex items-center gap-2">
                                 <button 
                                     onClick={() => setIsSyncPaused(!isSyncPaused)}
-                                    className={`flex items-center gap-2 border text-xs font-bold transition-all px-4 py-2 rounded-xl ${
+                                    className={`flex items-center gap-2 border text-xs font-bold transition px-4 py-2 rounded-xl ${
                                         isSyncPaused 
-                                            ? 'bg-red-500/20 border-red-500/40 text-red-400 hover:bg-red-500/30' 
-                                            : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
-                                    }`}
+                                            ? 'bg-red-500/20 border-red-500/40 text-red-700 dark:text-red-300 hover:bg-red-500/30' 
+                                            : 'bg-surface-muted border-border-subtle text-foreground hover:bg-border-subtle'
+                                    } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                                 >
-                                    <RefreshCw className={`w-3.5 h-3.5 ${isSyncPaused ? '' : 'animate-spin'}`} /> 
+                                    <RefreshCw className={`w-3.5 h-3.5 ${isSyncPaused ? '' : 'animate-spin motion-reduce:animate-none'}`} /> 
                                     {isSyncPaused ? 'Sync Paused' : 'Auto-Sync On'}
                                 </button>
                                 {(rawMarkdown || draftQuestions.some(q => q.originalRawText)) && (
                                     <button 
                                         onClick={() => setShowRawMarkdown(!showRawMarkdown)}
-                                        className={`flex items-center gap-2 border text-xs font-bold transition-all px-4 py-2 rounded-xl ${
+                                        className={`flex items-center gap-2 border text-xs font-bold transition px-4 py-2 rounded-xl ${
                                             showRawMarkdown 
-                                                ? 'bg-amber-500/20 border-amber-500/40 text-amber-400 hover:bg-amber-500/30' 
-                                                : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
-                                        }`}
+                                                ? 'bg-amber-500/20 border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-500/30' 
+                                                : 'bg-surface-muted border-border-subtle text-foreground hover:bg-border-subtle'
+                                        } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                                     >
                                         <FileText className="w-3.5 h-3.5" /> 
                                         {showRawMarkdown ? 'Hide Source' : 'View Source'}
@@ -1536,13 +1531,13 @@ export default function BulkImportStudio() {
                                             toast.error('Failed to clear cache');
                                         }
                                     }}
-                                    className="flex items-center gap-2 bg-slate-800 hover:bg-red-500/20 border border-slate-700 hover:border-red-500/40 text-slate-300 hover:text-red-400 px-4 py-2 rounded-xl text-xs font-bold transition-all"
+                                    className="flex items-center gap-2 bg-surface-muted hover:bg-red-500/20 border border-border-subtle hover:border-red-500/40 text-foreground hover:text-red-700 dark:hover:text-red-300 px-4 py-2 rounded-xl text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                 >
                                     <Trash2 className="w-3.5 h-3.5" /> Clear Cache
                                 </button>
                                 <button onClick={() => mutateDrafts()} disabled={isDraftsLoading}
-                                    className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold transition-all disabled:opacity-50">
-                                    <RefreshCw className={`w-3.5 h-3.5 ${isDraftsLoading ? 'animate-spin' : ''}`} /> Refresh
+                                    className="flex items-center gap-2 bg-surface-muted hover:bg-border-subtle border border-border-subtle text-foreground px-4 py-2 rounded-xl text-xs font-bold transition disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+                                    <RefreshCw className={`w-3.5 h-3.5 ${isDraftsLoading ? 'animate-spin motion-reduce:animate-none' : ''}`} /> Refresh
                                 </button>
                             </div>
                         </div>
@@ -1555,17 +1550,17 @@ export default function BulkImportStudio() {
                             )}
                             
                             {/* Right Panel: Draft Questions */}
-                            <div className={`${showLeftPanel && draftSourceText ? 'w-1/2' : 'w-full'} transition-all`}>
+                            <div className={`${showLeftPanel && draftSourceText ? 'w-1/2' : 'w-full'} transition`}>
                                 {isDraftsLoading && (
                                     <div className="flex flex-col items-center justify-center h-64 gap-4">
-                                        <Loader2 className="w-10 h-10 text-amber-500 animate-spin" />
-                                        <p className="text-amber-400 text-sm font-black uppercase tracking-widest">Loading drafts...</p>
+                                        <Loader2 className="w-10 h-10 text-amber-500 animate-spin motion-reduce:animate-none" />
+                                        <p className="text-amber-700 dark:text-amber-300 text-sm font-black">Loading drafts...</p>
                                     </div>
                                 )}
                                 {!isDraftsLoading && draftQuestions.length === 0 && (
-                                    <div className="flex flex-col items-center justify-center h-64 opacity-40 gap-4 bg-slate-900 rounded-3xl border border-slate-800">
+                                    <div className="flex flex-col items-center justify-center h-64 opacity-40 gap-4 bg-surface rounded-3xl border border-border-subtle">
                                         <CheckCircle2 className="w-14 h-14 text-emerald-500" />
-                                        <p className="text-slate-400 font-black uppercase tracking-widest text-sm dark:text-slate-500">No pending drafts â€” all clear!</p>
+                                        <p className="text-muted-ink font-black text-sm dark:text-slate-500">No pending drafts, all clear!</p>
                                     </div>
                                 )}
                                 {!isDraftsLoading && draftQuestions.length > 0 && (
@@ -1600,24 +1595,24 @@ export default function BulkImportStudio() {
 
                 {/* â”€â”€ Tab: QA Issues â”€â”€ */}
                 {mainTab === 'qa' && (
-                    <div className="bg-slate-900 border border-slate-800 rounded-[2rem] p-6">
+                    <div className="bg-surface border border-border-subtle rounded-[2rem] p-6">
                         <div className="flex items-center gap-3 mb-6 flex-wrap">
-                            <AlertTriangle className="w-5 h-5 text-red-400" />
-                            <h2 className="font-display text-lg font-black text-white">QA Issues</h2>
-                            {!isDraftsLoading && <span className="bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black">{flaggedDrafts.length}</span>}
-                            <p className="text-slate-400 text-xs font-semibold dark:text-slate-500">Drafts auto-flagged for broken LaTeX, missing answers/options, answer mismatches, or missing data. Fix &amp; save, or delete.</p>
+                            <AlertTriangle className="w-5 h-5 text-red-700 dark:text-red-300" />
+                            <h2 className="font-display text-lg font-black text-foreground">QA Issues</h2>
+                            {!isDraftsLoading && <span className="bg-red-600 text-white text-xs px-2 py-0.5 rounded-full font-black">{flaggedDrafts.length}</span>}
+                            <p className="text-muted-ink text-xs font-semibold dark:text-slate-500">Drafts auto-flagged for broken LaTeX, missing answers/options, answer mismatches, or missing data. Fix &amp; save, or delete.</p>
                         </div>
 
                         {isDraftsLoading && (
                             <div className="flex flex-col items-center justify-center h-64 gap-4">
-                                <Loader2 className="w-10 h-10 text-red-500 animate-spin" />
-                                <p className="text-red-400 text-sm font-black uppercase tracking-widest">Scanning drafts...</p>
+                                <Loader2 className="w-10 h-10 text-red-500 animate-spin motion-reduce:animate-none" />
+                                <p className="text-red-700 dark:text-red-300 text-sm font-black">Scanning drafts...</p>
                             </div>
                         )}
                         {!isDraftsLoading && flaggedDrafts.length === 0 && (
-                            <div className="flex flex-col items-center justify-center h-64 opacity-40 gap-4 bg-slate-900 rounded-3xl border border-slate-800">
+                            <div className="flex flex-col items-center justify-center h-64 opacity-40 gap-4 bg-surface rounded-3xl border border-border-subtle">
                                 <CheckCircle2 className="w-14 h-14 text-emerald-500" />
-                                <p className="text-slate-400 font-black uppercase tracking-widest text-sm dark:text-slate-500">No QA issues â€” all drafts look clean!</p>
+                                <p className="text-muted-ink font-black text-sm dark:text-slate-500">No QA issues, all drafts look clean!</p>
                             </div>
                         )}
                         {!isDraftsLoading && flaggedDrafts.length > 0 && (
@@ -1736,7 +1731,7 @@ function AutoPopulatePanel() {
             const data = await res.json();
             if (data.error) throw new Error(data.error);
             setResults(data);
-            addProgress(`Done — ${data.totalCreated} created, ${data.totalErrors} errors`);
+            addProgress(`Done: ${data.totalCreated} created, ${data.totalErrors} errors`);
             if (data.details) {
                 data.details.forEach((d: any) => {
                     const created = (d.scraped || 0) + (d.generated || 0);
@@ -1753,27 +1748,27 @@ function AutoPopulatePanel() {
 
     return (
         <div className="space-y-6">
-            <div className="bg-slate-900 border border-slate-800 rounded-[2rem] p-8">
+            <div className="bg-surface border border-border-subtle rounded-[2rem] p-8">
                 <div className="flex items-center gap-3 mb-6">
-                    <Zap className="w-5 h-5 text-green-400" />
-                    <h2 className="font-display text-lg font-black text-white">Auto-Populate Question Bank</h2>
+                    <Zap className="w-5 h-5 text-green-700 dark:text-green-300" />
+                    <h2 className="font-display text-lg font-black text-foreground">Auto-Populate Question Bank</h2>
                 </div>
-                <p className="text-slate-400 text-xs font-semibold mb-8 dark:text-slate-500">
+                <p className="text-muted-ink text-xs font-semibold mb-8 dark:text-slate-500">
                     Auto-fill under-covered topics by scraping NCERT PDFs and/or generating questions via AI.
                     Questions are saved as DRAFT for your review.
                 </p>
 
                 {/* Board Selection */}
                 <div className="mb-6">
-                    <label className="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 block dark:text-slate-500">Target Boards</label>
+                    <label className="text-xs font-black text-muted-ink mb-3 block dark:text-slate-500">Target Boards</label>
                     <div className="flex flex-wrap gap-2">
                         {BOARDS.map(b => (
                             <button key={b} onClick={() => toggleBoard(b)}
-                                className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all border ${
+                                className={`px-4 py-2.5 rounded-xl text-xs font-black transition border ${
                                     selBoards.includes(b)
-                                        ? 'bg-green-600 border-green-500 text-white shadow-lg shadow-green-900/40'
-                                        : 'bg-slate-800/50 border-slate-700 text-slate-400 hover:border-slate-600 hover:text-white'
-                                }`}
+                                        ? 'bg-foreground border-foreground text-background'
+                                        : 'bg-surface-muted border-border-subtle text-muted-ink hover:text-foreground'
+                                } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                             >
                                 {b.replace('_', ' ')}
                             </button>
@@ -1784,20 +1779,20 @@ function AutoPopulatePanel() {
                 {/* Class Selection */}
                 {selBoards.length > 0 && (
                     <div className="mb-6">
-                        <label className="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 block dark:text-slate-500">Target Classes</label>
+                        <label className="text-xs font-black text-muted-ink mb-3 block dark:text-slate-500">Target Classes</label>
                         <div className="flex flex-wrap gap-2">
                             {loadingClasses ? (
-                                <span className="text-xs text-slate-500 flex items-center gap-2 dark:text-slate-400"><Loader2 className="w-3 h-3 animate-spin" /> Loading...</span>
+                                <span className="text-xs text-muted-ink flex items-center gap-2 dark:text-slate-400"><Loader2 className="w-3 h-3 animate-spin motion-reduce:animate-none" /> Loading...</span>
                             ) : classes.length === 0 ? (
-                                <span className="text-xs text-slate-500 dark:text-slate-400">No classes found</span>
+                                <span className="text-xs text-muted-ink dark:text-slate-400">No classes found</span>
                             ) : (
                                 classes.map(cls => (
                                     <button key={cls.id} onClick={() => toggleClass(cls.id)}
-                                        className={`px-4 py-2.5 rounded-xl text-xs font-black transition-all border ${
+                                        className={`px-4 py-2.5 rounded-xl text-xs font-black transition border ${
                                             selClassIds.includes(cls.id)
-                                                ? 'bg-purple-600 border-purple-500 text-white shadow-lg shadow-purple-900/40'
-                                                : 'bg-slate-800/50 border-slate-700 text-slate-400 hover:border-slate-600 hover:text-white'
-                                        }`}
+                                                ? 'bg-foreground border-foreground text-background'
+                                                : 'bg-surface-muted border-border-subtle text-muted-ink hover:text-foreground'
+                                        } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                                     >
                                         {cls.name}
                                     </button>
@@ -1812,22 +1807,22 @@ function AutoPopulatePanel() {
                     <div className="mb-6">
                         {!coverageData && (
                             <button onClick={loadCoverage} disabled={loadingCoverage}
-                                className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 rounded-xl text-xs font-black text-white transition-all flex items-center gap-2"
+                                className="app-secondary"
                             >
-                                {loadingCoverage ? <Loader2 className="w-3 h-3 animate-spin" /> : <Search className="w-3 h-3" />}
+                                {loadingCoverage ? <Loader2 className="w-3 h-3 animate-spin motion-reduce:animate-none" /> : <Search className="w-3 h-3" />}
                                 {loadingCoverage ? 'Checking coverage...' : 'Check Topic Coverage'}
                             </button>
                         )}
                         {coverageData && (
                             <div className="space-y-2 mt-3">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-xs font-black text-slate-400 uppercase tracking-widest dark:text-slate-500">Topic Coverage</span>
-                                    <button onClick={() => setCoverageData(null)} className="text-[10px] text-slate-500 hover:text-white dark:text-slate-400">Reset</button>
+                                    <span className="text-xs font-black text-muted-ink dark:text-slate-500">Topic Coverage</span>
+                                    <button onClick={() => setCoverageData(null)} className="text-xs text-muted-ink hover:text-foreground dark:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Reset</button>
                                 </div>
                                 <div className="max-h-60 overflow-y-auto space-y-1 custom-scrollbar">
                                     {coverageData.map((t: any, i: number) => (
                                         <div key={i} className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold ${
-                                            t.questionCount >= targetPerTopic ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'
+                                            t.questionCount >= targetPerTopic ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
                                         }`}>
                                             <span className="truncate">{t.topicName}</span>
                                             <span className="shrink-0 ml-2">{t.questionCount} / {targetPerTopic} Qs</span>
@@ -1842,45 +1837,45 @@ function AutoPopulatePanel() {
                 {/* Options */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                     <div>
-                        <label className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2 block dark:text-slate-500">Target per Topic</label>
+                        <label className="text-xs font-black text-muted-ink mb-2 block dark:text-slate-500">Target per Topic</label>
                         <input type="number" min={1} max={50} value={targetPerTopic}
                             onChange={e => setTargetPerTopic(Number(e.target.value))}
-                            className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm font-bold text-white focus:outline-none focus:border-green-500"
+                            className="w-full px-4 py-2.5 bg-surface-muted border border-border-subtle rounded-xl text-sm font-bold text-foreground focus:outline-none focus:border-green-500"
                         />
                     </div>
                     <div className="flex items-end gap-3">
-                        <label className="flex items-center gap-2 px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl cursor-pointer hover:border-slate-600 transition-colors">
+                        <label className="flex items-center gap-2 px-4 py-2.5 bg-surface-muted border border-border-subtle rounded-xl cursor-pointer hover:border-border-subtle transition-colors">
                             <input type="checkbox" checked={useScrape} onChange={e => setUseScrape(e.target.checked)}
                                 className="w-4 h-4 accent-green-500" />
-                            <span className="text-xs font-bold text-slate-300">Scrape NCERT</span>
+                            <span className="text-xs font-bold text-foreground">Scrape NCERT</span>
                         </label>
-                        <label className="flex items-center gap-2 px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl cursor-pointer hover:border-slate-600 transition-colors">
+                        <label className="flex items-center gap-2 px-4 py-2.5 bg-surface-muted border border-border-subtle rounded-xl cursor-pointer hover:border-border-subtle transition-colors">
                             <input type="checkbox" checked={useGenerate} onChange={e => setUseGenerate(e.target.checked)}
                                 className="w-4 h-4 accent-purple-500" />
-                            <span className="text-xs font-bold text-slate-300">Generate AI</span>
+                            <span className="text-xs font-bold text-foreground">Generate AI</span>
                         </label>
                     </div>
                 </div>
 
                 {/* Start Button */}
                 <button onClick={startAutoPopulate} disabled={isRunning || selBoards.length === 0 || selClassIds.length === 0}
-                    className="w-full px-6 py-4 bg-green-600 hover:bg-green-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-2xl text-sm font-black text-white transition-all flex items-center justify-center gap-3"
+                    className="w-full px-6 py-4 bg-green-600 hover:bg-green-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-2xl text-sm font-black text-white transition flex items-center justify-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                 >
-                    {isRunning ? <Loader2 className="w-5 h-5 animate-spin" /> : <Zap className="w-5 h-5" />}
+                    {isRunning ? <Loader2 className="w-5 h-5 animate-spin motion-reduce:animate-none" /> : <Zap className="w-5 h-5" />}
                     {isRunning ? 'Running...' : 'Start Auto-Populate'}
                 </button>
             </div>
 
             {/* Progress & Results */}
             {(progress.length > 0 || results) && (
-                <div className="bg-slate-900 border border-slate-800 rounded-[2rem] p-6">
-                    <h3 className="font-display text-sm font-black text-white mb-4 flex items-center gap-2">
-                        <Activity className="w-4 h-4 text-green-400" /> Progress Log
+                <div className="bg-surface border border-border-subtle rounded-[2rem] p-6">
+                    <h3 className="font-display text-sm font-black text-foreground mb-4 flex items-center gap-2">
+                        <Activity className="w-4 h-4 text-green-700 dark:text-green-300" /> Progress Log
                     </h3>
                     <div className="max-h-80 overflow-y-auto space-y-1 custom-scrollbar font-mono">
                         {progress.map((p, i) => (
                             <div key={i} className={`text-xs px-3 py-1.5 rounded-lg ${
-                                p.startsWith('Error') ? 'bg-red-500/10 text-red-400' : 'text-slate-300'
+                                p.startsWith('Error') ? 'bg-red-500/10 text-red-700 dark:text-red-300' : 'text-foreground'
                             }`}>
                                 {p.startsWith('Error') ? <AlertCircle className="w-3 h-3 inline mr-1" /> : <ChevronRight className="w-3 h-3 inline mr-1" />}
                                 {p}
@@ -1890,11 +1885,11 @@ function AutoPopulatePanel() {
                     {results && (
                         <div className="mt-4 flex gap-4 flex-wrap">
                             <div className="px-4 py-2 bg-emerald-500/10 border border-emerald-500/30 rounded-xl">
-                                <span className="text-xs font-black text-emerald-400">{results.totalCreated} Created</span>
+                                <span className="text-xs font-black text-emerald-700 dark:text-emerald-300">{results.totalCreated} Created</span>
                             </div>
                             {results.totalErrors > 0 && (
                                 <div className="px-4 py-2 bg-red-500/10 border border-red-500/30 rounded-xl">
-                                    <span className="text-xs font-black text-red-400">{results.totalErrors} Errors</span>
+                                    <span className="text-xs font-black text-red-700 dark:text-red-300">{results.totalErrors} Errors</span>
                                 </div>
                             )}
                         </div>
@@ -1920,31 +1915,31 @@ function QueuePanelHeader({
 
     return (
         <div className="space-y-4">
-            <div className="flex items-center justify-between px-6 py-4 bg-slate-900 border border-slate-800 rounded-3xl shadow-xl">
+            <div className="flex items-center justify-between px-6 py-4 bg-surface border border-border-subtle rounded-3xl shadow-xl">
                 <div className="flex items-center gap-4">
                     {!hideActions && (
                         <input type="checkbox" checked={allSelected} onChange={toggleSelectAll}
                             className={`w-5 h-5 accent-${color}-500 shrink-0 cursor-pointer rounded-lg`} />
                     )}
                     <div>
-                        <h3 className="font-display text-sm font-black text-white flex items-center gap-2">
-                            Review Queue <span className={`${bgColors[color]} text-white text-[10px] px-2 py-0.5 rounded-full font-black`}>{count}</span>
+                        <h3 className="font-display text-sm font-black text-foreground flex items-center gap-2">
+                            Review Queue <span className={`${bgColors[color]} text-foreground text-xs px-2 py-0.5 rounded-full font-black`}>{count}</span>
                         </h3>
-                        {selectedCount > 0 && <p className="text-[10px] text-indigo-400 font-bold uppercase tracking-widest mt-0.5">{selectedCount} items selected</p>}
+                        {selectedCount > 0 && <p className="text-xs text-indigo-700 dark:text-indigo-300 font-bold mt-0.5">{selectedCount} items selected</p>}
                     </div>
                 </div>
                 {!hideActions && (
                     <div className="flex items-center gap-3">
                         <button onClick={onAddBlank}
-                            className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold transition-all">
+                            className="flex items-center gap-2 bg-surface-muted hover:bg-border-subtle border border-border-subtle text-foreground px-4 py-2 rounded-xl text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                             <Plus className="w-4 h-4" /> Add Question
                         </button>
                         {selectedCount > 0 && (
                             <>
                                 {onBatchSetDifficulty && (
                                     <select onChange={(e) => { if (e.target.value) { onBatchSetDifficulty(e.target.value); e.target.value = ''; } }}
-                                        className="bg-slate-800 border border-slate-700 text-slate-300 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer outline-none">
-                                        <option value="">Set difficultyâ€¦</option>
+                                        className="bg-surface-muted border border-border-subtle text-foreground px-3 py-2 rounded-xl text-xs font-bold cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                                        <option value="">Set difficulty…</option>
                                         <option value="EASY">EASY</option>
                                         <option value="MEDIUM">MEDIUM</option>
                                         <option value="HARD">HARD</option>
@@ -1952,8 +1947,8 @@ function QueuePanelHeader({
                                 )}
                                 {onBatchSetType && (
                                     <select onChange={(e) => { if (e.target.value) { onBatchSetType(e.target.value); e.target.value = ''; } }}
-                                        className="bg-slate-800 border border-slate-700 text-slate-300 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer outline-none">
-                                        <option value="">Set typeâ€¦</option>
+                                        className="bg-surface-muted border border-border-subtle text-foreground px-3 py-2 rounded-xl text-xs font-bold cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                                        <option value="">Set type…</option>
                                         <option value="SINGLE_CHOICE">Single MCQ</option>
                                         <option value="MULTIPLE_CHOICE">Multi MCQ</option>
                                         <option value="INTEGER">Integer</option>
@@ -1962,8 +1957,8 @@ function QueuePanelHeader({
                                     </select>
                                 )}
                                 <button onClick={onBulkImport} disabled={isBulkImporting}
-                                    className={`flex items-center gap-2 ${bgColors[color]} hover:opacity-90 disabled:opacity-50 text-white px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-lg`}>
-                                    {isBulkImporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckSquare className="w-4 h-4" />}
+                                    className={`flex items-center gap-2 ${bgColors[color]} hover:opacity-90 disabled:opacity-50 text-foreground px-6 py-2 rounded-xl text-xs font-black transition shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
+                                    {isBulkImporting ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <CheckSquare className="w-4 h-4" />}
                                     Import Selected ({selectedCount})
                                 </button>
                             </>
@@ -1974,9 +1969,9 @@ function QueuePanelHeader({
             
             {/* Legend */}
             {!hideActions && (
-                <div className="flex items-center gap-6 text-[10px] font-bold uppercase text-slate-500 tracking-widest px-2 dark:text-slate-400">
-                    <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-sm" /> NEWLY EXTRACTED</div>
-                    <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-sm animate-pulse" /> SIMILAR QUESTION EXISTS</div>
+                <div className="flex items-center gap-6 text-xs font-bold text-muted-ink px-2 dark:text-slate-400">
+                    <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-indigo-500" aria-hidden="true" /> Newly extracted</div>
+                    <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-red-500" aria-hidden="true" /> Similar question exists</div>
                 </div>
             )}
         </div>
@@ -2014,26 +2009,26 @@ function QueuePanel({ questions, isExtracting, onUpdate, onUpdateOption, onAddTa
     const toggleEdit = (id: string) => setEditingIds(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
     return (
-        <div className="flex-1 flex flex-col bg-slate-950 overflow-hidden" style={{ fontSize: `${rightZoom}%` }}>
+        <div className="flex-1 flex flex-col bg-background overflow-hidden" style={{ fontSize: `${rightZoom}%` }}>
             {/* Header row */}
-            <div className="shrink-0 px-4 py-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+            <div className="shrink-0 px-4 py-3 bg-surface border-b border-border-subtle flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                     <input type="checkbox" checked={allSelected} onChange={toggleSelectAll}
                         className="w-4 h-4 accent-indigo-500 shrink-0 cursor-pointer" />
-                    <h3 className="font-display text-sm font-black text-white flex items-center gap-2 truncate">
-                        Queue <span className="bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black">{questions.length}</span>
+                    <h3 className="font-display text-sm font-black text-foreground flex items-center gap-2 truncate">
+                        Queue <span className="bg-foreground text-background text-xs px-2 py-0.5 rounded-full font-black tabular-nums">{questions.length}</span>
                     </h3>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                     {/* Right zoom controls */}
-                    <div className="flex items-center gap-0.5 bg-slate-800 rounded-lg p-1">
-                        <button onClick={() => setRightZoom(z => Math.max(z - 10, 60))} className="p-1 text-slate-400 hover:text-white dark:text-slate-500"><ZoomOut className="w-3 h-3" /></button>
-                        <span className="text-[9px] font-black text-slate-500 w-6 text-center dark:text-slate-400">{rightZoom}%</span>
-                        <button onClick={() => setRightZoom(z => Math.min(z + 10, 140))} className="p-1 text-slate-400 hover:text-white dark:text-slate-500"><ZoomIn className="w-3 h-3" /></button>
-                        <button onClick={() => setRightZoom(() => 100)} className="text-[9px] font-black px-1 text-slate-400 hover:text-white dark:text-slate-500">FIT</button>
+                    <div className="flex items-center gap-0.5 bg-surface-muted rounded-lg p-1">
+                        <button onClick={() => setRightZoom(z => Math.max(z - 10, 60))} className="p-1 text-muted-ink hover:text-foreground dark:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><ZoomOut className="w-3 h-3" /></button>
+                        <span className="text-xs font-black text-muted-ink w-6 text-center dark:text-slate-400">{rightZoom}%</span>
+                        <button onClick={() => setRightZoom(z => Math.min(z + 10, 140))} className="p-1 text-muted-ink hover:text-foreground dark:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><ZoomIn className="w-3 h-3" /></button>
+                        <button onClick={() => setRightZoom(() => 100)} className="text-xs font-black px-1 text-muted-ink hover:text-foreground dark:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">FIT</button>
                     </div>
                     <button onClick={onAddBlank}
-                        className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-600 border border-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition-all">
+                        className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-600 border border-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                         <PenLine className="w-3.5 h-3.5" /> +Add
                     </button>
                 </div>
@@ -2041,11 +2036,11 @@ function QueuePanel({ questions, isExtracting, onUpdate, onUpdateOption, onAddTa
 
             {/* Bulk action bar */}
             {selectedIds.size > 0 && (
-                <div className="shrink-0 px-4 py-2 bg-indigo-900/40 border-b border-indigo-500/30 flex items-center justify-between">
-                    <span className="text-xs font-black text-indigo-300">{selectedIds.size} selected</span>
+                <div className="shrink-0 px-4 py-2 bg-indigo-50 dark:bg-indigo-500/10 border-b border-indigo-200 dark:border-indigo-500/30 flex items-center justify-between">
+                    <span className="text-xs font-black text-indigo-700 dark:text-indigo-300">{selectedIds.size} selected</span>
                     <button onClick={handleBulkImport} disabled={isBulkImporting}
-                        className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all">
-                        {isBulkImporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckSquare className="w-3.5 h-3.5" />}
+                        className="app-primary min-h-10">
+                        {isBulkImporting ? <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" /> : <CheckSquare className="w-3.5 h-3.5" />}
                         Import {selectedIds.size} Selected
                     </button>
                 </div>
@@ -2054,14 +2049,14 @@ function QueuePanel({ questions, isExtracting, onUpdate, onUpdateOption, onAddTa
             <div className="flex-1 overflow-y-auto p-4 space-y-5 custom-scrollbar">
                 {isExtracting && questions.length === 0 && (
                     <div className="flex flex-col items-center justify-center h-64 gap-4">
-                        <Loader2 className="w-10 h-10 text-indigo-500 animate-spin dark:text-brand" />
-                        <p className="text-indigo-400 text-sm font-black uppercase tracking-widest">Mathpix OCR + AI Structuring...</p>
+                        <Loader2 className="w-10 h-10 text-indigo-500 animate-spin dark:text-brand motion-reduce:animate-none" />
+                        <p className="text-indigo-700 dark:text-indigo-300 text-sm font-black">Mathpix OCR + AI Structuring...</p>
                     </div>
                 )}
                 {!isExtracting && questions.length === 0 && (
                     <div className="flex flex-col items-center justify-center h-64 opacity-30 gap-4">
-                        <Target className="w-14 h-14 text-slate-600 dark:text-slate-400" />
-                        <p className="text-slate-500 font-black uppercase tracking-widest text-sm dark:text-slate-400">Queue Empty â€” Extract a page or add manually</p>
+                        <Target className="w-14 h-14 text-muted-ink dark:text-slate-400" />
+                        <p className="text-muted-ink font-black text-sm dark:text-slate-400">Queue Empty. Extract a page or add manually</p>
                     </div>
                 )}
                 {questions.map((q, idx) => (
@@ -2073,9 +2068,9 @@ function QueuePanel({ questions, isExtracting, onUpdate, onUpdateOption, onAddTa
                         isEditing={editingIds.has(q.id)} onToggleEdit={() => toggleEdit(q.id)} />
                 ))}
                 {isExtracting && questions.length > 0 && (
-                    <div className="flex items-center justify-center gap-3 p-4 bg-slate-900 rounded-2xl border border-slate-800">
-                        <Loader2 className="w-4 h-4 text-indigo-500 animate-spin dark:text-brand" />
-                        <p className="text-indigo-400 text-xs font-black uppercase tracking-widest">Processing next page...</p>
+                    <div className="flex items-center justify-center gap-3 p-4 bg-surface rounded-2xl border border-border-subtle">
+                        <Loader2 className="w-4 h-4 text-indigo-500 animate-spin dark:text-brand motion-reduce:animate-none" />
+                        <p className="text-indigo-700 dark:text-indigo-300 text-xs font-black">Processing next page...</p>
                     </div>
                 )}
             </div>
@@ -2114,8 +2109,8 @@ function SourcePanel({ rawMarkdown, fullRawText, sourceViewMode, setSourceViewMo
         amber: 'bg-amber-500/10', violet: 'bg-violet-500/10',
     };
     const textColors: Record<string, string> = {
-        indigo: 'text-indigo-400', emerald: 'text-emerald-400',
-        amber: 'text-amber-400', violet: 'text-violet-400',
+        indigo: 'text-indigo-700 dark:text-indigo-300', emerald: 'text-emerald-700 dark:text-emerald-300',
+        amber: 'text-amber-700 dark:text-amber-300', violet: 'text-violet-700 dark:text-violet-300',
     };
     const bc = borderColors[color] || borderColors.indigo;
     const bg = bgColors[color] || bgColors.indigo;
@@ -2205,38 +2200,38 @@ function SourcePanel({ rawMarkdown, fullRawText, sourceViewMode, setSourceViewMo
         : 'Extracted Markdown';
 
     return (
-        <div className={`w-1/2 border ${bc} rounded-2xl overflow-hidden bg-slate-900/50 flex flex-col shrink-0`}
+        <div className={`w-1/2 border ${bc} rounded-2xl overflow-hidden bg-surface flex flex-col shrink-0`}
             style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
             <div className={`flex items-center justify-between px-4 py-3 ${bg} border-b ${bc} shrink-0`}>
                 <div className="flex items-center gap-2 min-w-0">
                     {sourceViewMode === 'pdf' ? <Image className={`w-4 h-4 ${tc} shrink-0`} /> : <FileText className={`w-4 h-4 ${tc} shrink-0`} />}
-                    <span className={`text-sm font-black ${tc} uppercase tracking-widest truncate`}>{titleLabel}</span>
-                    {sourceViewMode !== 'pdf' && <span className="text-[10px] text-slate-500 font-bold shrink-0 dark:text-slate-400">({displayText.length.toLocaleString()} chars)</span>}
+                    <span className={`text-sm font-black ${tc} truncate`}>{titleLabel}</span>
+                    {sourceViewMode !== 'pdf' && <span className="text-xs text-muted-ink font-bold shrink-0 dark:text-slate-400">({displayText.length.toLocaleString()} chars)</span>}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                     {hasPdf && (
                         <button onClick={() => setSourceViewMode(sourceViewMode === 'pdf' ? 'rendered' : 'pdf')}
-                            className={`flex items-center gap-1.5 ${bg} hover:opacity-80 border ${bc} ${tc} px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all`}>
+                            className={`flex items-center gap-1.5 ${bg} hover:opacity-80 border ${bc} ${tc} px-2.5 py-1.5 rounded-lg text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                             {sourceViewMode === 'pdf' ? <FileText className="w-3 h-3" /> : <Image className="w-3 h-3" />}
                             {sourceViewMode === 'pdf' ? 'Markdown' : 'PDF Page'}
                         </button>
                     )}
                     {hasBoth && sourceViewMode !== 'pdf' && (
                         <button onClick={() => setSourceSource(s => s === 'markdown' ? 'original' : 'markdown')}
-                            className={`flex items-center gap-1.5 ${bg} hover:opacity-80 border ${bc} ${tc} px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all`}>
+                            className={`flex items-center gap-1.5 ${bg} hover:opacity-80 border ${bc} ${tc} px-2.5 py-1.5 rounded-lg text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                             {sourceSource === 'markdown' ? 'Original Text' : 'Markdown'}
                         </button>
                     )}
                     {sourceViewMode !== 'pdf' && (
                         <button onClick={() => setSourceViewMode(sourceViewMode === 'raw' ? 'rendered' : 'raw')}
-                            className="flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 border border-slate-600 text-slate-200 px-2.5 py-1.5 rounded-lg text-[10px] font-bold transition-all">
+                            className="flex items-center gap-1.5 bg-border-subtle hover:bg-border-subtle border border-border-subtle text-foreground px-2.5 py-1.5 rounded-lg text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                             {sourceViewMode === 'raw' ? <Eye className="w-3 h-3" /> : <FileText className="w-3 h-3" />}
                             {sourceViewMode === 'raw' ? 'Rendered' : 'Raw'}
                         </button>
                     )}
                     {sourceViewMode !== 'pdf' && (
                         <button onClick={() => { navigator.clipboard.writeText(displayText); toast.success(`${sourceSource === 'original' ? 'Original' : 'Markdown'} source copied!`); }}
-                            className={`flex items-center gap-1.5 ${bg} hover:opacity-80 border ${bc} ${tc} px-3 py-1.5 rounded-lg text-xs font-bold transition-all`}>
+                            className={`flex items-center gap-1.5 ${bg} hover:opacity-80 border ${bc} ${tc} px-3 py-1.5 rounded-lg text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                             <Clipboard className="w-3.5 h-3.5" /> Copy All
                         </button>
                     )}
@@ -2252,28 +2247,28 @@ function SourcePanel({ rawMarkdown, fullRawText, sourceViewMode, setSourceViewMo
                         value={searchQuery}
                         onChange={e => { setSearchQuery(e.target.value); setCurrentMatch(0); }}
                         placeholder="Search in source text..."
-                        className="flex-1 bg-slate-800/50 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-yellow-500/50"
+                        className="flex-1 bg-surface-muted border border-border-subtle rounded-lg px-3 py-1.5 text-xs text-foreground placeholder:text-muted-ink focus:outline-none focus:ring-1 focus:ring-yellow-500/50"
                     />
                     {matches.length > 0 && (
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 shrink-0 dark:text-slate-500">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-muted-ink shrink-0 dark:text-slate-500">
                             <span>{currentMatch + 1}/{matches.length}</span>
                             <button onClick={() => goToMatch(-1)}
-                                className="p-1 hover:bg-slate-700 rounded transition-colors">
+                                className="p-1 hover:bg-border-subtle rounded transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                 <ChevronLeft className="w-3 h-3" />
                             </button>
                             <button onClick={() => goToMatch(1)}
-                                className="p-1 hover:bg-slate-700 rounded transition-colors">
+                                className="p-1 hover:bg-border-subtle rounded transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                 <ChevronRight className="w-3 h-3" />
                             </button>
                         </div>
                     )}
                     {searchQuery && matches.length === 0 && (
-                        <span className="text-[10px] font-bold text-red-400 shrink-0">No matches</span>
+                        <span className="text-xs font-bold text-red-700 dark:text-red-300 shrink-0">No matches</span>
                     )}
                     {searchQuery && (
                         <button onClick={() => { setSearchQuery(''); setCurrentMatch(0); }}
-                            className="p-1 hover:bg-slate-700 rounded transition-colors shrink-0">
-                            <X className="w-3 h-3 text-slate-400 dark:text-slate-500" />
+                            className="p-1 hover:bg-border-subtle rounded transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+                            <X className="w-3 h-3 text-muted-ink dark:text-slate-500" />
                         </button>
                     )}
                 </div>
@@ -2287,21 +2282,21 @@ function SourcePanel({ rawMarkdown, fullRawText, sourceViewMode, setSourceViewMo
                         </div>
                     ) : (
                         <div className="flex items-center justify-center h-full">
-                            <Loader2 className="w-8 h-8 text-slate-500 animate-spin dark:text-slate-400" />
+                            <Loader2 className="w-8 h-8 text-muted-ink animate-spin dark:text-slate-400 motion-reduce:animate-none" />
                         </div>
                     )
                 ) : sourceViewMode === 'raw' ? (
                     searchQuery ? (
-                        <div className="text-xs text-slate-300 font-mono whitespace-pre-wrap leading-relaxed select-all">
+                        <div className="text-xs text-foreground font-mono whitespace-pre-wrap leading-relaxed select-all">
                             {highlightedContent}
                         </div>
                     ) : (
-                        <pre className="text-xs text-slate-300 font-mono whitespace-pre-wrap leading-relaxed select-all">
+                        <pre className="text-xs text-foreground font-mono whitespace-pre-wrap leading-relaxed select-all">
                             {displayText}
                         </pre>
                     )
                 ) : (
-                    <div className="text-sm text-slate-200 leading-relaxed prose max-w-none prose-invert select-text">
+                    <div className="text-sm text-foreground leading-relaxed prose max-w-none prose-invert select-text">
                         <ReactMarkdown
                             remarkPlugins={[remarkMath]}
                             rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: false }]]}
@@ -2365,56 +2360,56 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
     }, [debouncedOnUpdate, debouncedOnUpdateOption]);
 
     return (
-        <div className={`border rounded-3xl overflow-hidden shadow-xl transition-all relative ${
-            isDup ? 'bg-red-950/20 border-red-500 shadow-red-900/40 ring-2 ring-red-500/50' :
-            isSelected ? 'bg-slate-900 border-indigo-500 shadow-indigo-900/40' :
-            'bg-slate-900 border-slate-800'
+        <div className={`border rounded-3xl overflow-hidden shadow-xl transition relative ${
+            isDup ? 'bg-red-950/20 border-red-500 ring-2 ring-red-500/50' :
+            isSelected ? 'bg-surface border-indigo-500' :
+            'bg-surface border-border-subtle'
         }`}>
             {isDup && (
                 <div className="absolute top-3 right-3 z-20 flex items-center gap-2">
-                    <span className="bg-red-600 text-white text-[9px] font-black px-2 py-0.5 rounded shadow-lg animate-pulse uppercase tracking-widest">
+                    <span className="bg-red-600 text-white text-xs font-black px-2 py-0.5 rounded shadow-lg animate-pulse motion-reduce:animate-none">
                         âš  Duplicate
                     </span>
                     {q.duplicateMatchData && (
                         <button onClick={() => setShowComparison(!showComparison)}
-                            className="bg-red-600/20 hover:bg-red-600/40 border border-red-500/40 text-red-400 px-2 py-0.5 rounded text-[9px] font-bold transition-all flex items-center gap-1">
+                            className="bg-red-600/20 hover:bg-red-600/40 border border-red-500/40 text-red-700 dark:text-red-300 px-2 py-0.5 rounded text-xs font-bold transition flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                             <Eye className="w-3 h-3" /> {showComparison ? 'Hide' : 'Show Existing'}
                         </button>
                     )}
                 </div>
             )}
             {isDup && showComparison && q.duplicateMatchData && (
-                <div className="mx-4 mb-4 border border-red-500/30 bg-slate-900 rounded-2xl overflow-hidden shadow-lg animate-in fade-in zoom-in duration-200">
+                <div className="mx-4 mb-4 border border-red-500/30 bg-surface rounded-2xl overflow-hidden shadow-lg animate-in fade-in zoom-in duration-200 motion-reduce:animate-none">
                     <div className="flex items-center justify-between px-4 py-2 bg-red-500/10 border-b border-red-500/20">
-                        <span className="text-[10px] font-black text-red-400 uppercase tracking-widest flex items-center gap-2">
+                        <span className="text-xs font-black text-red-700 dark:text-red-300 flex items-center gap-2">
                             <FileText className="w-3.5 h-3.5" /> Existing Question in Database
                         </span>
-                        <span className="text-[9px] text-slate-500 font-mono dark:text-slate-400">Match: {q.duplicateMatchData.similarity}% ({q.duplicateMatchData.matchType})</span>
+                        <span className="text-xs text-muted-ink font-mono dark:text-slate-400">Match: {q.duplicateMatchData.similarity}% ({q.duplicateMatchData.matchType})</span>
                     </div>
                     <div className="p-4 space-y-3 max-h-80 overflow-y-auto custom-scrollbar">
                         <div className="flex flex-wrap gap-1.5">
                             {q.duplicateMatchData.class && (
-                                <span className="bg-indigo-500/10 text-indigo-300 px-2 py-0.5 rounded text-[10px] font-bold">{q.duplicateMatchData.class}</span>
+                                <span className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded text-xs font-bold">{q.duplicateMatchData.class}</span>
                             )}
                             {q.duplicateMatchData.topic && (
-                                <span className="bg-purple-500/10 text-purple-300 px-2 py-0.5 rounded text-[10px] font-bold">{q.duplicateMatchData.topic}</span>
+                                <span className="bg-purple-500/10 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded text-xs font-bold">{q.duplicateMatchData.topic}</span>
                             )}
                             {q.duplicateMatchData.difficulty && (
-                                <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                    q.duplicateMatchData.difficulty === 'EASY' ? 'bg-green-500/10 text-green-300' :
-                                    q.duplicateMatchData.difficulty === 'HARD' ? 'bg-red-500/10 text-red-300' :
-                                    'bg-yellow-500/10 text-yellow-300'
+                                <span className={`px-2 py-0.5 rounded text-xs font-bold ${
+                                    q.duplicateMatchData.difficulty === 'EASY' ? 'bg-green-500/10 text-green-700 dark:text-green-300' :
+                                    q.duplicateMatchData.difficulty === 'HARD' ? 'bg-red-500/10 text-red-700 dark:text-red-300' :
+                                    'bg-yellow-500/10 text-yellow-700 dark:text-yellow-300'
                                 }`}>{q.duplicateMatchData.difficulty}</span>
                             )}
                             {q.duplicateMatchData.type && (
-                                <span className="bg-blue-500/10 text-blue-300 px-2 py-0.5 rounded text-[10px] font-bold">{q.duplicateMatchData.type.replace(/_/g, ' ')}</span>
+                                <span className="bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded text-xs font-bold">{q.duplicateMatchData.type.replace(/_/g, ' ')}</span>
                             )}
                             {q.duplicateMatchData.examType && (
-                                <span className="bg-amber-500/10 text-amber-300 px-2 py-0.5 rounded text-[10px] font-bold">{q.duplicateMatchData.examType}</span>
+                                <span className="bg-amber-500/10 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded text-xs font-bold">{q.duplicateMatchData.examType}</span>
                             )}
                         </div>
-                        <div className="bg-slate-800/50 rounded-xl p-3 text-sm text-slate-200">
-                            <div className="text-[9px] text-slate-500 font-bold uppercase tracking-widest mb-2 dark:text-slate-400">Question:</div>
+                        <div className="bg-surface-muted rounded-xl p-3 text-sm text-foreground">
+                            <div className="text-xs text-muted-ink font-bold mb-2 dark:text-slate-400">Question:</div>
                             <MathRenderer content={q.duplicateMatchData.content} />
                         </div>
                         {q.duplicateMatchData.options && q.duplicateMatchData.options.length > 0 && q.duplicateMatchData.options.some((o: string) => o.trim()) && (
@@ -2422,8 +2417,8 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
                                 {q.duplicateMatchData.options.map((opt: string, oi: number) => {
                                     const letter = String.fromCharCode(65 + oi);
                                     return opt.trim() ? (
-                                        <div key={oi} className="flex items-start gap-2 p-2 rounded-lg text-xs bg-slate-800/30">
-                                            <span className="font-bold shrink-0 text-slate-400 dark:text-slate-500">{letter}.</span>
+                                        <div key={oi} className="flex items-start gap-2 p-2 rounded-lg text-xs bg-surface-muted">
+                                            <span className="font-bold shrink-0 text-muted-ink dark:text-slate-500">{letter}.</span>
                                             <MathRenderer content={opt} />
                                         </div>
                                     ) : null;
@@ -2432,8 +2427,8 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
                         )}
                         {q.duplicateMatchData.explanation && (
                             <div className="bg-blue-500/5 rounded-xl p-3 border border-blue-500/20">
-                                <div className="text-[9px] text-blue-400 font-bold uppercase tracking-widest mb-1">Solution:</div>
-                                <div className="text-xs text-slate-300">
+                                <div className="text-xs text-blue-700 dark:text-blue-300 font-bold mb-1">Solution:</div>
+                                <div className="text-xs text-foreground">
                                     <MathRenderer content={q.duplicateMatchData.explanation} />
                                 </div>
                             </div>
@@ -2441,7 +2436,7 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
                         {q.duplicateMatchData.tags && q.duplicateMatchData.tags.length > 0 && (
                             <div className="flex flex-wrap gap-1">
                                 {q.duplicateMatchData.tags.map((t: string) => (
-                                    <span key={t} className="px-2 py-0.5 text-[9px] rounded-full bg-slate-800 text-slate-400 border border-slate-700 dark:text-slate-500">{t}</span>
+                                    <span key={t} className="px-2 py-0.5 text-xs rounded-full bg-surface-muted text-muted-ink border border-border-subtle dark:text-slate-500">{t}</span>
                                 ))}
                             </div>
                         )}
@@ -2451,53 +2446,53 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
             {q.duplicateOf && (
                 <div className="mx-4 mb-4 border border-orange-500/30 bg-orange-950/20 rounded-2xl overflow-hidden">
                     <div className="flex items-center justify-between px-4 py-2 bg-orange-500/10 border-b border-orange-500/20">
-                        <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest flex items-center gap-2">
+                        <span className="text-xs font-black text-orange-700 dark:text-orange-300 flex items-center gap-2">
                             <AlertTriangle className="w-3.5 h-3.5" /> Duplicate of Approved Question
                         </span>
                         <button onClick={() => setShowComparison(!showComparison)}
-                            className="bg-orange-500/20 hover:bg-orange-500/40 border border-orange-500/40 text-orange-400 px-2 py-0.5 rounded text-[9px] font-bold transition-all">
+                            className="bg-orange-500/20 hover:bg-orange-500/40 border border-orange-500/40 text-orange-700 dark:text-orange-300 px-2 py-0.5 rounded text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                             {showComparison ? 'Hide' : 'Show Existing'}
                         </button>
                     </div>
                     {showComparison && (
                         <div className="p-4 space-y-2 max-h-60 overflow-y-auto custom-scrollbar">
-                            <p className="text-xs text-orange-300 font-mono bg-slate-900/50 rounded-xl p-3 border border-slate-800">
+                            <p className="text-xs text-orange-700 dark:text-orange-300 font-mono bg-surface rounded-xl p-3 border border-border-subtle">
                                 {q.duplicateOf.content.length > 500
                                     ? q.duplicateOf.content.substring(0, 500) + '...'
                                     : q.duplicateOf.content}
                             </p>
-                            <p className="text-[10px] text-slate-500 font-mono dark:text-slate-400">
+                            <p className="text-xs text-muted-ink font-mono dark:text-slate-400">
                                 ID: {q.duplicateOf.id} | Status: {q.duplicateOf.status}
                             </p>
                         </div>
                     )}
                 </div>
             )}{/* Card header */}
-            <div className={`flex items-center justify-between px-4 py-3 border-b border-slate-800 ${isDup ? 'bg-red-500/10' : 'bg-slate-800/40'}`}>
+            <div className={`flex items-center justify-between px-4 py-3 border-b border-border-subtle ${isDup ? 'bg-red-500/10' : 'bg-slate-800/40'}`}>
                 <div className="flex items-center gap-2 min-w-0">
                     {onToggleSelect && (
                         <input type="checkbox" checked={!!isSelected} onChange={onToggleSelect}
                             className="w-4 h-4 accent-indigo-500 shrink-0 cursor-pointer" />
                     )}
-                    <span className={`text-white text-[11px] font-black px-3 py-1 rounded-lg shrink-0 tracking-wide ${isDraft ? 'bg-gradient-to-br from-amber-500 to-orange-600' : 'bg-gradient-to-br from-indigo-500 to-purple-600'}`}>
+                    <span className={`text-xs font-black px-3 py-1 rounded-lg shrink-0 ${isDraft ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200' : 'bg-foreground text-background'}`}>
                         Q{idx + 1}
                     </span>
                     {q.duplicateChecked === false && (
-                        <span className="text-slate.600 text-[9px] font-bold animate-pulse">checkingâ€¦</span>
+                        <span className="text-muted-ink text-xs font-bold animate-pulse motion-reduce:animate-none">checking…</span>
                     )}
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                     {onToggleEdit && (
                         <button onClick={onToggleEdit}
-                            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${editing ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate.700'}`}>
+                            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-black transition ${editing ? 'bg-foreground text-background' : 'text-muted-ink hover:text-foreground hover:bg-surface-muted'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                             <Edit3 className="w-3 h-3" /> {editing ? 'Done' : 'Edit'}
                         </button>
                     )}
                     <button onClick={() => setShowOriginal(v => !v)}
-                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${showOriginal ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate.700'}`}>
+                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-black transition ${showOriginal ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-foreground hover:bg-slate.700'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                         <Eye className="w-3 h-3" /> Source
                     </button>
-                    <button onClick={() => onDelete(q.id)} className="text-slate.600 hover:text-red-400 hover:bg-red-400/10 p-1.5 rounded-lg transition-all">
+                    <button onClick={() => onDelete(q.id)} className="text-muted-ink hover:text-red-700 dark:hover:text-red-300 hover:bg-red-400/10 p-1.5 rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                         <Trash2 className="w-3.5 h-3.5" />
                     </button>
                 </div>
@@ -2515,18 +2510,18 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
                         <div className="p-4 flex gap-4">
                             <div className="flex-1 space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <label className="text-[9px] font-black text-amber-500 uppercase tracking-widest block">Original Source Text</label>
+                                    <label className="text-xs font-black text-amber-500 block">Original Source Text</label>
                                     <button 
                                         onClick={() => {
                                             navigator.clipboard.writeText(fullRawText || q.originalRawText || '');
                                             toast.success('Source text copied!');
                                         }}
-                                        className="flex items-center gap-1 text-amber-500 hover:text-amber-400 text-[9px] font-black uppercase tracking-widest transition-all"
+                                        className="flex items-center gap-1 text-amber-500 hover:text-amber-700 dark:hover:text-amber-300 text-xs font-black transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                     >
                                         <Clipboard className="w-3 h-3" /> Copy All
                                     </button>
                                 </div>
-                                <div className="bg-slate-950/50 rounded-xl p-4 text-xs text-slate.400 font-mono leading-relaxed max-h-[300px] overflow-y-auto shadow-inner border border-amber-500/10 whitespace-pre-wrap">
+                                <div className="bg-background rounded-xl p-4 text-xs text-slate.400 font-mono leading-relaxed max-h-[300px] overflow-y-auto shadow-inner border border-amber-500/10 whitespace-pre-wrap">
                                     {fullRawText || q.originalRawText}
                                 </div>
                             </div>
@@ -2535,13 +2530,13 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
                             </div>
                             <div className="flex-1 space-y-2">
                                 <div className="flex items-center justify-between">
-                                    <label className="text-[9px] font-black text-indigo-400 uppercase tracking-widest block">AI-Generated LaTeX Preview</label>
+                                    <label className="text-xs font-black text-indigo-700 dark:text-indigo-300 block">AI-Generated LaTeX Preview</label>
                                     <button 
                                         onClick={() => {
                                             navigator.clipboard.writeText(q.content || '');
                                             toast.success('LaTeX content copied!');
                                         }}
-                                        className="flex items-center gap-1 text-indigo-400 hover:text-indigo-300 text-[9px] font-black uppercase tracking-widest transition-all"
+                                        className="flex items-center gap-1 text-indigo-700 dark:text-indigo-300 hover:text-indigo-700 dark:hover:text-indigo-300 text-xs font-black transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                     >
                                         <Clipboard className="w-3 h-3" /> Copy LaTeX
                                     </button>
@@ -2565,31 +2560,31 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
                         <div className="grid grid-cols-2 gap-2">
                             {q.options.map((opt, oIdx) => (
                                 <div key={oIdx} className={`rounded-xl p-3 text-xs border ${q.correctAnswer.toUpperCase().includes(String.fromCharCode(65 + oIdx)) ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-slate-800 border-slate-700'}`}>
-                                    <span className="font-black text-indigo-400 mr-2">{String.fromCharCode(65 + oIdx)}.</span>
-                                    <span className="text-slate.300"><MathRenderer content={opt || 'â€”'} /></span>
+                                    <span className="font-black text-indigo-700 dark:text-indigo-300 mr-2">{String.fromCharCode(65 + oIdx)}.</span>
+                                    <span className="text-foreground"><MathRenderer content={opt || 'None'} /></span>
                                 </div>
                             ))}
                         </div>
                     )}
                     <div className="flex gap-2 pt-1">
                         <button onClick={() => onSave(q, 'DRAFT')} disabled={isDup}
-                            className="flex-1 bg-slate.800 hover:bg-slate.700 disabled:opacity-30 disabled:cursor-not-allowed border border-slate.700 text-slate.300 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all">
+                            className="flex-1 bg-slate.800 hover:bg-slate.700 disabled:opacity-30 disabled:cursor-not-allowed border border-slate.700 text-foreground py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 border-border-subtle">
                             <Save className="w-3.5 h-3.5" /> {isDraft ? 'Save Edits' : 'Save as Draft'}
                         </button>
                         <button onClick={() => onSave(q, 'APPROVED')} disabled={isDup}
-                            className="flex-1 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-30 disabled:cursor-not-allowed text-white py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all shadow-lg shadow-emerald-900/40">
+                            className="flex-1 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-30 disabled:cursor-not-allowed text-white py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                             <CheckCircle2 className="w-3.5 h-3.5" /> Approve &amp; Publish
                         </button>
                     </div>
                     {onStitch && stitchTargets && stitchTargets.length > 0 && (
                         <div className="flex gap-2 pt-2 relative group">
-                            <button className="flex-1 bg-violet-600/20 hover:bg-violet-600 border border-violet-500/30 text-violet-300 hover:text-white py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all">
+                            <button className="flex-1 bg-surface hover:bg-surface-muted border border-border-subtle text-foreground py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                 <Link2 className="w-3.5 h-3.5" /> Stitch this into...
                             </button>
-                            <div className="absolute bottom-full mb-2 hidden group-hover:block bg-slate-800 border border-slate-700 rounded-xl p-2 w-full z-50 shadow-2xl max-h-48 overflow-y-auto custom-scrollbar">
-                                <div className="text-[9px] text-slate.500 uppercase tracking-widest font-black mb-2 px-2">Select target question:</div>
+                            <div className="absolute bottom-full mb-2 hidden group-hover:block bg-surface-muted border border-border-subtle rounded-xl p-2 w-full z-50 shadow-2xl max-h-48 overflow-y-auto custom-scrollbar">
+                                <div className="text-xs text-slate.500 font-black mb-2 px-2">Select target question:</div>
                                 {stitchTargets.map(t => (
-                                    <button key={t.id} onClick={() => onStitch(q.id, t.id)} className="w-full text-left px-3 py-2 hover:bg-indigo-500/20 text-slate.300 hover:text-indigo-400 text-xs rounded-lg transition-all font-bold truncate">
+                                    <button key={t.id} onClick={() => onStitch(q.id, t.id)} className="w-full text-left px-3 py-2 hover:bg-indigo-500/20 text-foreground hover:text-indigo-700 dark:hover:text-indigo-300 text-xs rounded-lg transition font-bold truncate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                         {t.label}
                                     </button>
                                 ))}
@@ -2620,10 +2615,10 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
                             { label: 'Class', field: 'classLevel' as const, opts: [['Class 12', 'Class 12'], ['Class 11', 'Class 11'], ['NDA', 'NDA']] },
                         ].map(({ label, field, opts }) => (
                             <div key={field}>
-                                <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-1 dark:text-slate-400">{label}</label>
+                                <label className="text-xs font-black text-muted-ink block mb-1 dark:text-slate-400">{label}</label>
                                 <select value={(q as any)[field]} onChange={e => onUpdate(q.id, field, e.target.value)}
-                                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-300 outline-none focus:border-indigo-500 font-semibold">
-                                    {opts.map(([val, lbl]) => <option key={val} value={val} className="bg-slate-800">{lbl}</option>)}
+                                    className="w-full bg-surface-muted border border-border-subtle rounded-lg px-2 py-1.5 text-xs text-foreground outline-none focus:border-indigo-500 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                                    {opts.map(([val, lbl]) => <option key={val} value={val} className="bg-surface-muted">{lbl}</option>)}
                                 </select>
                             </div>
                         ))}
@@ -2631,12 +2626,12 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
 
                     {/* Tags section */}
                     <div>
-                        <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-2 dark:text-slate-400">Tags</label>
+                        <label className="text-xs font-black text-muted-ink block mb-2 dark:text-slate-400">Tags</label>
                         <div className="flex flex-wrap gap-1 items-center">
                             {q.tags.map(tag => (
-                                <span key={tag} className="bg-slate-700 text-slate-300 px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 group">
+                                <span key={tag} className="bg-border-subtle text-foreground px-2 py-0.5 rounded text-xs font-bold flex items-center gap-1 group">
                                     {tag}
-                                    <X className="w-2.5 h-2.5 cursor-pointer opacity-0 group-hover:opacity-100 hover:text-red-400 transition-all" onClick={() => onRemoveTag(q.id, tag)} />
+                                    <X className="w-2.5 h-2.5 cursor-pointer opacity-0 group-hover:opacity-100 hover:text-red-700 dark:hover:text-red-300 transition" onClick={() => onRemoveTag(q.id, tag)} />
                                 </span>
                             ))}
                             <input type="text" value={q.tagInput}
@@ -2664,11 +2659,11 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
                                     } 
                                 }}
                                 placeholder="+ tag"
-                                className="bg-transparent border border-dashed border-slate-600 rounded px-1.5 py-0.5 text-[10px] text-slate.400 w-16 outline-none focus:border-indigo-500 focus:text-white" />
+                                className="bg-transparent border border-dashed border-border-subtle rounded px-1.5 py-0.5 text-xs text-slate.400 w-16 outline-none focus:border-indigo-500 focus:text-white" />
                             <div className="flex gap-1 ml-2">
                                 {['Board', 'NDA', 'NEET', 'MCQ'].map(t => (
                                     <button key={t} onClick={() => !q.tags.includes(t) && onUpdate(q.id, 'tags', [...q.tags, t])}
-                                        className="bg-slate-800 hover:bg-slate-700 text-slate-500 hover:text-indigo-300 px-1.5 py-0.5 rounded text-[8px] font-black transition-all border border-slate-700 dark:text-slate-400">
+                                        className="bg-surface-muted hover:bg-border-subtle text-muted-ink hover:text-indigo-700 dark:hover:text-indigo-300 px-1.5 py-0.5 rounded text-xs font-black transition border border-border-subtle dark:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                         +{t}
                                     </button>
                                 ))}
@@ -2681,7 +2676,7 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
                     <FieldRow label="Problem Statement" value={q.content} onChange={v => onUpdate(q.id, 'content', v)} rows={4} tags={q.tags} />
                     
                     <div>
-                        <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-2 dark:text-slate-400">Answer Options</label>
+                        <label className="text-xs font-black text-muted-ink block mb-2 dark:text-slate-400">Answer Options</label>
                         {['SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'ASSERTION_REASONING'].includes(q.type) && (
                             <div className="grid grid-cols-2 gap-3">
                                 {q.options.map((opt, oIdx) => {
@@ -2698,16 +2693,16 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
                                                         onChange={() => onUpdate(q.id, 'correctAnswer', letter)}
                                                         className="w-3 h-3 accent-emerald-500 cursor-pointer"
                                                     />
-                                                    <div className={`text-[9px] font-black uppercase tracking-widest ${isCorrect ? 'text-emerald-400' : 'text-slate-500'}`}>Option {letter}</div>
+                                                    <div className={`text-xs font-black ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500'}`}>Option {letter}</div>
                                                 </div>
-                                                {isCorrect && <span className="text-[8px] text-emerald-500 font-black uppercase tracking-tighter">âœ“ Correct</span>}
+                                                {isCorrect && <span className="text-xs text-emerald-500 font-black tracking-tighter">âœ“ Correct</span>}
                                             </div>
                                             <FieldRow label="" value={opt} onChange={v => onUpdateOption(q.id, oIdx, v)} rows={2} compact />
                                             
                                             {!isCorrect && (
                                                 <button 
                                                     onClick={() => onUpdate(q.id, 'correctAnswer', letter)}
-                                                    className="w-full mt-1 bg-slate-800/50 hover:bg-emerald-500/10 text-[8px] font-black text-slate.600 hover:text-emerald-500 py-1 rounded-lg border border-transparent hover:border-emerald-500/30 transition-all uppercase tracking-tighter"
+                                                    className="w-full mt-1 bg-surface-muted hover:bg-emerald-500/10 text-xs font-black text-muted-ink hover:text-emerald-500 py-1 rounded-lg border border-transparent hover:border-emerald-500/30 transition tracking-tighter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                                 >
                                                     Mark as Correct
                                                 </button>
@@ -2721,14 +2716,14 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
 
                     <div className="grid grid-cols-4 gap-4">
                         <div className="col-span-1 space-y-1">
-                            <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block dark:text-slate-400">Answer Key</label>
+                            <label className="text-xs font-black text-muted-ink block dark:text-slate-400">Answer Key</label>
                             <input value={q.correctAnswer} onChange={e => onUpdate(q.id, 'correctAnswer', e.target.value.toUpperCase())}
                                 placeholder={q.type === 'SINGLE_CHOICE' || q.type === 'MULTIPLE_CHOICE' ? 'A' : 'Ans'}
-                                className="w-full bg-slate-800 border-2 border-slate-700 rounded-xl py-3 text-sm text-center text-indigo-400 font-black outline-none focus:border-indigo-500 transition-colors" />
+                                className="w-full bg-surface-muted border-2 border-border-subtle rounded-xl py-3 text-sm text-center text-indigo-700 dark:text-indigo-300 font-black outline-none focus:border-indigo-500 transition-colors" />
                         </div>
                         <div className="col-span-3">
                             <div className="flex items-center justify-between mb-1">
-                                <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest dark:text-slate-400">Explanation</label>
+                                <label className="text-xs font-black text-muted-ink dark:text-slate-400">Explanation</label>
                                 <button
                                     title="Paste from clipboard"
                                     onClick={async () => {
@@ -2737,7 +2732,7 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
                                             onUpdate(q.id, 'explanation', text);
                                         } catch {}
                                     }}
-                                    className="flex items-center gap-1 text-slate-600 hover:text-indigo-400 text-[9px] font-black uppercase tracking-widest transition-all dark:text-slate-400">
+                                    className="flex items-center gap-1 text-muted-ink hover:text-indigo-700 dark:hover:text-indigo-300 text-xs font-black transition dark:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                     <Clipboard className="w-3 h-3" /> Quick Paste
                                 </button>
                             </div>
@@ -2745,13 +2740,13 @@ const ReviewCard = React.memo(function ReviewCard({ q, idx, isDraft, onUpdate, o
                         </div>
                     </div>
 
-                    <div className="flex gap-2 pt-2 border-t border-slate-800">
+                    <div className="flex gap-2 pt-2 border-t border-border-subtle">
                         <button onClick={() => onSave(q, 'DRAFT')} disabled={isDup}
-                            className="flex-1 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed border border-slate-700 text-slate-300 py-3 rounded-2xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all">
+                            className="flex-1 bg-surface-muted hover:bg-border-subtle disabled:opacity-30 disabled:cursor-not-allowed border border-border-subtle text-foreground py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                             <Save className="w-4 h-4" /> {isDraft ? 'Save Edits' : 'Save as Draft'}
                         </button>
                         <button onClick={() => onSave(q, 'APPROVED')} disabled={isDup}
-                            className="flex-1 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-30 disabled:cursor-not-allowed text-white py-3 rounded-2xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-900/40">
+                            className="flex-1 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-30 disabled:cursor-not-allowed text-white py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-2 transition shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                             <CheckCircle2 className="w-4 h-4" /> Approve &amp; Publish
                         </button>
                     </div>
@@ -2767,10 +2762,10 @@ function FieldRow({ label, value, onChange, rows, compact, tags }: {
 }) {
     return (
         <div className={compact ? '' : 'space-y-1'}>
-            {label && <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block dark:text-slate-400">{label}</label>}
+            {label && <label className="text-xs font-black text-muted-ink block dark:text-slate-400">{label}</label>}
             <div className="grid grid-cols-2 gap-2">
                 <textarea value={value} onChange={e => onChange(e.target.value)} rows={rows} placeholder="LaTeX source..."
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-300 resize-none outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition-all custom-scrollbar" />
+                    className="w-full bg-surface-muted border border-border-subtle rounded-xl p-3 text-xs font-mono text-foreground resize-none outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 transition custom-scrollbar" />
                 <div className="bg-white rounded-xl p-3 text-xs text-slate-900 overflow-auto select-text border border-slate-200 dark:bg-surface dark:border-white/10 dark:text-white"
                     style={{ minHeight: `${rows * 1.75}rem` }}>
                     <MathRenderer content={value || '*(empty)*'} />
@@ -2784,6 +2779,7 @@ function FieldRow({ label, value, onChange, rows, compact, tags }: {
 function FolderIcon(props: any) {
     return (
         <svg
+            aria-hidden="true"
             {...props}
             xmlns="http://www.w3.org/2000/svg"
             width="24"

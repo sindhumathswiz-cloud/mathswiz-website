@@ -8,27 +8,20 @@ interface UnderDevelopmentProps {
 
 export default function UnderDevelopment({ featureName = "This Feature" }: UnderDevelopmentProps) {
     return (
-        <div className="min-h-[70vh] flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-500">
-            <div className="w-24 h-24 bg-indigo-100 rounded-full flex items-center justify-center mb-6 text-indigo-600">
-                <Hammer className="w-12 h-12" />
+        <div className="min-h-full bg-background px-4 py-10 sm:px-6 md:px-8">
+            <div className="mx-auto max-w-xl rounded-3xl border border-border-subtle bg-surface p-8 shadow-[var(--shadow-card)]">
+                <Hammer className="mb-4 h-8 w-8 text-muted-ink" aria-hidden="true" />
+                <h1 className="font-display text-3xl font-semibold text-foreground">
+                    Under Construction
+                </h1>
+                <p className="mt-3 text-lg text-muted-ink">
+                    We are currently building <span className="font-bold text-foreground">{featureName}</span> for the upcoming batch.
+                </p>
+                <Link href="/" className="app-secondary mt-6">
+                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                    Back to Home
+                </Link>
             </div>
-
-            <h1 className="text-3xl font-bold text-gray-900 mb-4">
-                Under Construction
-            </h1>
-
-            <p className="text-lg text-gray-600 max-w-lg mb-8">
-                We are currently building <span className="font-semibold text-indigo-600">{featureName}</span> for the upcoming batch.
-                It will be packed with AI-powered insights and seamless features!
-            </p>
-
-            <Link
-                href="/"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 transition shadow-sm hover:shadow-md"
-            >
-                <ArrowLeft className="w-5 h-5" />
-                Back to Home
-            </Link>
         </div>
     );
 }

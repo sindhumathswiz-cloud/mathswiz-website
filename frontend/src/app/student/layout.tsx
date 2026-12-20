@@ -7,9 +7,9 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
     return (
         <ContentProtector>
             {/* One screen high: the menu beside the page from tablet width up, folded into a top bar on a phone. */}
-            <div className="h-screen bg-slate-50 dark:bg-background flex flex-col md:flex-row">
+            <div className="h-screen bg-background flex flex-col md:flex-row">
                 <ResponsiveSidebar>
-                    <Suspense fallback={<div className="w-72 h-screen border-r border-slate-200 dark:border-white/10 shrink-0 bg-white dark:bg-surface" />}>
+                    <Suspense fallback={<div className="hidden w-72 h-screen shrink-0 border-r border-border-subtle bg-surface md:block" aria-hidden="true" />}>
                         <StudentSidebar />
                     </Suspense>
                 </ResponsiveSidebar>

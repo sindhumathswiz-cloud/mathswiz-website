@@ -9,7 +9,7 @@ const chip = (on: boolean) => `inline-flex items-center gap-1 rounded-lg border 
   ? 'border-indigo-600 bg-indigo-600 text-white dark:border-brand dark:bg-brand'
   : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-white/10 dark:bg-surface dark:text-slate-300'}`;
 const selectCls = 'w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-800 dark:border-white/10 dark:bg-surface dark:text-slate-200';
-export const filterLabelCls = 'mb-1 block text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500';
+export const filterLabelCls = 'mb-1 block text-xs font-black text-slate-400 dark:text-slate-500';
 
 /**
  * The question filters: class, book, chapter, exercise, topic, type, difficulty and worked solution, with how many
@@ -45,7 +45,7 @@ export default function QuestionFilterPanel({
       <div className={`flex items-center justify-between ${layout === 'bar' ? 'sm:col-span-2 lg:col-span-4' : ''}`}>
         <h2 className="text-sm font-black text-slate-900 dark:text-white">Filters</h2>
         {active && (
-          <button type="button" onClick={onReset} className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-brand">
+          <button type="button" onClick={onReset} className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
             <RotateCcw className="h-3.5 w-3.5" /> Clear all
           </button>
         )}

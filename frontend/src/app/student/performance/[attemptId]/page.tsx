@@ -14,7 +14,6 @@ import {
     AlertCircle,
     CheckCircle2,
     Trophy,
-    TrendingUp,
     Timer,
     MousePointer2,
     Calendar,
@@ -58,17 +57,24 @@ export default function PerformanceAnalytics() {
     };
 
     if (loading) return (
-        <div className="h-screen flex items-center justify-center bg-slate-50 dark:bg-background">
-            <div className="text-center animate-pulse">
-                <div className="w-16 h-16 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-xl shadow-indigo-100 dark:shadow-none">
-                    <TrendingUp className="w-8 h-8 text-white" />
+        <div className="min-h-full bg-background" role="status" aria-label="Generating Neural Insights">
+            <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 md:px-8 md:py-10">
+                <div className="h-9 w-80 max-w-full rounded-full bg-surface-muted motion-safe:animate-pulse" />
+                <div className="h-24 rounded-3xl bg-surface-muted motion-safe:animate-pulse" />
+                <div className="grid gap-6 lg:grid-cols-3">
+                    <div className="h-80 rounded-3xl bg-surface-muted motion-safe:animate-pulse" />
+                    <div className="h-80 rounded-3xl bg-surface-muted motion-safe:animate-pulse lg:col-span-2" />
                 </div>
-                <p className="text-slate-400 dark:text-slate-500 font-black uppercase tracking-widest text-xs">Generating Neural Insights</p>
+                <p className="text-sm font-bold text-muted-ink">Generating Neural Insights</p>
             </div>
         </div>
     );
 
-    if (!data) return <div className="min-h-screen bg-slate-50 dark:bg-background text-slate-900 dark:text-foreground p-8">Error loading data.</div>;
+    if (!data) return (
+        <div className="min-h-full bg-background p-6 md:p-10">
+            <p role="alert" className="mx-auto max-w-xl rounded-3xl border border-rose-200 bg-rose-50 p-6 font-bold text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">Error loading data.</p>
+        </div>
+    );
 
     const { attempt, behavioral, rank, totalTakers, mathswizPercentile, percentileEstimate, responseInsights, recommendedAction, examAnalysis } = data;
     const insightByResponseId = new Map((responseInsights || []).map((ri: any) => [ri.responseId, ri]));
@@ -117,107 +123,90 @@ export default function PerformanceAnalytics() {
     }));
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] dark:bg-background pb-20 font-sans">
-            {/* Header */}
-            <div className="bg-white dark:bg-surface border-b border-slate-200 dark:border-white/10 sticky top-0 z-30">
-                <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-6">
-                        <button onClick={() => router.back()} className="w-10 h-10 border border-slate-200 dark:border-white/10 rounded-xl flex items-center justify-center hover:bg-slate-50 dark:hover:bg-white/5 transition-all text-slate-500 dark:text-slate-400">
-                            <ChevronLeft className="w-5 h-5" />
+        <div className="min-h-full bg-background pb-16">
+            <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 md:px-8 md:py-10">
+                <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="flex items-start gap-3">
+                        <button onClick={() => router.back()} aria-label="Back" className="app-secondary h-11 w-11 shrink-0 px-0">
+                            <ChevronLeft className="h-5 w-5" aria-hidden />
                         </button>
-                        <div>
-                            <h1 className="font-display text-xl font-black text-slate-900 dark:text-white tracking-tight">Post-Exam Intelligence</h1>
-                            <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">{attempt.test?.title || 'Practice Session'}</p>
+                        <div className="min-w-0">
+                            <h1 className="font-display text-3xl font-semibold text-foreground">Post-Exam Intelligence</h1>
+                            <p className="mt-1 text-base font-bold text-muted-ink">{attempt.test?.title || 'Practice Session'}</p>
                         </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                        <div className="text-right hidden sm:block">
-                            <p className="text-xs font-black text-slate-900 dark:text-white">Score Achieved</p>
-                            <p className="text-2xl font-black text-indigo-600 dark:text-brand leading-none mt-1" suppressHydrationWarning>{attempt.totalScore}</p>
-                        </div>
-                        <div className="w-12 h-12 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-100 dark:shadow-none">
-                            <Trophy className="w-6 h-6 text-white" />
-                        </div>
+                    <div className="sm:text-right">
+                        <p className="text-sm font-bold text-muted-ink">Score Achieved</p>
+                        <p className="text-4xl font-black leading-none text-foreground tabular-nums" suppressHydrationWarning>{attempt.totalScore}</p>
                     </div>
-                </div>
-            </div>
+                </header>
 
-            <div className="max-w-7xl mx-auto px-6 mt-8 space-y-8">
-                {/* Score Summary Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                {/* Score summary: one strip of figures */}
+                <dl className="rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)] grid grid-cols-2 divide-border-subtle md:grid-cols-4 md:divide-x">
                     {[
-                        { label: 'Total Questions', value: attempt.responses.length, icon: MousePointer2, color: 'text-slate-600 dark:text-slate-400', bg: 'bg-slate-100 dark:bg-white/5' },
-                        { label: 'Accuracy', value: `${attempt.totalCorrect + attempt.totalIncorrect > 0 ? Math.round((attempt.totalCorrect / (attempt.totalCorrect + attempt.totalIncorrect)) * 100) : 0}%`, icon: Target, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/10' },
-                        { label: 'Avg Time/Q', value: `${Math.round(behavioral.medianTime)}s`, icon: Clock, color: 'text-blue-600 dark:text-sky-400', bg: 'bg-blue-50 dark:bg-sky-500/10' },
-                        { label: 'Rank', value: rank ? `${rank}/${totalTakers}` : 'Not available', icon: Trophy, color: 'text-amber-600 dark:text-accent-warm', bg: 'bg-amber-50 dark:bg-accent-warm/10' },
+                        { label: 'Total Questions', value: attempt.responses.length, icon: MousePointer2, color: 'text-slate-600 dark:text-slate-400', },
+                        { label: 'Accuracy', value: `${attempt.totalCorrect + attempt.totalIncorrect > 0 ? Math.round((attempt.totalCorrect / (attempt.totalCorrect + attempt.totalIncorrect)) * 100) : 0}%`, icon: Target, color: 'text-emerald-600 dark:text-emerald-400', },
+                        { label: 'Avg Time/Q', value: `${Math.round(behavioral.medianTime)}s`, icon: Clock, color: 'text-blue-600 dark:text-sky-400', },
+                        { label: 'Rank', value: rank ? `${rank}/${totalTakers}` : 'Not available', icon: Trophy, color: 'text-amber-600 dark:text-accent-warm', },
                     ].map((stat, i) => (
-                        <div key={i} className="bg-white dark:bg-surface p-6 rounded-3xl border border-slate-200 dark:border-white/10 shadow-sm flex items-center gap-4">
-                            <div className={`p-4 ${stat.bg} ${stat.color} rounded-2xl`}>
-                                <stat.icon className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">{stat.label}</p>
-                                <p className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{stat.value}</p>
-                            </div>
+                        <div key={i} className="px-5 py-4 sm:px-6">
+                            <dt className="flex items-center gap-1.5 text-sm font-bold text-muted-ink"><stat.icon className={`h-4 w-4 ${stat.color}`} aria-hidden />{stat.label}</dt>
+                            <dd className="mt-1 text-2xl font-black text-foreground tabular-nums">{stat.value}</dd>
                         </div>
                     ))}
-                </div>
+                </dl>
 
                 {/* Recommended Next Action */}
                 {recommendedAction && recommendedAction.type !== 'KEEP_GOING' && (
-                    <div className="bg-gradient-to-br from-indigo-600 to-purple-700 dark:from-brand dark:to-brand-violet rounded-[40px] p-8 shadow-xl shadow-indigo-100 dark:shadow-none flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-white">
-                        <div className="flex items-start gap-4">
-                            <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center shrink-0">
-                                {recommendedAction.type === 'REVIEW_MISTAKES' ? <BookX className="w-6 h-6" /> : <Sparkles className="w-6 h-6" />}
-                            </div>
+                    <div className="rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)] flex flex-col items-start justify-between gap-5 border-l-4 !border-l-primary p-6 md:flex-row md:items-center">
+                        <div className="flex items-start gap-3">
+                            {recommendedAction.type === 'REVIEW_MISTAKES' ? <BookX className="mt-1 h-5 w-5 shrink-0 text-muted-ink" aria-hidden /> : <Sparkles className="mt-1 h-5 w-5 shrink-0 text-muted-ink" aria-hidden />}
                             <div>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-indigo-100 mb-1">Recommended Next Action</p>
+                                <h2 className="mb-1 text-sm font-bold text-muted-ink">Recommended Next Action</h2>
                                 {recommendedAction.type === 'REVIEW_MISTAKES' ? (
-                                    <h3 className="text-lg font-black">You have {recommendedAction.count} mistake{recommendedAction.count === 1 ? '' : 's'} due for review</h3>
+                                    <h3 className="text-lg font-black text-foreground">You have {recommendedAction.count} mistake{recommendedAction.count === 1 ? '' : 's'} due for review</h3>
                                 ) : (
-                                    <h3 className="text-lg font-black">Practice your weakest topic from this attempt: {recommendedAction.topic}</h3>
+                                    <h3 className="text-lg font-black text-foreground">Practice your weakest topic from this attempt: {recommendedAction.topic}</h3>
                                 )}
                             </div>
                         </div>
                         <button
                             onClick={() => router.push(recommendedAction.type === 'REVIEW_MISTAKES' ? '/student/practice?mode=mistakes' : '/student/practice?mode=smart')}
-                            className="bg-white text-indigo-700 font-black px-6 py-3 rounded-2xl hover:bg-indigo-50 transition shadow-lg text-sm uppercase tracking-widest shrink-0"
+                            className="app-primary shrink-0"
                         >
                             {recommendedAction.type === 'REVIEW_MISTAKES' ? 'Review Mistakes' : 'Start Smart Practice'}
                         </button>
                     </div>
                 )}
                 {recommendedAction && recommendedAction.type === 'KEEP_GOING' && (
-                    <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 rounded-[40px] p-6 flex items-center gap-4">
-                        <div className="w-12 h-12 bg-white dark:bg-surface rounded-2xl flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-sm shrink-0">
-                            <PartyPopper className="w-6 h-6" />
-                        </div>
+                    <div className="flex items-center gap-3 rounded-3xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-500/20 dark:bg-emerald-500/10">
+                        <PartyPopper className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden />
                         <div>
-                            <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500 dark:text-emerald-400 mb-1">Recommended Next Action</p>
-                            <h3 className="font-display text-sm font-black text-emerald-900 dark:text-emerald-300">Nothing urgent — keep up the momentum!</h3>
+                            <h2 className="text-sm font-bold text-emerald-800 dark:text-emerald-300">Recommended Next Action</h2>
+                            <p className="font-black text-emerald-900 dark:text-emerald-200">Nothing urgent: keep up the momentum!</p>
                         </div>
                     </div>
                 )}
 
                 {rank && totalTakers > 0 && (
-                    <section aria-labelledby="standing-title" className="bg-white dark:bg-surface p-8 rounded-[40px] border border-slate-200 dark:border-white/10 shadow-sm">
-                        <h2 id="standing-title" className="font-display text-xl font-black text-slate-900 dark:text-white flex items-center gap-2"><Trophy className="w-5 h-5 text-amber-500" /> Where you stand</h2>
+                    <section aria-labelledby="standing-title" className="rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)] p-6 sm:p-8">
+                        <h2 id="standing-title" className="font-display text-2xl font-semibold text-foreground">Where you stand</h2>
                         <dl className="mt-6 grid gap-6 sm:grid-cols-3">
                             <div>
-                                <dt className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Rank among Mathswiz students</dt>
-                                <dd className="mt-1 text-3xl font-black tabular-nums text-slate-900 dark:text-white">{rank} <span className="text-base font-bold text-slate-500">of {totalTakers}</span></dd>
+                                <dt className="text-sm font-bold text-muted-ink">Rank among Mathswiz students</dt>
+                                <dd className="mt-1 text-3xl font-black tabular-nums text-foreground">{rank} <span className="text-base font-bold text-muted-ink">of {totalTakers}</span></dd>
                             </div>
                             <div>
-                                <dt className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Mathswiz percentile</dt>
-                                <dd className="mt-1 text-3xl font-black tabular-nums text-indigo-600 dark:text-brand">{mathswizPercentile != null ? mathswizPercentile : '—'}</dd>
-                                <dd className="mt-1 text-xs text-slate-500 dark:text-slate-400">{mathswizPercentile != null ? 'Share of students who took this test and scored the same as you or less, worked out the way NTA does it.' : 'Shown once at least 5 students have taken this test.'}</dd>
+                                <dt className="text-sm font-bold text-muted-ink">Mathswiz percentile</dt>
+                                <dd className="mt-1 text-3xl font-black tabular-nums text-foreground">{mathswizPercentile != null ? mathswizPercentile : 'Not yet'}</dd>
+                                <dd className="mt-1 text-sm text-muted-ink">{mathswizPercentile != null ? 'Share of students who took this test and scored the same as you or less, worked out the way NTA does it.' : 'Shown once at least 5 students have taken this test.'}</dd>
                             </div>
                             {percentileEstimate && (
                                 <div>
-                                    <dt className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">All-India estimate</dt>
-                                    <dd className="mt-1 text-3xl font-black tabular-nums text-amber-600 dark:text-accent-warm">≈ {percentileEstimate.percentile}</dd>
-                                    <dd className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                                        An estimate, not official. If you scored the same share of marks in the full paper ({percentileEstimate.equivalentMarks} of {percentileEstimate.maxMarks}), from {percentileEstimate.sourceUrl ? <a href={percentileEstimate.sourceUrl} target="_blank" rel="noreferrer" className="underline">{percentileEstimate.sourceName}</a> : percentileEstimate.sourceName}: {percentileEstimate.label}.
+                                    <dt className="text-sm font-bold text-muted-ink">All-India estimate</dt>
+                                    <dd className="mt-1 text-3xl font-black tabular-nums text-foreground">≈ {percentileEstimate.percentile}</dd>
+                                    <dd className="mt-1 text-sm text-muted-ink">
+                                        An estimate, not official. If you scored the same share of marks in the full paper ({percentileEstimate.equivalentMarks} of {percentileEstimate.maxMarks}), from {percentileEstimate.sourceUrl ? <a href={percentileEstimate.sourceUrl} target="_blank" rel="noreferrer" className="font-bold text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-focus">{percentileEstimate.sourceName}</a> : percentileEstimate.sourceName}: {percentileEstimate.label}.
                                     </dd>
                                 </div>
                             )}
@@ -228,18 +217,15 @@ export default function PerformanceAnalytics() {
                 {examAnalysis && <ExamQualityPanel analysis={examAnalysis} />}
 
                 {/* Behavioral & Time Analytics */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                     {/* Behavioral categorization (The "Embibe" Look) */}
-                    <div className="lg:col-span-1 bg-white dark:bg-surface p-8 rounded-[40px] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col">
-                        <div className="mb-8">
-                            <div className="flex items-center gap-2 mb-2">
-                                <Zap className="w-5 h-5 text-indigo-600 dark:text-brand" />
-                                <h3 className="font-display text-lg font-black text-slate-900 dark:text-white uppercase tracking-tighter">Behavioral Breakdown</h3>
-                            </div>
-                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">How your decisions impacted your final score.</p>
+                    <div className="rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)] flex flex-col p-6 lg:col-span-1">
+                        <div className="mb-6">
+                            <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-foreground"><Zap className="h-5 w-5 text-muted-ink" aria-hidden />Behavioral Breakdown</h2>
+                            <p className="mt-1 text-sm text-muted-ink">How your decisions impacted your final score.</p>
                         </div>
 
-                        <div className="h-64 mb-8">
+                        <div className="mb-6 h-56">
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
                                     <Pie data={behavioralData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
@@ -252,39 +238,36 @@ export default function PerformanceAnalytics() {
                             </ResponsiveContainer>
                         </div>
 
-                        <div className="space-y-4">
+                        <ul className="divide-y divide-border-subtle">
                             {behavioralData.map((d, i) => (
-                                <div key={i} className="flex items-center justify-between p-4 bg-slate-50 dark:bg-white/5 rounded-2xl border border-slate-100 dark:border-white/10 group transition-all hover:border-indigo-200 dark:hover:border-brand/40">
+                                <li key={i} className="flex items-center justify-between py-3">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: d.color }}></div>
+                                        <span className="h-3 w-3 rounded-full" style={{ backgroundColor: d.color }} aria-hidden></span>
                                         <div>
-                                            <p className="text-xs font-black text-slate-900 dark:text-white uppercase">{d.name}</p>
-                                            <p className="text-[10px] font-medium text-slate-400 dark:text-slate-500">{d.detail}</p>
+                                            <p className="text-sm font-black text-foreground">{d.name}</p>
+                                            <p className="text-sm text-muted-ink">{d.detail}</p>
                                         </div>
                                     </div>
-                                    <span className="text-lg font-black text-slate-900 dark:text-white">{d.value}</span>
-                                </div>
+                                    <span className="text-lg font-black text-foreground tabular-nums">{d.value}</span>
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     </div>
 
                     {/* Time Series Chart */}
-                    <div className="lg:col-span-2 bg-white dark:bg-surface p-8 rounded-[40px] border border-slate-200 dark:border-white/10 shadow-sm">
-                        <div className="flex justify-between items-start mb-10">
+                    <div className="rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)] p-6 lg:col-span-2">
+                        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
                             <div>
-                                <div className="flex items-center gap-2 mb-2">
-                                    <Timer className="w-5 h-5 text-indigo-600 dark:text-brand" />
-                                    <h3 className="font-display text-lg font-black text-slate-900 dark:text-white uppercase tracking-tighter">Temporal Flow</h3>
-                                </div>
-                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Timeline of exertion vs accuracy across the paper.</p>
+                                <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-foreground"><Timer className="h-5 w-5 text-muted-ink" aria-hidden />Temporal Flow</h2>
+                                <p className="mt-1 text-sm text-muted-ink">Timeline of exertion vs accuracy across the paper.</p>
                             </div>
-                            <div className="flex items-center gap-4 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
-                                <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-emerald-500"></div> Correct</div>
-                                <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-rose-500"></div> Incorrect</div>
+                            <div className="flex items-center gap-4 text-sm font-bold text-muted-ink">
+                                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" aria-hidden></span> Correct</span>
+                                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-rose-500" aria-hidden></span> Incorrect</span>
                             </div>
                         </div>
 
-                        <div className="h-[400px]">
+                        <div className="h-[360px]">
                             <ResponsiveContainer width="100%" height="100%">
                                 <AreaChart data={timeSeriesData}>
                                     <defs>
@@ -313,46 +296,44 @@ export default function PerformanceAnalytics() {
                 </div>
 
                 {/* Granular Response Audit */}
-                <div className="bg-white dark:bg-surface rounded-[40px] border border-slate-200 dark:border-white/10 shadow-sm overflow-hidden">
-                    <div className="p-8 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
-                        <div>
-                            <h3 className="font-display text-lg font-black text-slate-900 dark:text-white uppercase tracking-tighter">Response Audit</h3>
-                            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Step-by-step review of all attempted vectors.</p>
-                        </div>
+                <div className="rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)] overflow-hidden">
+                    <div className="border-b border-border-subtle p-6 sm:px-8">
+                        <h2 className="font-display text-xl font-semibold text-foreground">Response Audit</h2>
+                        <p className="mt-1 text-sm text-muted-ink">Step-by-step review of all attempted vectors.</p>
                     </div>
                     {mistakeSummary.length > 0 && (
-                        <div className="px-8 py-6 border-b border-slate-100 dark:border-white/10 bg-amber-50/50 dark:bg-accent-warm/5">
-                            <p className="text-xs font-black uppercase tracking-widest text-amber-700 dark:text-accent-warm">Why you lost marks</p>
+                        <div className="border-b border-border-subtle bg-amber-50 px-6 py-5 dark:bg-amber-400/5 sm:px-8">
+                            <h3 className="text-sm font-bold text-amber-900 dark:text-amber-300">Why you lost marks</h3>
                             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
                                 {mistakeSummary.map((m) => (
-                                    <li key={m.value} className="text-sm text-slate-700 dark:text-slate-300">
-                                        <span className="font-black text-slate-900 dark:text-white">{m.label}: {m.count}</span>. {m.fix}
+                                    <li key={m.value} className="text-sm text-foreground">
+                                        <span className="font-black">{m.label}: {m.count}</span>. {m.fix}
                                     </li>
                                 ))}
                             </ul>
                         </div>
                     )}
 
-                    <div className="divide-y divide-slate-50 dark:divide-white/5">
+                    <div className="divide-y divide-border-subtle">
                         {attempt.responses.map((r: any, i: number) => {
                             const insight = insightByResponseId.get(r.id) as { errorType: string | null; confidence: string | null } | undefined;
                             return (
-                            <div key={i} className="p-8 hover:bg-slate-50/50 dark:hover:bg-white/5 transition-colors">
-                                <div className="flex flex-col lg:flex-row gap-8">
-                                    <div className="w-16 h-16 rounded-2xl bg-slate-900 dark:bg-white/10 text-white flex items-center justify-center font-black text-xl shrink-0">
+                            <div key={i} className="p-6 sm:p-8">
+                                <div className="flex flex-col gap-5 lg:flex-row lg:gap-6">
+                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-foreground text-lg font-black text-background tabular-nums">
                                         {i + 1}
-                                    </div>
-                                    <div className="flex-1 space-y-6">
+                                    </span>
+                                    <div className="min-w-0 flex-1 space-y-5">
                                         {(insight?.errorType || insight?.confidence) && (
                                             <div className="flex flex-wrap items-center gap-2">
                                                 {insight.errorType && (
-                                                    <span className="text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/10">
+                                                    <span className="rounded-full border border-border-subtle bg-surface-muted px-3 py-1 text-xs font-bold text-foreground">
                                                         {ERROR_TYPE_LABEL[insight.errorType] || insight.errorType}
                                                     </span>
                                                 )}
                                                 {insight.confidence && (
-                                                    <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full border ${CONFIDENCE_STYLE[insight.confidence]}`}>
-                                                        {insight.confidence} Confidence
+                                                    <span className={`rounded-full border px-3 py-1 text-xs font-bold ${CONFIDENCE_STYLE[insight.confidence]}`}>
+                                                        {String(insight.confidence).charAt(0) + String(insight.confidence).slice(1).toLowerCase()} confidence
                                                     </span>
                                                 )}
                                             </div>
@@ -362,58 +343,58 @@ export default function PerformanceAnalytics() {
                                         </div>
 
                                         {isWrittenType(r.question.type, r.question.options) && (
-                                            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5">
-                                                <p className="text-[10px] font-black uppercase opacity-60">Your written answer</p>
-                                                <p className="mt-2 whitespace-pre-wrap text-sm font-medium text-slate-800 dark:text-slate-200">{r.subjectiveText || (decodeImageRefs(r.subjectiveImage).length > 0 ? '' : 'No answer given')}</p>
+                                            <div className="rounded-2xl border border-border-subtle bg-surface-muted p-4">
+                                                <p className="text-sm font-bold text-muted-ink">Your written answer</p>
+                                                <p className="mt-2 whitespace-pre-wrap text-sm font-medium text-foreground">{r.subjectiveText || (decodeImageRefs(r.subjectiveImage).length > 0 ? '' : 'No answer given')}</p>
                                                 {decodeImageRefs(r.subjectiveImage).length > 0 && (
                                                     <ul className="mt-2 flex flex-wrap gap-3" aria-label="Photos of your working">
                                                         {decodeImageRefs(r.subjectiveImage).map((url, i) => (
-                                                            <li key={url}><a href={url} target="_blank" rel="noreferrer">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={url} alt={`Photo ${i + 1} of your working`} className="h-24 w-24 rounded-xl border border-slate-200 object-cover dark:border-white/10" /></a></li>
+                                                            <li key={url}><a href={url} target="_blank" rel="noreferrer">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={url} alt={`Photo ${i + 1} of your working`} className="h-24 w-24 rounded-xl border border-border-subtle object-cover" /></a></li>
                                                         ))}
                                                     </ul>
                                                 )}
-                                                <p className="mt-3 text-sm font-bold text-slate-900 dark:text-white">
+                                                <p className="mt-3 text-sm font-bold text-foreground">
                                                     {r.reviewStatus === 'PENDING' ? 'Waiting for your teacher to mark this.' : r.reviewStatus === 'REVIEWED' ? `Marked: ${r.marksAwarded}` : 'Not marked.'}
                                                 </p>
-                                                {r.teacherFeedback && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{r.teacherFeedback}</p>}
+                                                {r.teacherFeedback && <p className="mt-1 text-sm text-muted-ink">{r.teacherFeedback}</p>}
                                                 {r.reviewStatus !== 'PENDING' && r.question.explanation && (
                                                     <details className="mt-3">
-                                                        <summary className="cursor-pointer text-sm font-bold text-indigo-700 dark:text-brand">Compare with the printed solution</summary>
-                                                        <div className="mt-2 text-sm text-slate-700 dark:text-slate-300"><MathRenderer content={r.question.explanation} /></div>
+                                                        <summary className="min-h-10 cursor-pointer py-2 text-sm font-bold text-brand focus-visible:outline-2 focus-visible:outline-focus">Compare with the printed solution</summary>
+                                                        <div className="mt-2 text-sm text-foreground"><MathRenderer content={r.question.explanation} /></div>
                                                     </details>
                                                 )}
                                             </div>
                                         )}
 
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            {!isWrittenType(r.question.type, r.question.options) && <div className={`p-4 rounded-2xl border ${r.status === 'OVER_LIMIT' ? 'bg-slate-50 border-slate-200 text-slate-700 dark:bg-white/5 dark:border-white/10 dark:text-slate-300' : r.isCorrect ? 'bg-emerald-50 border-emerald-100 text-emerald-900 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-300' : 'bg-rose-50 border-rose-100 text-rose-900 dark:bg-rose-500/10 dark:border-rose-500/20 dark:text-rose-300'} flex items-center gap-3`}>
-                                                {r.isCorrect ? <CheckCircle2 className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
+                                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                            {!isWrittenType(r.question.type, r.question.options) && <div className={`p-4 rounded-2xl border ${r.status === 'OVER_LIMIT' ? 'bg-surface-muted border-border-subtle text-foreground' : r.isCorrect ? 'bg-emerald-50 border-emerald-100 text-emerald-900 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-300' : 'bg-rose-50 border-rose-100 text-rose-900 dark:bg-rose-500/10 dark:border-rose-500/20 dark:text-rose-300'} flex items-center gap-3`}>
+                                                {r.isCorrect ? <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden /> : <AlertCircle className="h-5 w-5 shrink-0" aria-hidden />}
                                                 <div>
-                                                    <p className="text-[10px] font-black uppercase opacity-60">Your Response</p>
+                                                    <p className="text-sm font-bold opacity-80">Your Response</p>
                                                     <p className="text-sm font-bold">
                                                         {r.question.type === 'INTEGER' && r.selectedOption ? `Answer ${r.selectedOption}` : `Option ${r.selectedOption || 'Skipped'}`}{' '}
                                                         {r.status === 'OVER_LIMIT' ? '(Not scored: over the attempt limit)' : r.isCorrect ? '(Correct)' : '(Incorrect)'}
                                                     </p>
                                                 </div>
                                             </div>}
-                                            <div className="p-4 rounded-2xl border bg-slate-50 dark:bg-white/5 border-slate-100 dark:border-white/10 text-slate-900 dark:text-white flex items-center gap-3">
-                                                <Clock className="w-5 h-5 text-slate-400 dark:text-slate-500" />
+                                            <div className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-surface-muted p-4 text-foreground">
+                                                <Clock className="h-5 w-5 shrink-0 text-muted-ink" aria-hidden />
                                                 <div>
-                                                    <p className="text-[10px] font-black uppercase opacity-60">Time Invested</p>
-                                                    <p className="text-sm font-bold">{Math.round(r.timeSpent)} seconds</p>
+                                                    <p className="text-sm font-bold text-muted-ink">Time Invested</p>
+                                                    <p className="text-sm font-bold tabular-nums">{Math.round(r.timeSpent)} seconds</p>
                                                 </div>
                                             </div>
                                         </div>
 
                                         {!r.isCorrect && r.status !== 'OVER_LIMIT' && !isWrittenType(r.question.type, r.question.options) && (
-                                            <div className="bg-indigo-50/50 dark:bg-brand/5 border border-indigo-100 dark:border-brand/20 rounded-3xl p-6">
-                                                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                                    <p className="text-xs font-black text-indigo-600 dark:text-brand uppercase tracking-widest flex items-center gap-2">
-                                                        <ArrowUpRight className="w-4 h-4" /> Conceptual Resolution
+                                            <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-5 dark:border-brand/20 dark:bg-brand/5">
+                                                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                                                    <p className="flex items-center gap-2 text-sm font-bold text-indigo-800 dark:text-brand">
+                                                        <ArrowUpRight className="h-4 w-4" aria-hidden /> Conceptual Resolution
                                                     </p>
                                                     <QuestionTrustBadge status={r.question.status} verificationStatus={r.question.verificationStatus} />
                                                 </div>
-                                                <div className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                <div className="text-sm font-medium text-foreground">
                                                     <MathRenderer content={r.question.explanation || 'Solution not available.'} />
                                                 </div>
                                             </div>
@@ -421,14 +402,14 @@ export default function PerformanceAnalytics() {
 
                                         {!r.isCorrect && r.status !== 'OVER_LIMIT' && !isWrittenType(r.question.type, r.question.options) && (
                                             <fieldset>
-                                                <legend className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2">Why did you {r.selectedOption ? 'get this wrong' : 'leave this'}?</legend>
+                                                <legend className="mb-2 text-sm font-bold text-muted-ink">Why did you {r.selectedOption ? 'get this wrong' : 'leave this'}?</legend>
                                                 <div className="flex flex-wrap gap-2">
                                                     {MISTAKE_TYPES.map((t) => {
                                                         const chosen = r.mistakeType === t.value;
                                                         return (
                                                             <button key={t.value} type="button" aria-pressed={chosen}
                                                                 onClick={() => setMistake(r.id, chosen ? null : t.value)}
-                                                                className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${chosen ? 'border-amber-500 bg-amber-500 text-white' : 'border-slate-200 text-slate-600 hover:border-amber-300 dark:border-white/10 dark:text-slate-300'}`}>
+                                                                className={`min-h-10 rounded-full border px-3.5 text-sm font-bold transition-[background-color,border-color,color] duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-y-px ${chosen ? 'border-foreground bg-foreground text-background' : 'border-border-subtle bg-surface text-foreground hover:bg-surface-muted'}`}>
                                                                 {t.label}
                                                             </button>
                                                         );

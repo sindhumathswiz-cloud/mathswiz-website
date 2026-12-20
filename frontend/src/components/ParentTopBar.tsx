@@ -2,8 +2,10 @@
 
 import React from 'react';
 import { useTheme } from 'next-themes';
-import { Zap, LogOut } from 'lucide-react';
+import { LogOut, Moon, Sun } from 'lucide-react';
 import { signOut } from 'next-auth/react';
+
+const iconButton = 'inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl px-2.5 text-sm font-bold text-muted-ink transition-[background-color,color] duration-[var(--dur-micro)] hover:bg-surface-muted hover:text-foreground active:bg-border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 export default function ParentTopBar() {
     const { theme, setTheme } = useTheme();
@@ -16,29 +18,28 @@ export default function ParentTopBar() {
     };
 
     return (
-        <div className="bg-white dark:bg-surface border-b border-slate-200 dark:border-white/10 sticky top-0 z-30">
-            <div className="max-w-7xl mx-auto px-8 h-16 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <img src="/logo.png" alt="Mathswiz" className="w-8 h-8 rounded-lg object-contain" />
-                    <span className="font-display font-black text-sm tracking-tight text-slate-900 dark:text-white uppercase">Sindhu&apos;s Mathswiz</span>
+        <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface">
+            <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+                <div className="flex min-w-0 items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/logo.png" alt="Mathswiz" className="h-9 w-9 shrink-0 rounded-xl object-contain" />
+                    <span className="truncate font-display text-base font-semibold text-foreground">Sindhu&apos;s Mathswiz</span>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1">
                     <button
+                        type="button"
                         onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
                         aria-label="Toggle dark mode"
-                        className="p-2 rounded-xl bg-slate-100 dark:bg-white/5 text-slate-400 hover:text-indigo-600 dark:hover:text-brand transition-colors"
+                        className={iconButton}
                     >
-                        <Zap className={`w-4 h-4 ${(mounted && theme === 'dark') ? 'text-accent-warm fill-accent-warm' : ''}`} />
+                        {mounted && theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
                     </button>
-                    <button
-                        onClick={handleLogout}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 transition-colors font-body font-bold text-sm"
-                    >
-                        <LogOut size={16} />
+                    <button type="button" onClick={handleLogout} aria-label="Log Out" className={`${iconButton} hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-500/10 dark:hover:text-rose-300`}>
+                        <LogOut className="h-4 w-4" aria-hidden="true" />
                         <span className="hidden sm:inline">Log Out</span>
                     </button>
                 </div>
             </div>
-        </div>
+        </header>
     );
 }

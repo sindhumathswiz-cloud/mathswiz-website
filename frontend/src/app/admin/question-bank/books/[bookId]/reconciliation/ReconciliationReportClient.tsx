@@ -80,7 +80,7 @@ export default function ReconciliationReportClient({ bookId }: { bookId: string 
       if (!res.ok) throw new Error(data.error || 'Recalculation failed');
       setExercises(data.exercises ?? []);
       setSummary(data.summary ?? null);
-      setMessage({ kind: 'success', text: `Recalculated ${data.summary?.exerciseCount ?? 0} exercise(s) — ${data.summary?.discrepantCount ?? 0} with a discrepancy.` });
+      setMessage({ kind: 'success', text: `Recalculated ${data.summary?.exerciseCount ?? 0} exercise(s), ${data.summary?.discrepantCount ?? 0} with a discrepancy.` });
     } catch (e) {
       setMessage({ kind: 'error', text: e instanceof Error ? e.message : 'Recalculation failed' });
     } finally {
@@ -137,26 +137,26 @@ export default function ReconciliationReportClient({ bookId }: { bookId: string 
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      <Link href="/admin/question-bank/books" className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-brand">
+      <Link href="/admin/question-bank/books" className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
         <ArrowLeft className="h-4 w-4" /> Book Ingestion Library
       </Link>
 
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-black text-slate-900 dark:text-white">Exercise Reconciliation</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{book ? <>{book.title} · {book.className}</> : 'Loading…'}</p>
+          <h1 className="font-display text-3xl font-semibold text-foreground">Exercise Reconciliation</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{book ? <>{book.title}, {book.className}</> : 'Loading…'}</p>
           <p className="mt-1 text-xs font-bold text-slate-400 dark:text-slate-500">
-            Expected vs. extracted vs. answer/solution-matched, per confirmed exercise — the gate that decides whether this book may be marked complete.
+            Expected vs. extracted vs. answer/solution-matched, per confirmed exercise: the gate that decides whether this book may be marked complete.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => void recalculate()} disabled={recalculating || loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
-            {recalculating ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCcw className="h-4 w-4" />} Recalculate
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+            {recalculating ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <RefreshCcw className="h-4 w-4" />} Recalculate
           </button>
           <button onClick={() => void markComplete()} disabled={completing || loading || !runId || runStage === 'COMPLETED'}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white hover:bg-emerald-700 disabled:opacity-50">
-            {completing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-black text-white hover:bg-emerald-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+            {completing ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <ShieldCheck className="h-4 w-4" />}
             {runStage === 'COMPLETED' ? 'Book Complete' : 'Mark Book Complete'}
           </button>
         </div>
@@ -172,7 +172,7 @@ export default function ReconciliationReportClient({ bookId }: { bookId: string 
             ['Unresolved', summary.totalUnresolved],
           ].map(([label, value]) => (
             <div key={label as string} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:bg-surface dark:border-white/10">
-              <div className="text-[11px] font-black uppercase tracking-wide text-slate-400 dark:text-slate-500">{label}</div>
+              <div className="text-xs font-black text-slate-400 dark:text-slate-500">{label}</div>
               <div className={`text-lg font-black ${label === 'With a gap' && (value as number) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>{value}</div>
             </div>
           ))}
@@ -189,11 +189,11 @@ export default function ReconciliationReportClient({ bookId }: { bookId: string 
 
       {completionBlockers && completionBlockers.length > 0 && (
         <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 dark:bg-rose-500/10 dark:border-rose-500/20">
-          <div className="mb-2 flex items-center gap-2 text-sm font-black text-rose-800"><AlertTriangle className="h-4 w-4" /> Left in review — not marked complete</div>
+          <div className="mb-2 flex items-center gap-2 text-sm font-black text-rose-800"><AlertTriangle className="h-4 w-4" /> Left in review, not marked complete</div>
           <ul className="space-y-1 text-xs text-rose-700 dark:text-rose-400">
             {completionBlockers.map((row) => (
               <li key={row.exerciseId}>
-                <span className="font-black">{row.chapterName}{row.code ? ` · ${row.code}` : ''}{row.title ? ` — ${row.title}` : ''}:</span> {row.discrepancies.join('; ')}
+                <span className="font-black">{row.chapterName}{row.code ? ` ${row.code}` : ''}{row.title ? `: ${row.title}` : ''}:</span> {row.discrepancies.join('; ')}
               </li>
             ))}
           </ul>
@@ -201,7 +201,7 @@ export default function ReconciliationReportClient({ bookId }: { bookId: string 
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>
+        <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> Loading…</div>
       ) : exercises.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 dark:bg-surface dark:border-white/10 dark:text-slate-400">
           No confirmed, question-bearing exercise found yet. Confirm this book&apos;s chapter manifest first, then recalculate.
@@ -210,7 +210,7 @@ export default function ReconciliationReportClient({ bookId }: { bookId: string 
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:bg-surface dark:border-white/10">
           <table className="w-full min-w-[880px] text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-left text-[11px] font-black uppercase tracking-wide text-slate-500 dark:bg-surface-muted dark:border-white/10 dark:text-slate-400">
+              <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs font-black text-slate-500 dark:bg-surface-muted dark:border-white/10 dark:text-slate-400">
                 <th className="px-3 py-2.5">Chapter / Exercise</th>
                 <th className="px-3 py-2.5">Expected</th>
                 <th className="px-3 py-2.5">Extracted</th>
@@ -228,7 +228,7 @@ export default function ReconciliationReportClient({ bookId }: { bookId: string 
                   <tr key={row.exerciseId} className="border-b border-slate-100 last:border-0 dark:border-white/10">
                     <td className="px-3 py-2.5">
                       <div className="font-black text-slate-800 dark:text-slate-200">{row.chapterName}</div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">{[row.code, row.title].filter(Boolean).join(' — ') || row.sectionType || '—'}</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">{[row.code, row.title].filter(Boolean).join(': ') || row.sectionType || '—'}</div>
                     </td>
                     <td className="px-3 py-2.5">
                       <input

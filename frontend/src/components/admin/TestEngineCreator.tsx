@@ -234,7 +234,7 @@ export function TestEngineCreator({ stats = { liveTests: 0, pendingAssignments: 
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
+    <div className="space-y-8 animate-in fade-in duration-300 motion-reduce:animate-none">
       {/* Test Engine Summary Tiles */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
@@ -247,7 +247,7 @@ export function TestEngineCreator({ stats = { liveTests: 0, pendingAssignments: 
                       <m.icon className="w-6 h-6" />
                   </div>
                   <div>
-                      <p className="text-xs font-black text-gray-500 uppercase tracking-widest dark:text-slate-400">{m.label}</p>
+                      <p className="text-xs font-black text-gray-500 dark:text-slate-400">{m.label}</p>
                       <p className="text-3xl font-black text-gray-900 leading-none mt-1 dark:text-white">{m.value}</p>
                   </div>
               </div>
@@ -262,13 +262,13 @@ export function TestEngineCreator({ stats = { liveTests: 0, pendingAssignments: 
             <Search className="w-5 h-5 text-indigo-500 dark:text-brand" /> Question Repository
           </h2>
           <div className="grid grid-cols-2 gap-3">
-            <select value={filterSubject} onChange={e => setFilterSubject(e.target.value)} className="bg-white border rounded p-2 text-sm dark:bg-surface">
+            <select value={filterSubject} onChange={e => setFilterSubject(e.target.value)} className="bg-white border rounded p-2 text-sm dark:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
               <option value="All">All Subjects</option>
               <option value="Mathematics">Mathematics</option>
               <option value="Physics">Physics</option>
               <option value="Chemistry">Chemistry</option>
             </select>
-            <select value={filterDifficulty} onChange={e => setFilterDifficulty(e.target.value)} className="bg-white border rounded p-2 text-sm dark:bg-surface">
+            <select value={filterDifficulty} onChange={e => setFilterDifficulty(e.target.value)} className="bg-white border rounded p-2 text-sm dark:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
               <option value="All">All Difficulties</option>
               <option value="EASY">Easy</option>
               <option value="MEDIUM">Medium</option>
@@ -279,7 +279,7 @@ export function TestEngineCreator({ stats = { liveTests: 0, pendingAssignments: 
 
         <div className="flex-1 overflow-y-auto p-4 bg-slate-100 dark:bg-white/5">
           {isLoadingQuestions ? (
-            <div className="flex items-center justify-center h-full"><Loader2 className="animate-spin text-indigo-500 dark:text-brand" /></div>
+            <div className="flex items-center justify-center h-full"><Loader2 className="animate-spin text-indigo-500 dark:text-brand motion-reduce:animate-none" /></div>
           ) : (
             <div className="space-y-4">
               {questionsTruncated && (
@@ -290,8 +290,8 @@ export function TestEngineCreator({ stats = { liveTests: 0, pendingAssignments: 
               {availableQuestions.map((q) => (
                 <div key={q.id} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-3 dark:bg-surface dark:border-white/10">
                   <div className="flex justify-between items-start">
-                    <span className="bg-slate-100 text-[10px] font-bold px-2 py-0.5 rounded uppercase dark:bg-white/5">{q.difficulty}</span>
-                    <button onClick={() => addQuestionToTest(q)} className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white px-3 py-1 rounded text-xs font-bold">+ Add</button>
+                    <span className="bg-slate-100 text-xs font-bold px-2 py-0.5 rounded dark:bg-white/5">{q.difficulty}</span>
+                    <button onClick={() => addQuestionToTest(q)} className="bg-indigo-600 dark:bg-brand hover:opacity-90 text-white px-3 py-1 rounded text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">+ Add</button>
                   </div>
                   <div className="text-sm"><MathRenderer content={q.content} /></div>
                 </div>
@@ -307,16 +307,16 @@ export function TestEngineCreator({ stats = { liveTests: 0, pendingAssignments: 
           <div className="flex justify-between items-center mb-6">
             <h1 className="font-display text-2xl font-black text-slate-900 dark:text-white">Test Creator</h1>
             <div className="flex gap-2">
-               <button onClick={() => setIsAIModalOpen(true)} className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2"><Sparkles size={14} /> AI Blueprint</button>
-               <button onClick={handleSaveTest} disabled={isSaving} className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2">
-                 {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
+               <button onClick={() => setIsAIModalOpen(true)} className="bg-purple-600 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><Sparkles size={14} /> AI Blueprint</button>
+               <button onClick={handleSaveTest} disabled={isSaving} className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50">
+                 {isSaving ? <Loader2 size={14} className="animate-spin motion-reduce:animate-none" /> : <Save size={14} />} Save
                </button>
             </div>
           </div>
           <div className="space-y-4">
             <input type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder="Test Title..." className="w-full text-xl font-black outline-none border-b-2 border-slate-100 focus:border-indigo-500 dark:border-white/10" />
             <div className="flex gap-4">
-              <select value={mode} onChange={e => setMode(e.target.value)} className="text-sm font-bold border rounded p-1">
+              <select value={mode} onChange={e => setMode(e.target.value)} className="text-sm font-bold border rounded p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                 <option value="STRICT">Strict</option>
                 <option value="PRACTICE">Practice</option>
               </select>
@@ -329,14 +329,14 @@ export function TestEngineCreator({ stats = { liveTests: 0, pendingAssignments: 
         <div className="flex-1 overflow-y-auto p-6 bg-slate-50 dark:bg-surface-muted">
           <div className="flex justify-between items-center mb-4">
             <h3 className="font-display font-bold">Sections</h3>
-            <button onClick={addSection} className="text-indigo-600 text-xs font-bold border px-2 py-1 rounded dark:text-brand">+ Section</button>
+            <button onClick={addSection} className="text-indigo-600 text-xs font-bold border px-2 py-1 rounded dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">+ Section</button>
           </div>
           <div className="space-y-6">
             {sections.map((section, sIdx) => (
               <div key={section.id} className={`bg-white rounded-xl p-4 border ${activeSectionId === section.id ? 'ring-2 ring-indigo-500' : 'border-slate-200'}`} onClick={() => setActiveSectionId(section.id)}>
                 <div className="flex justify-between items-center mb-4">
                    <input type="text" value={section.title} onChange={e => updateSection(section.id, 'title', e.target.value)} className="font-bold outline-none bg-transparent" />
-                   <button onClick={() => removeSection(section.id)} className="text-red-400"><Trash2 size={14} /></button>
+                   <button onClick={() => removeSection(section.id)} className="text-red-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><Trash2 size={14} /></button>
                 </div>
                 <div className="space-y-3">
                    {section.questions.map((q, qIdx) => (
@@ -359,9 +359,9 @@ export function TestEngineCreator({ stats = { liveTests: 0, pendingAssignments: 
             <h3 className="font-display text-lg font-black flex items-center gap-2"><Sparkles className="text-purple-600" /> AI Blueprint</h3>
             <textarea value={aiPrompt} onChange={e => setAiPrompt(e.target.value)} placeholder="Describe your test... e.g. 10 Calculus questions, Medium difficulty." className="w-full border-2 rounded-xl p-4 h-32 outline-none focus:border-purple-400" />
             <div className="flex justify-end gap-2">
-               <button onClick={() => setIsAIModalOpen(false)} className="px-4 py-2 font-bold text-sm">Cancel</button>
-               <button onClick={handleGenerateBlueprint} disabled={isGeneratingBlueprint || !aiPrompt.trim()} className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white px-6 py-2 rounded-xl font-bold text-sm flex items-center gap-2">
-                 {isGeneratingBlueprint ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} Generate
+               <button onClick={() => setIsAIModalOpen(false)} className="px-4 py-2 font-bold text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Cancel</button>
+               <button onClick={handleGenerateBlueprint} disabled={isGeneratingBlueprint || !aiPrompt.trim()} className="bg-indigo-600 dark:bg-brand hover:opacity-90 text-white px-6 py-2 rounded-xl font-bold text-sm flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50">
+                 {isGeneratingBlueprint ? <Loader2 size={14} className="animate-spin motion-reduce:animate-none" /> : <Sparkles size={14} />} Generate
                </button>
             </div>
           </div>

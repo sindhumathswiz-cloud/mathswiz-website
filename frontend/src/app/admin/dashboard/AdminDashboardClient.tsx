@@ -1,62 +1,25 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { 
-    Users, 
-    LayoutDashboard, 
-    TrendingUp, 
-    DollarSign, 
-    Activity, 
-    Bell, 
-    Search, 
-    Filter, 
-    Plus, 
-    Download, 
-    CheckCircle2, 
-    Clock,
+import {
+    Plus,
+    CheckCircle2,
     AlertCircle,
     XCircle,
-    Copy,
     ExternalLink,
+    ArrowRight,
     ArrowUpRight,
-    ArrowDownRight,
-    MoreHorizontal,
-    Lock,
-    Eye,
     BookOpen,
-    Zap,
     UserCheck,
     Loader2,
-    FileText,
     Upload,
-    Globe,
-    FileSpreadsheet,
-    Image,
-    Youtube,
-    FolderOpen,
-    Sparkles,
+    Search,
     RefreshCw,
-    LogOut
 } from 'lucide-react';
-import { 
-    LineChart, 
-    Line, 
-    AreaChart, 
-    Area, 
-    XAxis, 
-    YAxis, 
-    CartesianGrid, 
-    Tooltip, 
-    ResponsiveContainer,
-    BarChart,
-    Bar,
-    Cell
-} from 'recharts';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { useTheme } from 'next-themes';
-import { signIn, signOut, useSession } from 'next-auth/react';
+import { signIn, useSession } from 'next-auth/react';
 
 import { PlatformOverview } from "@/components/admin/PlatformOverview";
 import { UserDirectoryTable } from "@/components/admin/UserDirectoryTable";
@@ -71,7 +34,6 @@ import { FeeManagement } from "@/components/admin/FeeManagement";
 import { FeeStructureGenerator } from "@/components/admin/FeeStructureGenerator";
 
 import { QuestionReviewQueue } from "@/components/admin/QuestionReviewQueue";
-import { TodayDashboard } from "@/components/dashboard/TodayDashboard";
 import { LiveClassCalendar } from "@/components/admin/LiveClassCalendar";
 interface AdminDashboardClientProps {
     stats: {
@@ -110,7 +72,7 @@ interface TeamsSyncReport { team: string; members: number; imported: number; ski
 function TeamsSyncSummary({ report }: { report: TeamsSyncReport[] | null }) {
     if (!report) return null;
     return (
-        <div role="status" className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-5 text-sm text-gray-800 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+        <div role="status" className="rounded-2xl border border-border-subtle bg-surface-muted p-5 text-sm text-foreground">
             <p className="font-bold">Last Teams sync</p>
             {report.length === 0 ? (
                 <p className="mt-1">No teams were found for this Microsoft account. It must be a member or owner of each class team.</p>
@@ -120,7 +82,7 @@ function TeamsSyncSummary({ report }: { report: TeamsSyncReport[] | null }) {
                         <li key={t.team}>
                             <span className="font-semibold">{t.team}</span>: {t.imported} of {t.members} students imported
                             {t.skipped.length > 0 && (
-                                <ul className="mt-1 list-disc pl-5 text-gray-600 dark:text-slate-400">
+                                <ul className="mt-1 list-disc pl-5 text-muted-ink">
                                     {t.skipped.map((reason) => <li key={reason}>{reason}</li>)}
                                 </ul>
                             )}
@@ -135,43 +97,43 @@ function TeamsSyncSummary({ report }: { report: TeamsSyncReport[] | null }) {
 function BatchesPanel({ batches }: { batches: AdminBatch[] }) {
     return (
         <div className="space-y-4">
-            {batches.length === 0 && <p className="text-gray-500">No batches yet. Sync Microsoft Teams to import your class teams.</p>}
+            {batches.length === 0 && <p className="dashboard-empty">No batches yet. Sync Microsoft Teams to import your class teams.</p>}
             {batches.map((b) => {
                 const students = b.enrollments ?? [];
                 const teacher = [b.teacher?.firstName, b.teacher?.lastName].filter(Boolean).join(' ');
                 return (
-                    <details key={b.id} className="group rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-surface">
-                        <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                    <details key={b.id} className="group rounded-3xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)]">
+                        <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                             <div>
-                                <p className="text-lg font-bold text-gray-900 dark:text-white">{b.name}</p>
-                                <p className="text-sm text-gray-500 dark:text-slate-400">
+                                <p className="font-display text-lg font-semibold text-foreground">{b.name}</p>
+                                <p className="text-sm text-muted-ink">
                                     {students.length} {students.length === 1 ? 'student' : 'students'}
                                     {teacher ? `, taught by ${teacher}` : ''}
                                     {b.microsoftTeamId ? ', linked to Microsoft Teams' : ', not linked to Teams'}
                                 </p>
                             </div>
-                            <div className="flex flex-wrap gap-2 text-sm font-semibold">
-                                {b.teamChatUrl && <a href={b.teamChatUrl} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-50 px-3 py-1.5 text-indigo-700 hover:bg-indigo-100 dark:bg-white/10 dark:text-indigo-200">Open in Teams</a>}
-                                {b.oneNoteUrl && <a href={b.oneNoteUrl} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-50 px-3 py-1.5 text-indigo-700 hover:bg-indigo-100 dark:bg-white/10 dark:text-indigo-200">Class notebook</a>}
-                                <span className="rounded-lg bg-gray-50 px-3 py-1.5 text-gray-600 group-open:hidden dark:bg-white/5 dark:text-slate-300">Show students</span>
-                                <span className="hidden rounded-lg bg-gray-50 px-3 py-1.5 text-gray-600 group-open:inline dark:bg-white/5 dark:text-slate-300">Hide students</span>
+                            <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                                {b.teamChatUrl && <a href={b.teamChatUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center rounded-xl px-3 text-brand transition-[background-color] duration-[var(--dur-micro)] hover:bg-surface-muted active:bg-border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Open in Teams</a>}
+                                {b.oneNoteUrl && <a href={b.oneNoteUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center rounded-xl px-3 text-brand transition-[background-color] duration-[var(--dur-micro)] hover:bg-surface-muted active:bg-border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Class notebook</a>}
+                                <span className="inline-flex min-h-10 items-center rounded-xl border border-border-subtle px-3 text-foreground group-open:hidden">Show students</span>
+                                <span className="hidden min-h-10 items-center rounded-xl border border-border-subtle px-3 text-foreground group-open:inline-flex">Hide students</span>
                             </div>
                         </summary>
                         {students.length === 0 ? (
-                            <p className="mt-4 text-sm text-gray-500">No students enrolled yet.</p>
+                            <p className="mt-4 text-sm text-muted-ink">No students enrolled yet.</p>
                         ) : (
                             <div className="mt-4 overflow-x-auto">
                                 <table className="w-full text-left text-sm">
-                                    <thead className="text-gray-500 dark:text-slate-400">
-                                        <tr><th className="py-2 pr-4 font-semibold">Student</th><th className="py-2 pr-4 font-semibold">Email</th><th className="py-2 pr-4 font-semibold">Plan</th><th className="py-2 font-semibold">Enrolment</th></tr>
+                                    <thead className="border-b border-border-subtle text-muted-ink">
+                                        <tr><th scope="col" className="py-2 pr-4 font-bold">Student</th><th scope="col" className="py-2 pr-4 font-bold">Email</th><th scope="col" className="py-2 pr-4 font-bold">Plan</th><th scope="col" className="py-2 font-bold">Enrolment</th></tr>
                                     </thead>
-                                    <tbody className="divide-y divide-gray-100 dark:divide-white/10">
+                                    <tbody className="divide-y divide-border-subtle">
                                         {students.map(({ student, status }) => (
                                             <tr key={student.id}>
-                                                <td className="py-2 pr-4 font-medium text-gray-900 dark:text-white">{[student.firstName, student.lastName].filter(Boolean).join(' ') || 'Unnamed'}</td>
-                                                <td className="py-2 pr-4 text-gray-600 dark:text-slate-300">{student.email || 'None'}</td>
-                                                <td className="py-2 pr-4">{student.subscription === 'PREMIUM' ? 'Premium' : 'Free'}</td>
-                                                <td className="py-2">{status.charAt(0) + status.slice(1).toLowerCase()}</td>
+                                                <td className="py-2.5 pr-4 font-bold text-foreground">{[student.firstName, student.lastName].filter(Boolean).join(' ') || 'Unnamed'}</td>
+                                                <td className="py-2.5 pr-4 text-muted-ink">{student.email || 'None'}</td>
+                                                <td className="py-2.5 pr-4">{student.subscription === 'PREMIUM' ? 'Premium' : 'Free'}</td>
+                                                <td className="py-2.5">{status.charAt(0) + status.slice(1).toLowerCase()}</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -197,19 +159,7 @@ export default function AdminDashboardClient({
     pendingReviewQuestions = [],
     batches = []
 }: AdminDashboardClientProps) {
-    const { theme, setTheme } = useTheme();
-    const [mounted, setMounted] = useState(false);
-    const [isSigningOut, setIsSigningOut] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    const handleSignOut = async () => {
-        setIsSigningOut(true);
-        await signOut({ callbackUrl: '/login' });
-    };
     const leads = initialLeads;
     type AdminTab = 'Platform Overview' | 'Batches' | 'Live Classes' | 'User Directory' | 'Approvals' | 'Lead CRM' | 'Test & Exam Engine' | 'Reports & Export' | 'System Features' | 'Fee Management' | 'Question Bank';
     const searchParams = useSearchParams();
@@ -271,18 +221,18 @@ export default function AdminDashboardClient({
             type="button"
             onClick={() => syncTeams(false)}
             disabled={isSyncingTeams}
-            className="flex items-center gap-2 rounded-lg bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-700 shadow-sm transition hover:bg-indigo-100 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-white/10 dark:text-indigo-200"
+            className="app-secondary"
         >
-            <RefreshCw className={`h-4 w-4 ${isSyncingTeams ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-4 w-4 ${isSyncingTeams ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
             {isSyncingTeams ? 'Syncing Teams...' : 'Sync MS Teams'}
         </button>
     ) : (
         <button
             type="button"
             onClick={() => signIn('azure-ad', { callbackUrl: window.location.href })}
-            className="flex items-center gap-2 rounded-lg bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-700 shadow-sm transition hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-white/10 dark:text-indigo-200"
+            className="app-secondary"
         >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
             Connect Microsoft Teams to sync
         </button>
     );
@@ -347,252 +297,242 @@ export default function AdminDashboardClient({
         }
     };
 
+    const roleBadge = (role: string) =>
+        role === 'TEACHER' ? 'bg-indigo-50 text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-200'
+        : role === 'PARENT' ? 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200'
+        : 'bg-surface-muted text-foreground';
+
     const ApprovalsTab = () => (
-        <div className="space-y-6 animate-in fade-in duration-500">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-900">Account Approvals</h2>
-                    <p className="text-sm text-gray-500 mt-1">Review and approve pending user registrations</p>
-                </div>
-                <Link href="/admin/approvals" className="text-sm text-indigo-600 hover:text-indigo-700 font-medium flex items-center gap-1">
-                    View Full Page <ExternalLink className="w-3 h-3" />
+        <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-muted-ink">Review and approve pending user registrations</p>
+                <Link href="/admin/approvals" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg text-sm font-bold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+                    View Full Page <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
             </div>
 
             {approvalsLoading ? (
-                <div className="flex items-center justify-center p-12">
-                    <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-                </div>
-            ) : pendingApprovals.length === 0 ? (
-                <div className="bg-white p-12 rounded-xl border text-center">
-                    <UserCheck className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                    <h3 className="text-lg font-semibold text-slate-700">No pending approvals</h3>
-                    <p className="text-slate-500 mt-1">All user accounts have been reviewed</p>
-                </div>
-            ) : (
-                <div className="grid gap-4">
-                    {pendingApprovals.map((user: any) => (
-                        <div key={user.id} className="bg-white p-6 rounded-xl border shadow-sm">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
-                                        <span className="text-lg font-bold text-indigo-600">
-                                            {(user.firstName || user.email || '?')[0].toUpperCase()}
-                                        </span>
-                                    </div>
-                                    <div>
-                                        <h3 className="font-semibold text-slate-900">
-                                            {user.firstName && user.lastName
-                                                ? `${user.firstName} ${user.lastName}`
-                                                : user.email || 'Unnamed User'}
-                                        </h3>
-                                        <div className="flex items-center gap-3 text-sm text-slate-500 mt-1">
-                                            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                                                user.role === 'TEACHER' ? 'bg-purple-100 text-purple-700' :
-                                                user.role === 'PARENT' ? 'bg-amber-100 text-amber-700' :
-                                                'bg-blue-100 text-blue-700'
-                                            }`}>
-                                                {user.role}
-                                            </span>
-                                            {user.mobileNumber && <span>{user.mobileNumber}</span>}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        onClick={() => handleApproval(user.id, 'APPROVED')}
-                                        disabled={processingApproval === user.id}
-                                        className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50"
-                                    >
-                                        {processingApproval === user.id ? (
-                                            <Loader2 className="w-4 h-4 animate-spin" />
-                                        ) : (
-                                            <CheckCircle2 className="w-4 h-4" />
-                                        )}
-                                        Approve
-                                    </button>
-                                    <button
-                                        onClick={() => handleApproval(user.id, 'BLOCKED')}
-                                        disabled={processingApproval === user.id}
-                                        className="flex items-center gap-2 bg-rose-600 text-white px-4 py-2 rounded-lg hover:bg-rose-700 transition-colors disabled:opacity-50"
-                                    >
-                                        <XCircle className="w-4 h-4" />
-                                        Reject
-                                    </button>
-                                </div>
-                            </div>
+                <div className="divide-y divide-border-subtle rounded-3xl border border-border-subtle bg-surface" aria-busy="true" aria-label="Loading pending approvals">
+                    {[0, 1, 2].map((i) => (
+                        <div key={i} className="flex items-center gap-4 px-5 py-4">
+                            <div className="h-10 w-10 rounded-full bg-surface-muted" />
+                            <div className="h-4 w-48 rounded bg-surface-muted" />
                         </div>
                     ))}
                 </div>
+            ) : pendingApprovals.length === 0 ? (
+                <div className="dashboard-empty">
+                    <UserCheck className="mx-auto mb-3 h-10 w-10 text-slate-400" aria-hidden="true" />
+                    <h3 className="font-display text-lg font-semibold text-foreground">No pending approvals</h3>
+                    <p className="mt-1">All user accounts have been reviewed</p>
+                </div>
+            ) : (
+                <ul className="divide-y divide-border-subtle rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+                    {pendingApprovals.map((user: any) => (
+                        <li key={user.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+                            <div className="flex min-w-0 items-center gap-4">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-muted font-display text-base font-semibold text-foreground" aria-hidden="true">
+                                    {(user.firstName || user.email || '?')[0].toUpperCase()}
+                                </div>
+                                <div className="min-w-0">
+                                    <h3 className="truncate font-bold text-foreground">
+                                        {user.firstName && user.lastName
+                                            ? `${user.firstName} ${user.lastName}`
+                                            : user.email || 'Unnamed User'}
+                                    </h3>
+                                    <div className="mt-0.5 flex flex-wrap items-center gap-3 text-sm text-muted-ink">
+                                        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${roleBadge(user.role)}`}>
+                                            {user.role}
+                                        </span>
+                                        {user.mobileNumber && <span className="tabular-nums">{user.mobileNumber}</span>}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => handleApproval(user.id, 'APPROVED')}
+                                    disabled={processingApproval === user.id}
+                                    className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-control)] bg-emerald-700 px-4 text-sm font-bold text-white transition-[background-color] duration-[var(--dur-micro)] hover:bg-emerald-800 active:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                >
+                                    {processingApproval === user.id ? (
+                                        <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                                    ) : (
+                                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                                    )}
+                                    Approve
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => handleApproval(user.id, 'BLOCKED')}
+                                    disabled={processingApproval === user.id}
+                                    className="app-secondary min-h-10 text-rose-700 hover:text-rose-800 dark:text-rose-300"
+                                >
+                                    <XCircle className="h-4 w-4" aria-hidden="true" />
+                                    Reject
+                                </button>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
             )}
         </div>
     );
 
-    const SummaryTile = ({ title, value, icon: Icon, color, bg, detail }: any) => (
-        <div className={`bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-4 transition-all hover:shadow-md`}>
-            <div className={`p-2.5 ${bg} ${color} rounded-lg`}>
-                <Icon className="w-5 h-5" />
-            </div>
-            <div>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{title}</p>
-                <div className="flex items-baseline gap-2">
-                    <h4 className="text-xl font-black text-gray-900 tracking-tight">{value}</h4>
-                    {detail && <span className="text-[10px] font-bold text-gray-400">{detail}</span>}
-                </div>
-            </div>
+    /** A figure and its label in tabular numerals. One row of these replaces the old tiles with icons in coins. */
+    const SummaryTile = ({ title, value, detail }: { title: string; value: React.ReactNode; detail?: string }) => (
+        <div className="min-w-0 px-5 py-4">
+            <dt className="text-sm font-bold text-muted-ink">{title}</dt>
+            <dd className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                <span className="font-display text-2xl font-semibold tabular-nums text-foreground">{value ?? 0}</span>
+                {detail && <span className="text-sm text-muted-ink">{detail}</span>}
+            </dd>
         </div>
     );
 
+    const figuresPanel = 'grid divide-y divide-border-subtle rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)] sm:divide-x sm:divide-y-0';
+
+    const today = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+
+    // Tabs whose own component carries its title get the page heading for screen readers only.
+    const headings: Partial<Record<AdminTab, string>> = {
+        'Platform Overview': 'Today across Mathswiz',
+        'Batches': 'Batches',
+        'Approvals': 'Account Approvals',
+        'User Directory': 'User Directory',
+    };
+    const visibleHeading = headings[activeTab];
+    const showCreateBatch = activeTab === 'Platform Overview' || activeTab === 'Batches';
+
+    const pendingQuestions = questionBankStats?.pending ?? 0;
+    const teacherQuestions = questionBankStats?.pendingTeacherReview || 0;
+
+    const queueRow = 'flex w-full min-h-14 items-center justify-between gap-4 px-5 py-4 text-left transition-[background-color] duration-[var(--dur-micro)] hover:bg-surface-muted active:bg-border-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus';
+
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-background pb-12">
-            {/* Top Navigation */}
-            <div className="bg-white dark:bg-surface border-b border-gray-200 dark:border-white/10 sticky top-0 z-30">
-                <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-                    <div className="flex items-center gap-8">
-                        <div className="hidden md:flex items-center bg-gray-100 dark:bg-white/5 rounded-xl px-4 py-2 w-96 border border-gray-200 dark:border-white/10 focus-within:ring-2 focus-within:ring-indigo-500 transition-all">
-                            <Search className="w-4 h-4 text-gray-400" />
-                            <input
-                                type="text"
-                                placeholder="Search by name, email or mobile..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="bg-transparent border-none outline-none ml-3 text-sm w-full font-medium text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500"
-                            />
+        <div className="min-h-full pb-12">
+            <div className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+                <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                    {visibleHeading ? (
+                        <div className="min-w-0">
+                            {activeTab === 'Platform Overview' && <p className="text-sm font-bold text-muted-ink">{today}</p>}
+                            <h1 className="font-display text-3xl font-semibold text-foreground">{visibleHeading}</h1>
                         </div>
-                    </div>
-                    <div className="flex items-center gap-4">
-                        <button
-                            onClick={() => setIsCreateBatchOpen(true)}
-                            className="hidden lg:flex items-center gap-2 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:brightness-105 text-white px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-md shadow-indigo-100 dark:shadow-none"
-                        >
-                            <Plus className="w-4 h-4" /> Create Batch
+                    ) : (
+                        <h1 className="sr-only">{activeTab}</h1>
+                    )}
+                    {showCreateBatch && (
+                        <button type="button" onClick={() => setIsCreateBatchOpen(true)} className="app-primary">
+                            <Plus className="h-4 w-4" aria-hidden="true" /> Create Batch
                         </button>
-                        <button className="p-2 text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 rounded-full relative transition-colors">
-                            <Bell className="w-5 h-5" />
-                            <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 border-2 border-white dark:border-surface rounded-full"></span>
-                        </button>
-                        <button
-                            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                            className="p-2 text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 rounded-full transition-colors"
-                        >
-                            <Zap className={`w-5 h-5 ${(mounted && theme === 'dark') ? 'text-accent-warm fill-accent-warm' : ''}`} />
-                        </button>
-                        <div className="h-8 w-px bg-gray-200 dark:bg-white/10 mx-2"></div>
-                        <div className="flex items-center gap-3 pl-2">
-                            <p className="text-sm font-bold text-gray-900 dark:text-white hidden sm:block">Master Admin</p>
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 dark:from-brand dark:to-brand-violet flex items-center justify-center text-white font-black text-lg border-2 border-white dark:border-surface shadow-sm">A</div>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={handleSignOut}
-                            disabled={isSigningOut}
-                            aria-label="Sign out of administrator account"
-                            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-surface px-3 text-sm font-bold text-slate-600 dark:text-slate-300 transition hover:border-rose-200 dark:hover:border-rose-500/30 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-wait disabled:opacity-60"
-                        >
-                            {isSigningOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
-                            <span className="hidden xl:inline">Sign out</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
+                    )}
+                </header>
 
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-                <TodayDashboard
-                    role="Administrator"
-                    title="Today across Mathswiz"
-                    description="Start with the items that need attention, then move into detailed platform operations."
-                    metrics={[
-                        { label: 'Users', value: stats.totalUsers, hint: 'registered accounts', icon: Users, tone: 'indigo' },
-                        { label: 'Active batches', value: stats.totalBatches, hint: 'teaching groups', icon: LayoutDashboard, tone: 'amber' },
-                        { label: 'Active today', value: stats.activeSessions, hint: 'last 24 hours', icon: Activity, tone: 'sky' },
-                        { label: 'Revenue', value: `₹${stats.revenue.toLocaleString('en-IN')}`, hint: 'paid records', icon: DollarSign, tone: 'emerald' },
-                    ]}
-                    priorities={[
-                        { title: `${pendingApprovals.length} account approvals`, detail: pendingApprovals.length ? 'Review new users before they can enter protected workspaces.' : 'All account requests have been reviewed.', tone: pendingApprovals.length ? 'attention' : 'success' },
-                        { title: `${questionBankStats?.pending ?? 0} questions awaiting review`, detail: 'Keep the shared question bank accurate and classroom-ready.', tone: (questionBankStats?.pending ?? 0) ? 'attention' : 'success' },
-                    ]}
-                    actions={[
-                        { label: 'Review approvals', icon: UserCheck, onClick: () => setActiveTab('Approvals') },
-                        { label: 'Create a batch', icon: Plus, onClick: () => setIsCreateBatchOpen(true) },
-                        { label: 'Open question bank', icon: BookOpen, onClick: () => setActiveTab('Question Bank') },
-                    ]}
-                />
-                {/* DEEP INTELLIGENCE / QUICK ACTIONS - Prominent Ingestion & Explorer */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                    <button onClick={() => window.location.href = '/admin/ingestion'} className="group bg-gradient-to-br from-indigo-900 to-indigo-950 p-6 rounded-3xl border border-indigo-500/30 shadow-xl shadow-indigo-950/20 hover:scale-[1.01] transition-all flex items-center justify-between overflow-hidden relative">
-                        <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
-                            <Upload className="w-24 h-24 text-white" />
-                        </div>
-                        <div className="relative z-10">
-                            <div className="w-12 h-12 bg-indigo-500/20 rounded-2xl flex items-center justify-center mb-4 border border-indigo-400/30">
-                                <Upload className="w-6 h-6 text-indigo-400" />
-                            </div>
-                            <h3 className="text-xl font-black text-white mb-2">Ingestion Hub</h3>
-                            <p className="text-indigo-200/60 text-xs font-bold max-w-xs">PDF, Images, URLs, and Excel - all in one place.</p>
-                        </div>
-                        <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-indigo-600 transition-colors">
-                            <ArrowUpRight className="w-5 h-5" />
-                        </div>
-                    </button>
-
-                    <button onClick={() => window.location.href = '/admin/question-bank'} className="group bg-gradient-to-br from-amber-900 to-amber-950 p-6 rounded-3xl border border-amber-500/30 shadow-xl shadow-amber-950/20 hover:scale-[1.01] transition-all flex items-center justify-between overflow-hidden relative">
-                        <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
-                            <Clock className="w-24 h-24 text-white" />
-                        </div>
-                        <div className="relative z-10">
-                            <div className="w-12 h-12 bg-amber-500/20 rounded-2xl flex items-center justify-center mb-4 border border-amber-400/30">
-                                <Clock className="w-6 h-6 text-amber-400" />
-                            </div>
-                            <h3 className="text-xl font-black text-white mb-2">Question Review</h3>
-                            <p className="text-amber-200/60 text-xs font-bold max-w-xs">{questionBankStats?.pendingTeacherReview || 0} teacher questions awaiting your approval.</p>
-                        </div>
-                        <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-amber-600 transition-colors">
-                            <ArrowUpRight className="w-5 h-5" />
-                        </div>
-                    </button>
-
-                    <button onClick={() => setActiveTab('Question Bank')} className="group bg-gradient-to-br from-slate-900 to-slate-950 p-6 rounded-3xl border border-slate-700/50 shadow-xl shadow-slate-950/20 hover:scale-[1.01] transition-all flex items-center justify-between overflow-hidden relative">
-                        <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
-                            <BookOpen className="w-24 h-24 text-white" />
-                        </div>
-                        <div className="relative z-10">
-                            <div className="w-12 h-12 bg-slate-700/50 rounded-2xl flex items-center justify-center mb-4 border border-slate-600/50">
-                                <BookOpen className="w-6 h-6 text-slate-400" />
-                            </div>
-                            <h3 className="text-xl font-black text-white mb-2">Question Bank</h3>
-                            <p className="text-slate-400 text-xs font-bold max-w-xs">{questionBankStats?.total || 0} questions in the repository.</p>
-                            <div className="flex flex-wrap gap-1.5 mt-3">
-                                <span className="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded text-[10px] font-bold">{questionBankStats?.approved || 0} Approved</span>
-                                <span className="bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded text-[10px] font-bold">{questionBankStats?.pending || 0} Pending</span>
-                                <span className="bg-slate-600/30 text-slate-400 px-2 py-0.5 rounded text-[10px] font-bold">{questionBankStats?.draft || 0} Drafts</span>
-                                <span className="bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded text-[10px] font-bold">{questionBankStats?.public || 0} Public</span>
-                            </div>
-                        </div>
-                        <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-slate-700 transition-colors">
-                            <ArrowUpRight className="w-5 h-5" />
-                        </div>
-                    </button>
-                </div>
-
-                <div className="animate-in fade-in duration-300">
-                    {/* Platform Overview Tab */}
+                <div>
+                    {/* Platform Overview Tab: the figures, then what is waiting on the admin, then where to go */}
                     {activeTab === 'Platform Overview' && (
-                        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
-                             <PlatformOverview 
-                                totalPending={users.filter(u => u.accountStatus === 'PENDING').length} 
-                                onActionNow={() => setActiveTab('User Directory')} 
+                        <div className="space-y-6">
+                            <dl className={`${figuresPanel} sm:grid-cols-2 xl:grid-cols-4`}>
+                                <SummaryTile title="Users" value={stats.totalUsers} detail="registered accounts" />
+                                <SummaryTile title="Active batches" value={stats.totalBatches} detail="teaching groups" />
+                                <SummaryTile title="Active today" value={stats.activeSessions} detail="last 24 hours" />
+                                <SummaryTile title="Revenue" value={`₹${stats.revenue.toLocaleString('en-IN')}`} detail="paid records" />
+                            </dl>
+
+                            <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+                                <section aria-labelledby="needs-you" className="overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+                                    <div className="border-b border-border-subtle px-5 py-4">
+                                        <h2 id="needs-you" className="font-display text-xl font-semibold text-foreground">Your priorities</h2>
+                                        <p className="text-sm text-muted-ink">Start with the items that need attention, then move into detailed platform operations.</p>
+                                    </div>
+                                    <ul className="divide-y divide-border-subtle">
+                                        <li>
+                                            <button type="button" onClick={() => setActiveTab('Approvals')} className={queueRow}>
+                                                <span className="min-w-0">
+                                                    <span className="block font-bold text-foreground"><span className="tabular-nums">{pendingApprovals.length}</span> account approvals</span>
+                                                    <span className="block text-sm text-muted-ink">{pendingApprovals.length ? 'Review new users before they can enter protected workspaces.' : 'All account requests have been reviewed.'}</span>
+                                                </span>
+                                                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-brand">Review approvals <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button type="button" onClick={() => setActiveTab('Question Bank')} className={queueRow}>
+                                                <span className="min-w-0">
+                                                    <span className="block font-bold text-foreground"><span className="tabular-nums">{pendingQuestions}</span> questions awaiting review</span>
+                                                    <span className="block text-sm text-muted-ink">Keep the shared question bank accurate and classroom-ready.</span>
+                                                </span>
+                                                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-brand">Open question bank <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button type="button" onClick={() => window.location.href = '/admin/question-bank'} className={queueRow}>
+                                                <span className="min-w-0">
+                                                    <span className="block font-bold text-foreground">Question Review</span>
+                                                    <span className="block text-sm text-muted-ink"><span className="tabular-nums">{teacherQuestions}</span> teacher questions awaiting your approval.</span>
+                                                </span>
+                                                <ArrowUpRight className="h-5 w-5 shrink-0 text-muted-ink" aria-hidden="true" />
+                                            </button>
+                                        </li>
+                                    </ul>
+                                </section>
+
+                                <section aria-labelledby="shortcuts" className="overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+                                    <div className="border-b border-border-subtle px-5 py-4">
+                                        <h2 id="shortcuts" className="font-display text-xl font-semibold text-foreground">Quick actions</h2>
+                                    </div>
+                                    <ul className="divide-y divide-border-subtle">
+                                        <li>
+                                            <button type="button" onClick={() => window.location.href = '/admin/ingestion'} className={queueRow}>
+                                                <span className="flex min-w-0 items-center gap-3">
+                                                    <Upload className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+                                                    <span className="min-w-0">
+                                                        <span className="block font-bold text-foreground">Ingestion Hub</span>
+                                                        <span className="block text-sm text-muted-ink">PDF, Images, URLs, and Excel.</span>
+                                                    </span>
+                                                </span>
+                                                <ArrowUpRight className="h-5 w-5 shrink-0 text-muted-ink" aria-hidden="true" />
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button type="button" onClick={() => setActiveTab('Question Bank')} className={queueRow}>
+                                                <span className="flex min-w-0 items-start gap-3">
+                                                    <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+                                                    <span className="min-w-0">
+                                                        <span className="block font-bold text-foreground">Question Bank</span>
+                                                        <span className="block text-sm text-muted-ink"><span className="tabular-nums">{questionBankStats?.total || 0}</span> questions in the repository.</span>
+                                                        <span className="mt-1 block text-sm tabular-nums text-muted-ink">
+                                                            {questionBankStats?.approved || 0} Approved, {questionBankStats?.pending || 0} Pending, {questionBankStats?.draft || 0} Drafts, {questionBankStats?.public || 0} Public
+                                                        </span>
+                                                    </span>
+                                                </span>
+                                                <ArrowRight className="h-5 w-5 shrink-0 text-muted-ink" aria-hidden="true" />
+                                            </button>
+                                        </li>
+                                        <li>
+                                            <button type="button" onClick={() => setIsCreateBatchOpen(true)} className={queueRow}>
+                                                <span className="flex min-w-0 items-center gap-3">
+                                                    <Plus className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+                                                    <span className="block font-bold text-foreground">Create a batch</span>
+                                                </span>
+                                                <ArrowRight className="h-5 w-5 shrink-0 text-muted-ink" aria-hidden="true" />
+                                            </button>
+                                        </li>
+                                    </ul>
+                                </section>
+                            </div>
+
+                            <PlatformOverview
+                                totalPending={users.filter(u => u.accountStatus === 'PENDING').length}
+                                onActionNow={() => setActiveTab('User Directory')}
                             />
                         </div>
                     )}
 
                     {/* Batches: every batch and its students, including those imported from Teams */}
                     {activeTab === 'Batches' && (
-                        <div className="space-y-6 animate-in fade-in duration-300">
+                        <div className="space-y-4">
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Batches</h2>
-                                    <p className="text-sm text-gray-500 dark:text-slate-400">{batches.length} batches. Class teams in Microsoft Teams become batches when you sync.</p>
-                                </div>
+                                <p className="text-sm text-muted-ink"><span className="tabular-nums">{batches.length}</span> batches. Class teams in Microsoft Teams become batches when you sync.</p>
                                 {teamsSyncButton}
                             </div>
                             <TeamsSyncSummary report={teamsReport} />
@@ -602,23 +542,35 @@ export default function AdminDashboardClient({
 
                     {/* Live Classes: the Teams calendar, recordings and scheduling */}
                     {activeTab === 'Live Classes' && (
-                        <div className="animate-in fade-in duration-300">
+                        <div>
                             <LiveClassCalendar batches={batches} />
                         </div>
                     )}
 
                     {/* User Directory Tab */}
                     {activeTab === 'User Directory' && (
-                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+                        <div className="space-y-5">
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <p className="text-sm text-gray-500 dark:text-slate-400">Students and batches in your Microsoft Teams classes are imported and approved as Premium automatically.</p>
+                                <p className="max-w-2xl text-sm text-muted-ink">Students and batches in your Microsoft Teams classes are imported and approved as Premium automatically.</p>
                                 {teamsSyncButton}
                             </div>
                             <TeamsSyncSummary report={teamsReport} />
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                                <SummaryTile title="Total Students" value={stats.userDirectory?.totalStudents} icon={Users} color="text-indigo-600" bg="bg-indigo-50" />
-                                <SummaryTile title="Active Subscriptions" value={stats.userDirectory?.activeEnrolled} icon={CheckCircle2} color="text-emerald-600" bg="bg-emerald-50" detail="Enrolled in batches" />
-                                <SummaryTile title="Suspended" value={stats.userDirectory?.suspended} icon={AlertCircle} color="text-red-600" bg="bg-red-50" />
+                            <dl className={`${figuresPanel} sm:grid-cols-3`}>
+                                <SummaryTile title="Total Students" value={stats.userDirectory?.totalStudents} />
+                                <SummaryTile title="Active Subscriptions" value={stats.userDirectory?.activeEnrolled} detail="Enrolled in batches" />
+                                <SummaryTile title="Suspended" value={stats.userDirectory?.suspended} />
+                            </dl>
+                            <div className="relative max-w-md">
+                                <label htmlFor="user-directory-search" className="sr-only">Search users</label>
+                                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-ink" aria-hidden="true" />
+                                <input
+                                    id="user-directory-search"
+                                    type="search"
+                                    placeholder="Search by name, email or mobile..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className="app-field pl-10"
+                                />
                             </div>
                             <div className="min-w-0">
                                 <UserDirectoryTable
@@ -632,38 +584,38 @@ export default function AdminDashboardClient({
 
                     {/* Test Engine Tab */}
                     {activeTab === 'Test & Exam Engine' && (
-                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                                <SummaryTile title="Total Exams Created" value={stats.testEngine?.total} icon={LayoutDashboard} color="text-indigo-600" bg="bg-indigo-50" />
-                                <SummaryTile title="Live & Published" value={stats.testEngine?.published} icon={CheckCircle2} color="text-emerald-600" bg="bg-emerald-50" />
-                            </div>
+                        <div className="space-y-6">
+                            <dl className={`${figuresPanel} sm:grid-cols-2`}>
+                                <SummaryTile title="Total Exams Created" value={stats.testEngine?.total} />
+                                <SummaryTile title="Live & Published" value={stats.testEngine?.published} />
+                            </dl>
                             <TestEngineCreator />
                         </div>
                     )}
-                    
+
                     {/* CRM & Features Tabs */}
-                    {activeTab === 'Lead CRM' && <div className="animate-in fade-in duration-500"><LeadCRM leads={leads} /></div>}
+                    {activeTab === 'Lead CRM' && <div><LeadCRM leads={leads} /></div>}
                     {activeTab === 'Reports & Export' && (
-                        <div className="animate-in fade-in duration-500 space-y-10">
+                        <div className="space-y-10">
                             <ReportsExport stats={stats} users={users} leads={leads} payments={payments} />
                             <AdminReportingPanel />
                         </div>
                     )}
                     {activeTab === 'Approvals' && <ApprovalsTab />}
                     {activeTab === 'System Features' && (
-                        <div className="animate-in fade-in duration-500">
+                        <div>
                             <SystemFeatures coupons={coupons} banners={banners} notifications={notifications} />
                         </div>
                     )}
 
-                    {/* Fee Management Tab */}
+                    {/* Question analytics */}
                     {activeTab === 'Question Bank' && (
-                        <div className="animate-in fade-in duration-500 bg-white p-6 rounded-2xl border border-gray-200">
+                        <div className="rounded-3xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
                             <QuestionBankStats onStatsChange={handleQuestionStatsChange} />
                         </div>
                     )}
                     {activeTab === 'Fee Management' && (
-                        <div className="space-y-12 animate-in fade-in duration-500">
+                        <div className="space-y-12">
                             <FeeStructureGenerator />
                             <FeeManagement payments={payments} />
                         </div>
@@ -673,96 +625,104 @@ export default function AdminDashboardClient({
 
             {/* Drawer: Create Batch */}
             {isCreateBatchOpen && (
-                <>
-                    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] animate-in fade-in" onClick={() => setIsCreateBatchOpen(false)} />
-                    <div className="fixed top-0 right-0 bottom-0 w-full max-w-md bg-white z-[70] shadow-2xl border-l border-gray-100 animate-in slide-in-from-right duration-300 flex flex-col">
-                        <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-labelledby="create-batch-title">
+                    <button type="button" aria-label="Close" className="absolute inset-0 bg-slate-900/50" onClick={() => setIsCreateBatchOpen(false)} />
+                    <div className="absolute bottom-0 right-0 top-0 flex w-full max-w-md flex-col border-l border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+                        <div className="flex items-center justify-between gap-4 border-b border-border-subtle px-6 py-5">
                             <div>
-                                <h3 className="text-xl font-bold text-gray-900 tracking-tight">Create New Batch</h3>
-                                <p className="text-[10px] font-black text-indigo-600 uppercase tracking-widest mt-1">Institutional Operations</p>
+                                <h3 id="create-batch-title" className="font-display text-xl font-semibold text-foreground">Create New Batch</h3>
+                                <p className="mt-0.5 text-sm text-muted-ink">Institutional Operations</p>
                             </div>
-                            <button onClick={() => setIsCreateBatchOpen(false)} className="w-10 h-10 bg-white border border-gray-200 rounded-xl flex items-center justify-center text-gray-400 hover:text-gray-900 transition-all hover:border-gray-300">
-                                <XCircle className="w-5 h-5" />
+                            <button
+                                type="button"
+                                onClick={() => setIsCreateBatchOpen(false)}
+                                aria-label="Close"
+                                className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted-ink transition-[background-color,color] duration-[var(--dur-micro)] hover:bg-surface-muted hover:text-foreground active:bg-border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                            >
+                                <XCircle className="h-5 w-5" aria-hidden="true" />
                             </button>
                         </div>
-                        
-                        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                            <div className="space-y-4">
+
+                        <div className="flex-1 space-y-5 overflow-y-auto p-6">
+                            <div className="space-y-1.5">
+                                <label htmlFor="batch-name" className="text-sm font-bold text-foreground">Batch Name</label>
+                                <input
+                                    id="batch-name"
+                                    type="text"
+                                    placeholder="e.g., Target JEE 2026 Morning"
+                                    value={newBatch.name}
+                                    onChange={e => setNewBatch({ ...newBatch, name: e.target.value })}
+                                    className="app-field"
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <label htmlFor="batch-code" className="text-sm font-bold text-foreground">Unique Batch Code</label>
+                                <input
+                                    id="batch-code"
+                                    type="text"
+                                    placeholder="e.g., JEE26M"
+                                    value={newBatch.code}
+                                    onChange={e => setNewBatch({ ...newBatch, code: e.target.value.toUpperCase() })}
+                                    className="app-field"
+                                />
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Batch Name</label>
-                                    <input 
-                                        type="text" 
-                                        placeholder="e.g., Target JEE 2026 Morning" 
-                                        value={newBatch.name} 
-                                        onChange={e => setNewBatch({ ...newBatch, name: e.target.value })}
-                                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-medium transition" 
-                                    />
-                                </div>
-                                <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Unique Batch Code</label>
-                                    <input 
-                                        type="text" 
-                                        placeholder="e.g., JEE26M" 
-                                        value={newBatch.code} 
-                                        onChange={e => setNewBatch({ ...newBatch, code: e.target.value.toUpperCase() })}
-                                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-medium transition uppercase" 
-                                    />
-                                </div>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div className="space-y-1.5">
-                                        <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Class / Segment</label>
-                                        <select 
-                                            value={newBatch.class} 
-                                            onChange={e => setNewBatch({ ...newBatch, class: e.target.value })}
-                                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-medium transition"
-                                        >
-                                            <option>Class 12</option>
-                                            <option>Class 11</option>
-                                            <option>Repeaters</option>
-                                            <option>NDA Entrance</option>
-                                        </select>
-                                    </div>
-                                    <div className="space-y-1.5">
-                                        <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Start Date</label>
-                                        <input 
-                                            type="date" 
-                                            value={newBatch.startDate} 
-                                            onChange={e => setNewBatch({ ...newBatch, startDate: e.target.value })}
-                                            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-medium transition" 
-                                        />
-                                    </div>
-                                </div>
-                                <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Assigned Teacher</label>
-                                    <select 
-                                        value={newBatch.teacherId} 
-                                        onChange={e => setNewBatch({ ...newBatch, teacherId: e.target.value })}
-                                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-medium transition"
+                                    <label htmlFor="batch-class" className="text-sm font-bold text-foreground">Class / Segment</label>
+                                    <select
+                                        id="batch-class"
+                                        value={newBatch.class}
+                                        onChange={e => setNewBatch({ ...newBatch, class: e.target.value })}
+                                        className="app-field"
                                     >
-                                        <option value="">Select a Teacher</option>
-                                        {users.filter(u => u.role === 'TEACHER').map(teacher => (
-                                            <option key={teacher.id} value={teacher.id}>{teacher.firstName} {teacher.lastName}</option>
-                                        ))}
+                                        <option>Class 12</option>
+                                        <option>Class 11</option>
+                                        <option>Repeaters</option>
+                                        <option>NDA Entrance</option>
                                     </select>
                                 </div>
+                                <div className="space-y-1.5">
+                                    <label htmlFor="batch-start" className="text-sm font-bold text-foreground">Start Date</label>
+                                    <input
+                                        id="batch-start"
+                                        type="date"
+                                        value={newBatch.startDate}
+                                        onChange={e => setNewBatch({ ...newBatch, startDate: e.target.value })}
+                                        className="app-field"
+                                    />
+                                </div>
+                            </div>
+                            <div className="space-y-1.5">
+                                <label htmlFor="batch-teacher" className="text-sm font-bold text-foreground">Assigned Teacher</label>
+                                <select
+                                    id="batch-teacher"
+                                    value={newBatch.teacherId}
+                                    onChange={e => setNewBatch({ ...newBatch, teacherId: e.target.value })}
+                                    className="app-field"
+                                >
+                                    <option value="">Select a Teacher</option>
+                                    {users.filter(u => u.role === 'TEACHER').map(teacher => (
+                                        <option key={teacher.id} value={teacher.id}>{teacher.firstName} {teacher.lastName}</option>
+                                    ))}
+                                </select>
                             </div>
 
-                            <div className="bg-amber-50 border border-amber-100 rounded-2xl p-4 flex gap-3">
-                                <AlertCircle className="w-5 h-5 text-amber-500 shrink-0" />
-                                <p className="text-[11px] font-medium text-amber-800 leading-relaxed">
-                                    Batch codes are used by students to request enrollment. Make sure the code is easy to remember yet unique to this session.
-                                </p>
-                            </div>
+                            <p className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                                Batch codes are used by students to request enrollment. Make sure the code is easy to remember yet unique to this session.
+                            </p>
                         </div>
 
-                        <div className="p-6 border-t border-gray-100 bg-gray-50 flex gap-3">
-                            <button 
+                        <div className="flex gap-3 border-t border-border-subtle p-6">
+                            <button
+                                type="button"
                                 onClick={() => setIsCreateBatchOpen(false)}
-                                className="flex-1 px-6 py-3 bg-white border border-gray-200 rounded-xl font-bold text-gray-600 hover:bg-gray-100 transition shadow-sm"
+                                className="app-secondary flex-1"
                             >
                                 Cancel
                             </button>
-                            <button 
+                            <button
+                                type="button"
                                 onClick={async () => {
                                     if (!newBatch.name || !newBatch.code || !newBatch.teacherId) {
                                         toast.error("Please fill in all required fields");
@@ -788,15 +748,14 @@ export default function AdminDashboardClient({
                                         toast.error("An error occurred");
                                     }
                                 }}
-                                className="flex-1 px-6 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-100"
+                                className="app-primary flex-1"
                             >
                                 Launch Batch
                             </button>
                         </div>
                     </div>
-                </>
+                </div>
             )}
         </div>
     );
 }
-

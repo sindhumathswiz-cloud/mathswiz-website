@@ -1,0 +1,18 @@
+/* Hallmark · redesign: full · shape: app screen · theme: Hum (locked in design.md) · scope: app · student fee receipt */
+/* The PDF fee receipt is drawn by html2canvas, which cannot parse the app's oklch colours, so the receipt keeps
+   fixed light-mode hex values. They live here as named tokens instead of inline literals in the markup. */
+:root {
+  --receipt-paper: #ffffff;
+  --receipt-ink: #111827;
+  --receipt-ink-2: #1f2937;
+  --receipt-muted: #6b7280;
+  --receipt-faint: #9ca3af;
+  --receipt-rule: #e5e7eb;
+  --receipt-rule-soft: #f3f4f6;
+  --receipt-panel: #f9fafb;
+  --receipt-accent: #f59e0b;
+  --receipt-amount: #d97706;
+  --receipt-batch: #4f46e5;
+  --receipt-paid: #10b981;
+  --receipt-black: #000000;
+}

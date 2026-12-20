@@ -5,10 +5,10 @@ import ResponsiveSidebar from '@/components/ResponsiveSidebar';
 export default function TeacherLayout({ children }: { children: React.ReactNode }) {
     return (
         // One screen high: the menu beside the page from tablet width up, folded into a top bar on a phone.
-        <div className="h-screen bg-slate-50 dark:bg-background flex flex-col md:flex-row">
+        <div className="h-screen bg-background flex flex-col md:flex-row">
             <ResponsiveSidebar>
                 {/* The menu reads the URL's tab, which a statically built page only has in the browser. */}
-                <Suspense fallback={<div className="w-72 h-screen border-r border-slate-200 dark:border-white/10 shrink-0 bg-white dark:bg-surface" />}>
+                <Suspense fallback={<div className="w-72 h-screen border-r border-border-subtle shrink-0 bg-surface" />}>
                     <TeacherSidebar />
                 </Suspense>
             </ResponsiveSidebar>

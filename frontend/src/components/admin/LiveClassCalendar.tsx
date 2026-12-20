@@ -177,7 +177,7 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
         return (
             <div className="grid grid-cols-7 gap-px bg-gray-100 border border-gray-200 rounded-3xl overflow-hidden shadow-inner dark:bg-white/5 dark:border-white/10">
                 {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
-                    <div key={d} className="bg-gray-50 py-3 text-center text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500 dark:bg-surface-muted">{d}</div>
+                    <div key={d} className="bg-gray-50 py-3 text-center text-xs font-black text-gray-400 dark:text-slate-500 dark:bg-surface-muted">{d}</div>
                 ))}
                 {calendarDays.map((day, idx) => {
                     if (!day) return <div key={`empty-${idx}`} className="bg-white/50 h-32 md:h-44 dark:bg-surface" />;
@@ -194,7 +194,7 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
                                 setIsEditMode(false);
                                 setIsScheduleModalOpen(true);
                             }}
-                            className={`bg-white dark:bg-surface h-32 md:h-44 p-3 transition-all hover:bg-gray-50 dark:hover:bg-white/5 cursor-pointer group relative ${isToday ? 'bg-indigo-50/10 dark:bg-brand/10' : ''}`}
+                            className={`bg-white dark:bg-surface h-32 md:h-44 p-3 transition hover:bg-gray-50 dark:hover:bg-white/5 cursor-pointer group relative ${isToday ? 'bg-indigo-50/10 dark:bg-brand/10' : ''}`}
                         >
                             <span className={`text-sm font-black ${isToday ? 'text-indigo-600 dark:text-brand' : 'text-gray-400 dark:text-slate-500'}`}>{day}</span>
                             <div className="mt-2 space-y-1">
@@ -210,8 +210,8 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
                                                 e.stopPropagation();
                                                 setSelectedClass(c);
                                             }}
-                                            className={`text-[9px] font-bold px-1.5 py-1 rounded truncate flex items-center gap-1 transition-transform hover:scale-105 shadow-sm active:scale-95 ${
-                                                isLive ? 'bg-green-600 text-white animate-pulse' :
+                                            className={`text-xs font-bold px-1.5 py-1 rounded truncate flex items-center gap-1 transition-transform hover:scale-105 shadow-sm active:scale-95 motion-reduce:transition-none ${
+                                                isLive ? 'bg-green-600 text-white animate-pulse motion-reduce:animate-none' :
                                                 isStartingSoon ? 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20' :
                                                 isPast ? 'bg-gray-100 text-gray-500 opacity-70 dark:bg-white/5 dark:text-slate-500' :
                                                 'bg-indigo-50 text-indigo-700 border border-indigo-100 dark:bg-brand/10 dark:text-brand dark:border-brand/20'
@@ -245,7 +245,7 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
                     <button
                         type="button"
                         onClick={() => signIn('azure-ad', { callbackUrl: window.location.href })}
-                        className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                        className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 active:opacity-80"
                     >
                         Connect Microsoft Teams
                     </button>
@@ -264,16 +264,16 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
                     <div className="flex bg-gray-100 p-1.5 rounded-2xl dark:bg-white/5">
                         <button 
                             onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1))}
-                            className="p-2 hover:bg-white rounded-xl transition shadow-sm text-gray-600 dark:text-slate-400 hover:dark:bg-surface"
+                            className="p-2 hover:bg-white rounded-xl transition shadow-sm text-gray-600 dark:text-slate-400 hover:dark:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                         >
                             <ChevronLeft className="w-5 h-5" />
                         </button>
-                        <div className="px-6 py-2 text-sm font-black text-gray-900 min-w-[180px] text-center uppercase tracking-tighter dark:text-white">
+                        <div className="px-6 py-2 text-sm font-black text-gray-900 min-w-[180px] text-center tracking-tighter dark:text-white">
                             {currentDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
                         </div>
                         <button 
                             onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1))}
-                            className="p-2 hover:bg-white rounded-xl transition shadow-sm text-gray-600 dark:text-slate-400 hover:dark:bg-surface"
+                            className="p-2 hover:bg-white rounded-xl transition shadow-sm text-gray-600 dark:text-slate-400 hover:dark:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                         >
                             <ChevronRight className="w-5 h-5" />
                         </button>
@@ -281,9 +281,9 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
                     <button 
                         onClick={handleSync}
                         disabled={isSyncing}
-                        className="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-indigo-50 text-indigo-700 px-6 py-3 rounded-2xl font-black hover:bg-indigo-100 transition disabled:opacity-50 text-sm dark:text-brand dark:bg-brand/10 hover:dark:bg-brand/15"
+                        className="flex-1 lg:flex-none flex items-center justify-center gap-2 bg-indigo-50 text-indigo-700 px-6 py-3 rounded-2xl font-black hover:bg-indigo-100 transition disabled:opacity-50 text-sm dark:text-brand dark:bg-brand/10 hover:dark:bg-brand/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                     >
-                        <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
+                        <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin motion-reduce:animate-none' : ''}`} />
                         {isSyncing ? 'Discovering...' : 'Sync & Discover Recordings'}
                     </button>
                 </div>
@@ -292,7 +292,7 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
             {isLoading ? (
                 <div className="bg-white rounded-[2.5rem] border border-gray-100 p-20 flex flex-col items-center justify-center gap-5 shadow-sm min-h-[600px] dark:bg-surface dark:border-white/10">
                     <div className="relative">
-                        <div className="w-20 h-20 border-4 border-indigo-50 border-t-indigo-600 rounded-full animate-spin" />
+                        <div className="w-20 h-20 border-4 border-indigo-50 border-t-indigo-600 rounded-full animate-spin motion-reduce:animate-none" />
                         <Video className="w-8 h-8 text-indigo-600 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 dark:text-brand" />
                     </div>
                     <div className="text-center">
@@ -314,19 +314,16 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
                             initial={{ opacity: 0, scale: 0.9, y: 20 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                            className="bg-white rounded-[2.5rem] w-full max-w-lg shadow-[0_32px_64px_-12px_rgba(0,0,0,0.2)] border border-gray-100 overflow-hidden dark:bg-surface dark:border-white/10"
+                            className="bg-white rounded-[2.5rem] w-full max-w-lg shadow-[var(--shadow-card)] border border-gray-100 overflow-hidden dark:bg-surface dark:border-white/10"
                         >
                             <div className="p-8 pb-0 flex justify-between items-start">
                                 <div className="space-y-1">
-                                    <div className="text-[10px] font-black text-indigo-600 uppercase tracking-[0.2em] bg-indigo-50 w-fit px-3 py-1 rounded-full dark:text-brand dark:bg-brand/10">
-                                        Session Details
-                                    </div>
                                     <h3 className="font-display text-3xl font-black text-gray-900 leading-tight dark:text-white">{selectedClass.title}</h3>
                                     <p className="text-gray-500 font-bold flex items-center gap-2 dark:text-slate-400">
                                         <Users className="w-4 h-4" /> {selectedClass.batch?.name || "Unassigned Batch"}
                                     </p>
                                 </div>
-                                <button onClick={() => setSelectedClass(null)} className="p-3 bg-gray-50 text-gray-400 hover:text-gray-900 rounded-2xl transition dark:text-slate-500 dark:bg-surface-muted hover:dark:text-white">
+                                <button onClick={() => setSelectedClass(null)} className="p-3 bg-gray-50 text-gray-400 hover:text-gray-900 rounded-2xl transition dark:text-slate-500 dark:bg-surface-muted hover:dark:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                     <X className="w-6 h-6" />
                                 </button>
                             </div>
@@ -335,12 +332,12 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="bg-gray-50 p-6 rounded-[2rem] dark:bg-surface-muted">
                                         <Clock className="w-6 h-6 text-indigo-600 mb-3 dark:text-brand" />
-                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Start Time</p>
+                                        <p className="text-xs font-black text-gray-400 dark:text-slate-500">Start Time</p>
                                         <p className="text-lg font-black text-gray-900 dark:text-white">{formatTime(selectedClass.startTime)}</p>
                                     </div>
                                     <div className="bg-gray-50 p-6 rounded-[2rem] dark:bg-surface-muted">
                                         <Calendar className="w-6 h-6 text-indigo-600 mb-3 dark:text-brand" />
-                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">End Time</p>
+                                        <p className="text-xs font-black text-gray-400 dark:text-slate-500">End Time</p>
                                         <p className="text-lg font-black text-gray-900 dark:text-white">{formatTime(selectedClass.endTime)}</p>
                                     </div>
                                 </div>
@@ -349,9 +346,9 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
                                     {new Date() <= new Date(selectedClass.endTime) && (
                                         <a 
                                             href={selectedClass.meetingUrl} target="_blank" rel="noopener noreferrer"
-                                            className="flex items-center justify-center gap-3 py-5 bg-green-600 hover:bg-green-700 text-white font-black rounded-[2rem] shadow-xl shadow-green-100 transition-all text-lg group"
+                                            className="flex items-center justify-center gap-3 py-5 bg-green-600 hover:bg-green-700 text-white font-black rounded-[2rem] shadow-xl transition text-lg group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                         >
-                                            <Video className="w-6 h-6 group-hover:scale-110 transition" />
+                                            <Video className="w-6 h-6 group-hover:scale-110 transition motion-reduce:transition-none" />
                                             {new Date() >= new Date(selectedClass.startTime) ? "Join Meeting Now" : "Start Meeting Environment"}
                                         </a>
                                     )}
@@ -359,7 +356,7 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
                                     {selectedClass.recordingUrl && (
                                         <a 
                                             href={selectedClass.recordingUrl} target="_blank" rel="noopener noreferrer"
-                                            className="flex items-center justify-center gap-3 py-5 bg-purple-600 hover:bg-purple-700 text-white font-black rounded-[2rem] shadow-xl shadow-purple-100 transition-all text-lg"
+                                            className="flex items-center justify-center gap-3 py-5 bg-purple-600 hover:bg-purple-700 text-white font-black rounded-[2rem] shadow-xl transition text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                         >
                                             <Play className="w-6 h-6" />
                                             Watch Session Recording
@@ -369,17 +366,17 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
                                     <div className="flex gap-3">
                                         <button 
                                             onClick={() => openEditModal(selectedClass)}
-                                            className="flex-1 flex items-center justify-center gap-2 py-4 bg-indigo-50 text-indigo-700 font-black rounded-[1.5rem] hover:bg-indigo-100 transition-colors dark:text-brand dark:bg-brand/10 hover:dark:bg-brand/15"
+                                            className="flex-1 flex items-center justify-center gap-2 py-4 bg-indigo-50 text-indigo-700 font-black rounded-[1.5rem] hover:bg-indigo-100 transition-colors dark:text-brand dark:bg-brand/10 hover:dark:bg-brand/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                         >
                                             <Settings className="w-5 h-5" />
                                             Edit Details
                                         </button>
                                         <button 
                                             disabled={isDeleting}
-                                            className="px-6 py-4 bg-rose-50 text-rose-600 font-black rounded-[1.5rem] hover:bg-rose-100 transition-all disabled:opacity-50 dark:text-rose-400 dark:bg-rose-500/10 hover:dark:bg-rose-500/10"
+                                            className="px-6 py-4 bg-rose-50 text-rose-600 font-black rounded-[1.5rem] hover:bg-rose-100 transition disabled:opacity-50 dark:text-rose-400 dark:bg-rose-500/10 hover:dark:bg-rose-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                             onClick={() => handleDelete(selectedClass.id)}
                                         >
-                                            {isDeleting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Trash2 className="w-5 h-5" />}
+                                            {isDeleting ? <Loader2 className="w-5 h-5 animate-spin motion-reduce:animate-none" /> : <Trash2 className="w-5 h-5" />}
                                         </button>
                                     </div>
                                 </div>
@@ -403,7 +400,7 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
                             <div className="bg-indigo-50 p-3 rounded-2xl dark:bg-brand/10">
                                 {isEditMode ? <Settings className="w-6 h-6 text-indigo-600 dark:text-brand" /> : <Plus className="w-6 h-6 text-indigo-600 dark:text-brand" />}
                             </div>
-                            <button onClick={() => setIsScheduleModalOpen(false)} className="p-2 text-gray-400 hover:text-rose-500 transition-colors dark:text-slate-500">
+                            <button onClick={() => setIsScheduleModalOpen(false)} className="p-2 text-gray-400 hover:text-rose-500 transition-colors dark:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                 <X className="w-6 h-6" />
                             </button>
                         </div>
@@ -415,13 +412,13 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
 
                         <form onSubmit={handleScheduleSubmit} className="space-y-6">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 dark:text-slate-500">Assigned Batch</label>
+                                <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Assigned Batch</label>
                                 <select 
                                     required 
                                     disabled={isEditMode}
                                     value={scheduleForm.batchId} 
                                     onChange={e => setScheduleForm({ ...scheduleForm, batchId: e.target.value })} 
-                                    className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent focus:border-indigo-600 rounded-[1.5rem] outline-none font-bold transition-all appearance-none disabled:opacity-50 dark:bg-surface-muted"
+                                    className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent focus:border-indigo-600 rounded-[1.5rem] outline-none font-bold transition appearance-none disabled:opacity-50 dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                 >
                                     <option value="" disabled>Choose a batch...</option>
                                     {batches.map(b => (
@@ -431,41 +428,41 @@ export const LiveClassCalendar = ({ teacherId = '', batches = [] }: { teacherId?
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 dark:text-slate-500">Class Topic / Subject</label>
+                                <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Class Topic / Subject</label>
                                 <input 
                                     required type="text" 
                                     value={scheduleForm.title} 
                                     onChange={e => setScheduleForm({ ...scheduleForm, title: e.target.value })} 
-                                    className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent focus:border-indigo-600 rounded-[1.5rem] outline-none font-bold transition-all dark:bg-surface-muted" 
+                                    className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent focus:border-indigo-600 rounded-[1.5rem] outline-none font-bold transition dark:bg-surface-muted" 
                                     placeholder="e.g. Calculus Integration Introduction" 
                                 />
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 dark:text-slate-500">Starts At</label>
+                                    <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Starts At</label>
                                     <input 
                                         required type="time" 
                                         value={scheduleForm.startTimeStr} 
                                         onChange={e => setScheduleForm({ ...scheduleForm, startTimeStr: e.target.value })} 
-                                        className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent focus:border-indigo-600 rounded-[1.5rem] outline-none font-bold transition-all dark:bg-surface-muted" 
+                                        className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent focus:border-indigo-600 rounded-[1.5rem] outline-none font-bold transition dark:bg-surface-muted" 
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1 dark:text-slate-500">Ends At</label>
+                                    <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Ends At</label>
                                     <input 
                                         required type="time" 
                                         value={scheduleForm.endTimeStr} 
                                         onChange={e => setScheduleForm({ ...scheduleForm, endTimeStr: e.target.value })} 
-                                        className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent focus:border-indigo-600 rounded-[1.5rem] outline-none font-bold transition-all dark:bg-surface-muted" 
+                                        className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent focus:border-indigo-600 rounded-[1.5rem] outline-none font-bold transition dark:bg-surface-muted" 
                                     />
                                 </div>
                             </div>
 
                             <div className="pt-4 flex gap-3">
-                                <button type="button" onClick={() => setIsScheduleModalOpen(false)} className="flex-1 py-4 text-sm text-gray-400 font-black hover:text-gray-900 transition-colors dark:text-slate-500 hover:dark:text-white">Cancel</button>
-                                <button type="submit" disabled={isScheduling} className="flex-[2] flex items-center justify-center gap-3 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-[1.5rem] shadow-xl shadow-indigo-200 transition-all disabled:opacity-50">
-                                    {isScheduling ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
+                                <button type="button" onClick={() => setIsScheduleModalOpen(false)} className="flex-1 py-4 text-sm text-gray-400 font-black hover:text-gray-900 transition-colors dark:text-slate-500 hover:dark:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Cancel</button>
+                                <button type="submit" disabled={isScheduling} className="flex-[2] flex items-center justify-center gap-3 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-[1.5rem] shadow-xl transition disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+                                    {isScheduling ? <Loader2 className="w-5 h-5 animate-spin motion-reduce:animate-none" /> : <CheckCircle2 className="w-5 h-5" />}
                                     {isEditMode ? 'Save Changes' : 'Finalize Class'}
                                 </button>
                             </div>

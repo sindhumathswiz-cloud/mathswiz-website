@@ -1,3 +1,5 @@
+/* Hallmark · shape: app screens · genre: playful · theme: Hum (locked in design.md) · scope: app · the signed-in app shell and shared dashboard pieces: warm paper, ink, one yellow primary, one blue for links and focus · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V3 · weakest: E, most screens still carry their old Tailwind names and take Hum through the remapped scales until each is recomposed */
 @import "tailwindcss";
 
 /* Tailwind v4's default dark strategy is prefers-color-scheme; next-themes
@@ -5,31 +7,66 @@
    respond to the in-app toggle instead of only the OS preference. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* The app's system is Hum, the same as the public site (see design.md at the repo root): warm paper, ink, one
+   yellow for the primary action, one blue for links, selection and focus. The student, teacher, parent and admin
+   screens are written in Tailwind's slate/gray/indigo names, so those scales are redrawn below in Hum's colours:
+   every screen takes the system from here, and a screen redesign then swaps the names for the role tokens. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --surface: #ffffff;
-  --surface-muted: #f8fafc;
-  --border-subtle: #e2e8f0;
-  --brand: #4f46e5;
-  --brand-deep: #312e81;
-  --brand-violet: #7c3aed;
-  --accent-warm: #f59e0b;
+  /* The dark palette, declared here as tokens; :root.dark points the role tokens at them. */
+  --dark-background: oklch(17% 0.012 255);
+  --dark-foreground: oklch(95% 0.012 95);
+  --dark-surface: oklch(21.5% 0.013 255);
+  --dark-surface-muted: oklch(25% 0.014 255);
+  --dark-border-subtle: oklch(32% 0.014 255);
+  --dark-brand: oklch(74% 0.12 250);
+  --dark-brand-deep: oklch(84% 0.08 250);
+  --dark-brand-violet: oklch(74% 0.12 250);
+  --dark-accent-warm: oklch(87% 0.175 96);
+  --dark-primary: oklch(87% 0.175 96);
+  --dark-primary-edge: oklch(64% 0.14 92);
+  --dark-primary-ink: oklch(20% 0.014 255);
+  --dark-muted-ink: oklch(74% 0.012 95);
+  --dark-focus: oklch(74% 0.12 250);
+  --dark-shadow-card: 0 1px 2px oklch(0% 0 0 / 0.3), 0 12px 28px -14px oklch(0% 0 0 / 0.5);
+  --print-paper: oklch(99.5% 0.005 95); /* the printed sheet: plain paper white, print only */
+  --background: oklch(97% 0.012 95);
+  --foreground: oklch(20% 0.014 255);
+  --surface: oklch(98.8% 0.007 95);
+  --surface-muted: oklch(94.5% 0.018 95);
+  --border-subtle: oklch(87% 0.016 95);
+  --brand: oklch(50% 0.17 250);
+  --brand-deep: oklch(37% 0.13 250);
+  --brand-violet: oklch(50% 0.17 250);
+  --accent-warm: oklch(87% 0.175 96);
+  --primary: oklch(87% 0.175 96);
+  --primary-edge: oklch(72% 0.16 92);
+  --primary-ink: oklch(20% 0.014 255);
+  --muted-ink: oklch(45% 0.014 255);
+  --focus: oklch(50% 0.17 250);
   --radius-card: 1.5rem;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px rgb(15 23 42 / 0.05);
+  --radius-control: 0.875rem;
+  --shadow-card: 0 1px 2px oklch(20% 0.014 255 / 0.06), 0 12px 28px -14px oklch(20% 0.014 255 / 0.22);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root.dark {
-  --background: #0a0a0f;
-  --foreground: #ededed;
-  --surface: #14121f;
-  --surface-muted: #1b1830;
-  --border-subtle: #2c2747;
-  --brand: #8b7fff;
-  --brand-deep: #c4b8ff;
-  --brand-violet: #a78bfa;
-  --accent-warm: #fbbf24;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.35);
+  --background: var(--dark-background);
+  --foreground: var(--dark-foreground);
+  --surface: var(--dark-surface);
+  --surface-muted: var(--dark-surface-muted);
+  --border-subtle: var(--dark-border-subtle);
+  --brand: var(--dark-brand);
+  --brand-deep: var(--dark-brand-deep);
+  --brand-violet: var(--dark-brand-violet);
+  --accent-warm: var(--dark-accent-warm);
+  --primary: var(--dark-primary);
+  --primary-edge: var(--dark-primary-edge);
+  --primary-ink: var(--dark-primary-ink);
+  --muted-ink: var(--dark-muted-ink);
+  --focus: var(--dark-focus);
+  --shadow-card: var(--dark-shadow-card);
 }
 
 @theme inline {
@@ -42,33 +79,99 @@
   --color-brand-deep: var(--brand-deep);
   --color-brand-violet: var(--brand-violet);
   --color-accent-warm: var(--accent-warm);
-  --font-sans: var(--font-geist-sans);
+  --color-primary: var(--primary);
+  --color-primary-edge: var(--primary-edge);
+  --color-primary-ink: var(--primary-ink);
+  --color-muted-ink: var(--muted-ink);
+  --color-focus: var(--focus);
+  --font-sans: var(--font-hm-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-sora);
-  --font-body: var(--font-plex-sans);
+  --font-display: var(--font-hm-display), ui-rounded, ui-sans-serif, sans-serif;
+  --font-body: var(--font-hm-body), ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Hum's neutrals and its blue, under the Tailwind names the screens already use. Slate and gray run from warm
+   paper to cool ink; indigo, violet, purple and blue are one blue, so no purple-to-blue gradient survives. */
+@theme {
+  --color-slate-50: oklch(97.5% 0.01 95);   --color-gray-50: oklch(97.5% 0.01 95);
+  --color-slate-100: oklch(95% 0.014 95);   --color-gray-100: oklch(95% 0.014 95);
+  --color-slate-200: oklch(90.5% 0.017 95); --color-gray-200: oklch(90.5% 0.017 95);
+  --color-slate-300: oklch(84% 0.017 92);   --color-gray-300: oklch(84% 0.017 92);
+  --color-slate-400: oklch(66% 0.014 255);  --color-gray-400: oklch(66% 0.014 255);
+  --color-slate-500: oklch(53% 0.014 255);  --color-gray-500: oklch(53% 0.014 255);
+  --color-slate-600: oklch(45% 0.014 255);  --color-gray-600: oklch(45% 0.014 255);
+  --color-slate-700: oklch(36% 0.014 255);  --color-gray-700: oklch(36% 0.014 255);
+  --color-slate-800: oklch(29% 0.014 255);  --color-gray-800: oklch(29% 0.014 255);
+  --color-slate-900: oklch(22% 0.014 255);  --color-gray-900: oklch(22% 0.014 255);
+  --color-slate-950: oklch(17% 0.014 255);  --color-gray-950: oklch(17% 0.014 255);
+
+  --color-indigo-50: oklch(97% 0.015 250);  --color-indigo-100: oklch(93.5% 0.035 250); --color-indigo-200: oklch(88% 0.06 250);
+  --color-indigo-300: oklch(80% 0.1 250);   --color-indigo-400: oklch(68% 0.14 250);    --color-indigo-500: oklch(58% 0.165 250);
+  --color-indigo-600: oklch(50% 0.17 250);  --color-indigo-700: oklch(43% 0.155 250);   --color-indigo-800: oklch(37% 0.13 250);
+  --color-indigo-900: oklch(31% 0.1 250);   --color-indigo-950: oklch(24% 0.07 250);
+  --color-violet-50: oklch(97% 0.015 250);  --color-violet-100: oklch(93.5% 0.035 250); --color-violet-200: oklch(88% 0.06 250);
+  --color-violet-300: oklch(80% 0.1 250);   --color-violet-400: oklch(68% 0.14 250);    --color-violet-500: oklch(58% 0.165 250);
+  --color-violet-600: oklch(50% 0.17 250);  --color-violet-700: oklch(43% 0.155 250);   --color-violet-800: oklch(37% 0.13 250);
+  --color-violet-900: oklch(31% 0.1 250);   --color-violet-950: oklch(24% 0.07 250);
+  --color-purple-50: oklch(97% 0.015 250);  --color-purple-100: oklch(93.5% 0.035 250); --color-purple-200: oklch(88% 0.06 250);
+  --color-purple-300: oklch(80% 0.1 250);   --color-purple-400: oklch(68% 0.14 250);    --color-purple-500: oklch(58% 0.165 250);
+  --color-purple-600: oklch(50% 0.17 250);  --color-purple-700: oklch(43% 0.155 250);   --color-purple-800: oklch(37% 0.13 250);
+  --color-purple-900: oklch(31% 0.1 250);   --color-purple-950: oklch(24% 0.07 250);
+  --color-blue-50: oklch(97% 0.015 250);    --color-blue-100: oklch(93.5% 0.035 250);   --color-blue-200: oklch(88% 0.06 250);
+  --color-blue-300: oklch(80% 0.1 250);     --color-blue-400: oklch(68% 0.14 250);      --color-blue-500: oklch(58% 0.165 250);
+  --color-blue-600: oklch(50% 0.17 250);    --color-blue-700: oklch(43% 0.155 250);     --color-blue-800: oklch(37% 0.13 250);
+  --color-blue-900: oklch(31% 0.1 250);     --color-blue-950: oklch(24% 0.07 250);
+
+  /* Three weights in running use: Nunito 500 and 700, and 800 wherever a screen asks for black or extra-bold. */
+  --font-weight-extrabold: 800;
+  --font-weight-black: 800;
+}
+
+html, body { overflow-x: clip; }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-hm-body), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  caret-color: var(--brand);
+  -webkit-font-smoothing: antialiased;
+}
+html { scrollbar-color: var(--muted-ink) var(--background); }
+::selection { background: color-mix(in oklab, var(--primary) 45%, transparent); color: var(--primary-ink); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+h1, h2 { font-family: var(--font-hm-display), ui-rounded, ui-sans-serif, sans-serif; font-weight: 600; font-synthesis: none; letter-spacing: -0.02em; overflow-wrap: break-word; min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 @layer components {
   .today-shell { @apply mb-8 space-y-5; }
-  .today-hero { @apply relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-950 via-indigo-800 to-violet-700 p-7 shadow-xl shadow-indigo-950/10 sm:p-9; }
-  .today-hero-orb { @apply absolute -right-16 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl; }
-  .today-metrics { @apply grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4; }
-  .today-card { @apply rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md; }
+  /* The day's summary: a sheet of ink with paper-coloured type, flat, no glow. */
+  .today-hero { @apply relative overflow-hidden rounded-3xl bg-slate-900 p-7 text-[var(--background)] shadow-[var(--shadow-card)] sm:p-9 dark:bg-surface-muted dark:text-foreground; }
+  .today-hero-orb { @apply hidden; }
+  /* The figures: one panel, the cells divided by hairlines (the gap shows the border colour). */
+  .today-metrics { @apply grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-border-subtle bg-border-subtle sm:grid-cols-2 xl:grid-cols-4; }
+  .today-card { @apply bg-surface px-5 py-4; }
   .today-icon { @apply inline-flex h-10 w-10 items-center justify-center rounded-xl; }
-  .today-panel { @apply rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-surface p-5 shadow-sm sm:p-6; }
-  .today-kicker { @apply text-xs font-black uppercase tracking-[0.16em] text-indigo-600 dark:text-brand; }
-  .today-title { @apply mt-1 text-xl font-black tracking-tight text-slate-950 dark:text-white; }
-  .today-action { @apply flex w-full items-center justify-between rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-surface px-4 py-3 text-left text-sm font-bold text-slate-800 dark:text-slate-100 transition hover:border-indigo-200 dark:hover:border-brand/40 hover:bg-indigo-50 dark:hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500; }
-  .dashboard-tabs { @apply flex w-full gap-2 overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-surface p-2 shadow-sm; scrollbar-width: thin; }
-  .dashboard-tab { @apply min-h-11 whitespace-nowrap rounded-xl border border-transparent px-4 py-2.5 text-sm font-bold text-slate-600 dark:text-slate-300 transition hover:bg-slate-100 dark:hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500; }
-  .dashboard-tab-active { @apply bg-gradient-to-r from-indigo-700 to-violet-600 dark:from-brand dark:to-brand-violet text-white shadow-sm hover:brightness-105; }
-  .dashboard-empty { @apply rounded-3xl border-2 border-dashed border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-surface-muted p-10 text-center text-sm text-slate-500 dark:text-slate-400; }
+  .today-panel { @apply rounded-3xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6; }
+  /* A label, not an eyebrow: sentence case, untracked, a step smaller than the title under it. */
+  .today-kicker { @apply text-sm font-bold text-muted-ink; }
+  .today-title { @apply mt-1 font-display text-xl font-semibold tracking-tight text-foreground; }
+  .today-action { @apply flex min-h-12 w-full items-center justify-between gap-3 border-t border-border-subtle px-1 py-3 text-left text-sm font-bold text-foreground transition-[background-color,color] duration-[var(--dur-micro)] first:border-t-0 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-border-subtle; }
+  /* A priority is a row; attention and success are a 3px marker on its left edge, not a tinted box. */
+  .today-row { @apply border-t border-border-subtle py-3 pl-4 first:border-t-0 [box-shadow:inset_3px_0_0_var(--border-subtle)]; }
+  .today-row--attention { @apply [box-shadow:inset_3px_0_0_var(--primary-edge)]; }
+  .today-row--success { @apply [box-shadow:inset_3px_0_0_var(--brand)]; }
+  .dashboard-tabs { @apply flex w-full gap-2 overflow-x-auto rounded-2xl border border-border-subtle bg-surface p-2 shadow-[var(--shadow-card)]; scrollbar-width: thin; }
+  .dashboard-tab { @apply min-h-11 whitespace-nowrap rounded-xl border border-transparent px-4 py-2.5 text-sm font-bold text-muted-ink transition-[background-color,color] duration-[var(--dur-micro)] hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus; }
+  /* The current tab is an ink pill, as the public nav marks the current page. */
+  .dashboard-tab-active { @apply bg-foreground text-background hover:bg-foreground hover:text-background; }
+  .dashboard-empty { @apply rounded-3xl border-2 border-dashed border-border-subtle bg-surface-muted p-10 text-center text-sm text-muted-ink; }
+  /* The one filled action on a screen: yellow card stock with an edge, as on the public site. */
+  .app-primary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-primary px-5 text-sm font-bold text-primary-ink shadow-[0_3px_0_0_var(--primary-edge)] transition-[translate,box-shadow] duration-[var(--dur-micro)] hover:-translate-y-px hover:shadow-[0_4px_0_0_var(--primary-edge)] active:translate-y-0.5 active:shadow-[0_1px_0_0_var(--primary-edge)] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus; }
+  .app-secondary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-border-subtle bg-surface px-5 text-sm font-bold text-foreground transition-[background-color,border-color] duration-[var(--dur-micro)] hover:bg-surface-muted active:bg-border-subtle disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus; }
+  .app-field { @apply block min-h-11 w-full rounded-[var(--radius-control)] border border-slate-400 bg-surface px-3.5 text-base text-foreground placeholder:text-slate-500 transition-[border-color,box-shadow] duration-[var(--dur-micro)] hover:border-slate-500 focus:border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/30 aria-[invalid=true]:border-red-600 disabled:opacity-60; }
 }
 
 @media print {
@@ -98,7 +201,7 @@ body {
     html, body {
         height: 100vh !important;
         overflow: hidden !important;
-        background: white !important;
+        background: var(--print-paper) !important;
     }
 
     /* Force precise colors for logos and marks */

@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Bookmark, Loader2, Plus, X } from 'lucide-react';
+import { Bookmark, Loader2, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { readJsonResponse } from '@/lib/http-json';
+import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
 
 type ListRow = { id: string; name: string; description: string | null; updatedAt: string; _count: { items: number } };
 
@@ -48,75 +49,82 @@ export default function BookmarksClient() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 dark:bg-background p-6 md:p-10">
-      <div className="mx-auto max-w-4xl">
-        <Link href="/student/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-indigo-700 dark:text-brand">
-          <ArrowLeft className="h-4 w-4" />Student dashboard
-        </Link>
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Bookmark className="h-9 w-9 text-indigo-600 dark:text-brand" />
-            <div>
-              <h1 className="font-display text-3xl font-black text-slate-900 dark:text-white">Bookmarks</h1>
-              <p className="text-slate-600 dark:text-slate-400">Personal revision lists you've saved questions into.</p>
-            </div>
-          </div>
+    <Screen width="max-w-4xl">
+      <ScreenHeader
+        title="Bookmarks"
+        description="Personal revision lists you've saved questions into."
+        back={{ href: '/student/dashboard', label: 'Student dashboard' }}
+        actions={
           <button
             type="button"
             onClick={() => setShowForm((s) => !s)}
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet px-5 py-3 text-sm font-black text-white shadow-lg shadow-indigo-200 dark:shadow-none hover:opacity-90 transition-colors"
+            aria-expanded={showForm}
+            aria-controls="new-bookmark-list"
+            className="app-primary"
           >
-            <Plus className="h-4 w-4" />New list
+            <Plus className="h-4 w-4" aria-hidden="true" />New list
           </button>
-        </div>
+        }
+      />
 
         {showForm && (
-          <div className="mb-6 flex items-center gap-3 rounded-2xl border dark:border-white/10 bg-white dark:bg-surface p-4">
+          <form
+            id="new-bookmark-list"
+            onSubmit={(e) => { e.preventDefault(); createList(); }}
+            className={`${PANEL} mb-6 flex flex-wrap items-center gap-3 p-4`}
+          >
+            <label htmlFor="bookmark-list-name" className="sr-only">List name</label>
             <input
+              id="bookmark-list-name"
               autoFocus
               value={name}
               onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') createList(); }}
               placeholder="e.g. Weak spots before Unit Test 3"
-              className="flex-1 rounded-xl border border-slate-200 dark:border-white/10 dark:bg-white/5 px-4 py-2 text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-400 dark:focus:border-brand"
+              className="app-field min-w-0 flex-1"
             />
             <button
-              type="button"
-              onClick={createList}
+              type="submit"
               disabled={creating || !name.trim()}
-              className="rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet px-4 py-2 text-xs font-black text-white disabled:opacity-40"
+              className="app-secondary"
             >
-              {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Create'}
+              {creating ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-label="Creating" /> : 'Create'}
             </button>
-            <button type="button" onClick={() => setShowForm(false)} className="text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300">
-              <X className="h-4 w-4" />
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+              aria-label="Close new list form"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-ink transition-colors duration-[var(--dur-micro)] hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-border-subtle"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
-          </div>
+          </form>
         )}
 
         {loading ? (
-          <Loader2 className="mx-auto my-20 h-8 w-8 animate-spin text-indigo-600 dark:text-brand" />
+          <RowsSkeleton rows={3} label="Loading bookmark lists" />
         ) : lists.length === 0 ? (
-          <div className="rounded-3xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-16 text-center font-bold text-slate-600 dark:text-slate-400">
-            No bookmark lists yet — save a question from Practice Arena, or create a list above.
-          </div>
+          <EmptyState
+            icon={Bookmark}
+            title="No bookmark lists yet"
+            detail="Save a question from Practice Arena, or create a list with New list."
+          />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid gap-4 sm:grid-cols-2">
             {lists.map((list) => (
-              <Link
-                key={list.id}
-                data-testid={`bookmark-list-${list.id}`}
-                href={`/student/bookmarks/${list.id}`}
-                className="rounded-2xl border dark:border-white/10 bg-white dark:bg-surface p-5 hover:border-indigo-300 dark:hover:border-brand/40 hover:shadow-md transition-all"
-              >
-                <p className="mb-1 text-lg font-black text-slate-900 dark:text-white">{list.name}</p>
-                {list.description && <p className="mb-2 text-sm text-slate-500 dark:text-slate-400">{list.description}</p>}
-                <p className="text-xs font-black uppercase tracking-wide text-indigo-600 dark:text-brand">{list._count.items} question{list._count.items === 1 ? '' : 's'}</p>
-              </Link>
+              <li key={list.id}>
+                <Link
+                  data-testid={`bookmark-list-${list.id}`}
+                  href={`/student/bookmarks/${list.id}`}
+                  className={`${PANEL} flex h-full flex-col p-5 transition-[border-color,background-color] duration-[var(--dur-micro)] hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-surface-muted`}
+                >
+                  <span className="text-lg font-bold text-foreground">{list.name}</span>
+                  {list.description && <span className="mt-1 text-sm text-muted-ink">{list.description}</span>}
+                  <span className="mt-2 text-sm font-bold text-muted-ink">{list._count.items} question{list._count.items === 1 ? '' : 's'}</span>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
-    </main>
+    </Screen>
   );
 }

@@ -126,7 +126,7 @@ export default function PageImageImport({ bookTitle, onPdfReady, onClose }: { bo
   };
 
   const cropField = (side: keyof ImportOptions['crop'], label: string) => (
-    <label className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+    <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
       {label}
       <input
         type="number" min={0} max={45} step={1} value={Math.round(options.crop[side] * 100)} disabled={busy}
@@ -145,7 +145,7 @@ export default function PageImageImport({ bookTitle, onPdfReady, onClose }: { bo
             <h2 id="page-import-title" className="font-display text-xl font-black text-slate-900 dark:text-white">Import page images</h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">For a book you hold the rights to, captured as screenshots, scans or photos of its pages. They become one PDF, which is then uploaded and extracted like any other book.</p>
           </div>
-          <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 disabled:opacity-40"><X className="h-5 w-5" /></button>
+          <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><X className="h-5 w-5" /></button>
         </header>
 
         <div className="grid min-h-0 flex-1 gap-6 overflow-y-auto p-5 md:grid-cols-[1fr_auto]">
@@ -164,12 +164,12 @@ export default function PageImageImport({ bookTitle, onPdfReady, onClose }: { bo
 
             {files.length > 0 && (
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200" data-testid="import-summary">
-                {describePlan(files.length, clean)} <span className="font-medium text-slate-500">· in file-name order, {files[0].name} … {files[files.length - 1].name}</span>
+                {describePlan(files.length, clean)}<span className="font-medium text-slate-500">, in file-name order, {files[0].name} … {files[files.length - 1].name}</span>
               </p>
             )}
 
             <fieldset className="space-y-3" disabled={busy}>
-              <legend className="text-[11px] font-black uppercase tracking-widest text-slate-400">Cut away (percent of each edge)</legend>
+              <legend className="text-xs font-black text-slate-400">Cut away (percent of each edge)</legend>
               <div className="grid grid-cols-4 gap-2">{cropField('top', 'Top')}{cropField('bottom', 'Bottom')}{cropField('left', 'Left')}{cropField('right', 'Right')}</div>
               <p className="text-xs text-slate-500">Use this to remove the browser toolbar, the reader&apos;s header and any side panels. The shaded area in the preview is what will be cut.</p>
               <label className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-200">
@@ -177,7 +177,7 @@ export default function PageImageImport({ bookTitle, onPdfReady, onClose }: { bo
                 Split each image into two pages (it shows an open book)
               </label>
               {options.split === 'halves' && (
-                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                <label className="block text-xs font-bold text-slate-600 dark:text-slate-300">
                   Where the pages meet: {Math.round(clean.splitAt * 100)}% across
                   <input type="range" min={30} max={70} value={Math.round(options.splitAt * 100)} onChange={(e) => setOptions((o) => ({ ...o, splitAt: Number(e.target.value) / 100 }))} className="mt-1 block w-full" />
                 </label>
@@ -192,7 +192,7 @@ export default function PageImageImport({ bookTitle, onPdfReady, onClose }: { bo
             {files.length > 0 && firstSize ? (
               <>
                 <canvas ref={preview} className="w-full rounded-xl border border-slate-200 shadow-sm dark:border-white/10" aria-label="Preview of the first image with the cut and split lines" />
-                <p className="mt-1 text-[11px] text-slate-400">First image. Outlined = kept pages.</p>
+                <p className="mt-1 text-xs text-slate-400">First image. Outlined = kept pages.</p>
               </>
             ) : <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-slate-300 text-sm text-slate-400">The first image appears here</div>}
           </div>
@@ -200,9 +200,9 @@ export default function PageImageImport({ bookTitle, onPdfReady, onClose }: { bo
 
         <footer className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 p-5 dark:border-white/10">
           {progress && <p className="mr-auto text-sm font-bold text-slate-600 dark:text-slate-300" role="status">Preparing pages… {progress.done} of {progress.total}</p>}
-          <button type="button" onClick={onClose} disabled={busy} className="rounded-xl border-2 border-slate-200 px-5 py-2.5 text-sm font-black text-slate-600 disabled:opacity-50 dark:border-white/10 dark:text-slate-300">Cancel</button>
-          <button type="button" onClick={() => void build()} disabled={busy || blocked || files.length === 0} data-testid="build-pdf" className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-black text-white disabled:opacity-50">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Build PDF and upload
+          <button type="button" onClick={onClose} disabled={busy} className="rounded-xl border-2 border-slate-200 px-5 py-2.5 text-sm font-black text-slate-600 disabled:opacity-50 dark:border-white/10 dark:text-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Cancel</button>
+          <button type="button" onClick={() => void build()} disabled={busy || blocked || files.length === 0} data-testid="build-pdf" className="app-primary">
+            {busy ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : null} Build PDF and upload
           </button>
         </footer>
       </div>

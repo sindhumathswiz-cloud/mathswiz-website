@@ -358,7 +358,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
     return (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="h-24 bg-gray-100 rounded-xl animate-pulse dark:bg-white/5" />
+          <div key={i} className="h-24 bg-gray-100 rounded-xl animate-pulse dark:bg-white/5 motion-reduce:animate-none" />
         ))}
       </div>
     );
@@ -409,7 +409,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           {drillLevel !== 'overview' && (
-            <button onClick={handleBack} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors hover:dark:bg-white/5">
+            <button onClick={handleBack} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors hover:dark:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
               <ArrowLeft className="w-4 h-4 text-gray-600 dark:text-slate-400" />
             </button>
           )}
@@ -430,9 +430,9 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
         <button
           onClick={handleRefresh}
           disabled={refreshing}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors disabled:opacity-50 dark:text-brand dark:bg-brand/10 hover:dark:bg-brand/15"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors disabled:opacity-50 dark:text-brand dark:bg-brand/10 hover:dark:bg-brand/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin motion-reduce:animate-none' : ''}`} />
           Refresh
         </button>
       </div>
@@ -450,7 +450,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
               className="w-full pl-10 pr-4 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
             {searchQuery && (
-              <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2">
+              <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                 <X className="w-4 h-4 text-gray-400 dark:text-slate-500" />
               </button>
             )}
@@ -479,7 +479,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                   setDrillLevel('questions');
                   fetchQuestions(card.filter);
                 }}
-              className={`${card.bg} ${card.border} border rounded-xl p-4 text-left hover:shadow-md transition-shadow`}
+              className={`${card.bg} ${card.border} border rounded-xl p-4 text-left hover:shadow-md transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
             >
               <div className="flex items-center gap-2 mb-2">
                 <card.icon className={`w-4 h-4 ${card.color}`} />
@@ -495,7 +495,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
       {(drillLevel === 'overview' || drillLevel === 'category') && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {breakdowns.map(bd => (
-            <div key={bd.title} className="bg-white rounded-xl border p-4 dark:bg-surface">
+            <div key={bd.title} className="bg-white rounded-xl border p-4 dark:bg-surface border-border-subtle">
               <h3 className="font-display text-sm font-bold text-gray-700 mb-3 flex items-center gap-2 dark:text-slate-300">
                 <bd.icon className={`w-4 h-4 ${bd.iconColor}`} /> {bd.title}
               </h3>
@@ -509,7 +509,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                       setDrillLevel('questions');
                       fetchQuestions({ [bd.filter]: key, status: 'APPROVED' });
                     }}
-                    className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 transition-colors text-left hover:dark:bg-surface-muted"
+                    className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 transition-colors text-left hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                   >
                     <span className="text-sm text-gray-600 truncate mr-2 dark:text-slate-400">
                       {bd.filter === 'difficulty' ? (
@@ -539,20 +539,20 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
           {questionsLoading ? (
             <div className="grid grid-cols-1 gap-3">
               {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="h-20 bg-gray-100 rounded-xl animate-pulse dark:bg-white/5" />
+                <div key={i} className="h-20 bg-gray-100 rounded-xl animate-pulse dark:bg-white/5 motion-reduce:animate-none" />
               ))}
             </div>
           ) : filteredQuestions.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-xl border dark:bg-surface">
+            <div className="text-center py-12 bg-white rounded-xl border dark:bg-surface border-border-subtle">
               <BookOpen className="w-8 h-8 text-gray-300 mx-auto mb-2" />
               <p className="text-sm text-gray-500 dark:text-slate-400">No questions found</p>
             </div>
           ) : (
             filteredQuestions.map(q => (
-              <div key={q.id} className="bg-white rounded-xl border hover:shadow-md transition-shadow dark:bg-surface">
+              <div key={q.id} className="bg-white rounded-xl border hover:shadow-md transition-shadow dark:bg-surface border-border-subtle">
                 {editingQuestionId === q.id ? (
                   <div className="p-6 space-y-6">
-                    <div className="flex justify-between items-center border-b pb-4">
+                    <div className="flex justify-between items-center border-b pb-4 border-border-subtle">
                       <div className="flex items-center gap-4">
                         <h4 className="font-display font-bold text-gray-900 text-lg dark:text-white">Edit Question</h4>
                         <label className="flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg cursor-pointer select-none border border-emerald-200 dark:text-emerald-400 dark:bg-emerald-500/10 dark:border-emerald-500/20">
@@ -566,10 +566,10 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                         </label>
                       </div>
                       <div className="flex gap-2">
-                        <button onClick={handleSaveEdit} className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2 shadow shadow-indigo-100 dark:shadow-none">
+                        <button onClick={handleSaveEdit} className="app-primary min-h-10">
                           <Save className="w-4 h-4" /> Save Changes
                         </button>
-                        <button onClick={() => setEditingQuestionId(null)} className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-bold text-sm transition dark:bg-white/5 dark:text-slate-300">
+                        <button onClick={() => setEditingQuestionId(null)} className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-bold text-sm transition dark:bg-white/5 dark:text-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                           Cancel
                         </button>
                       </div>
@@ -577,11 +577,11 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
 
                     <div className="space-y-4">
                       <div>
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 dark:text-slate-500">Problem Statement (LaTeX)</label>
+                        <label className="text-xs font-black text-gray-400 block mb-2 dark:text-slate-500">Problem Statement (LaTeX)</label>
                         <textarea 
                           value={editForm.content}
                           onChange={e => setEditForm({...editForm, content: e.target.value})}
-                          className="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:border-white/10 dark:bg-surface-muted"
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition dark:border-white/10 dark:bg-surface-muted"
                           rows={6}
                         />
                       </div>
@@ -599,7 +599,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                                   onChange={() => setEditForm({...editForm, correctAnswer: letter})}
                                   className="w-3 h-3 accent-emerald-500 cursor-pointer"
                                 />
-                                <label className={`text-[10px] font-black uppercase tracking-widest ${isCorrect ? 'text-emerald-500' : 'text-indigo-400'}`}>Option {letter}</label>
+                                <label className={`text-xs font-black ${isCorrect ? 'text-emerald-500' : 'text-indigo-400'}`}>Option {letter}</label>
                               </div>
                               <textarea 
                                 value={opt}
@@ -608,7 +608,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                                   newOpts[idx] = e.target.value;
                                   setEditForm({...editForm, options: newOpts});
                                 }}
-                                className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:border-white/10 dark:bg-surface-muted"
+                                className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition dark:border-white/10 dark:bg-surface-muted"
                                 rows={2}
                               />
                             </div>
@@ -617,10 +617,10 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                       </div>
 
                       <div>
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 dark:text-slate-500">Academic Tags</label>
+                        <label className="text-xs font-black text-gray-400 block mb-2 dark:text-slate-500">Academic Tags</label>
                         <div className="flex flex-wrap gap-2 p-3 bg-gray-50 border border-gray-200 rounded-xl min-h-[46px] dark:border-white/10 dark:bg-surface-muted">
                           {editForm.tags.map((tag: string, tidx: number) => (
-                            <span key={tidx} className="bg-indigo-600 text-white px-2 py-1 rounded-lg text-xs font-bold flex items-center gap-1 group">
+                            <span key={tidx} className="border border-border-subtle bg-surface-muted text-foreground px-2 py-1 rounded-lg text-xs font-bold flex items-center gap-1 group">
                               {tag}
                               <X 
                                 className="w-3 h-3 cursor-pointer hover:text-red-300 transition-colors" 
@@ -651,8 +651,8 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
 
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 dark:text-slate-500">Type</label>
-                          <select value={editForm.type} onChange={e => setEditForm({...editForm, type: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:border-white/10 dark:bg-surface-muted">
+                          <label className="text-xs font-black text-gray-400 block mb-2 dark:text-slate-500">Type</label>
+                          <select value={editForm.type} onChange={e => setEditForm({...editForm, type: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition dark:border-white/10 dark:bg-surface-muted">
                             <option value="SINGLE_CHOICE">Single Choice</option>
                             <option value="MULTIPLE_CHOICE">Multiple Choice</option>
                             <option value="INTEGER">Integer</option>
@@ -667,30 +667,30 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                           </select>
                         </div>
                         <div>
-                          <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 dark:text-slate-500">Difficulty</label>
-                          <select value={editForm.difficulty} onChange={e => setEditForm({...editForm, difficulty: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:border-white/10 dark:bg-surface-muted">
+                          <label className="text-xs font-black text-gray-400 block mb-2 dark:text-slate-500">Difficulty</label>
+                          <select value={editForm.difficulty} onChange={e => setEditForm({...editForm, difficulty: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition dark:border-white/10 dark:bg-surface-muted">
                             <option value="EASY">Easy</option>
                             <option value="MEDIUM">Medium</option>
                             <option value="HARD">Hard</option>
                           </select>
                         </div>
                         <div>
-                          <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 dark:text-slate-500">Subject</label>
-                          <input type="text" value={editForm.subject} onChange={e => setEditForm({...editForm, subject: e.target.value})} placeholder="e.g. Mathematics" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:border-white/10 dark:bg-surface-muted"/>
+                          <label className="text-xs font-black text-gray-400 block mb-2 dark:text-slate-500">Subject</label>
+                          <input type="text" value={editForm.subject} onChange={e => setEditForm({...editForm, subject: e.target.value})} placeholder="e.g. Mathematics" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition dark:border-white/10 dark:bg-surface-muted"/>
                         </div>
                         <div>
-                          <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 dark:text-slate-500">Class</label>
-                          <input type="text" value={editForm.classLevel} onChange={e => setEditForm({...editForm, classLevel: e.target.value})} placeholder="e.g. Class 12" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:border-white/10 dark:bg-surface-muted"/>
+                          <label className="text-xs font-black text-gray-400 block mb-2 dark:text-slate-500">Class</label>
+                          <input type="text" value={editForm.classLevel} onChange={e => setEditForm({...editForm, classLevel: e.target.value})} placeholder="e.g. Class 12" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition dark:border-white/10 dark:bg-surface-muted"/>
                         </div>
                         <div>
-                          <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 dark:text-slate-500">Exam Type</label>
-                          <input type="text" value={editForm.examType} onChange={e => setEditForm({...editForm, examType: e.target.value})} placeholder="e.g. JEE Main" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:border-white/10 dark:bg-surface-muted"/>
+                          <label className="text-xs font-black text-gray-400 block mb-2 dark:text-slate-500">Exam Type</label>
+                          <input type="text" value={editForm.examType} onChange={e => setEditForm({...editForm, examType: e.target.value})} placeholder="e.g. JEE Main" className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition dark:border-white/10 dark:bg-surface-muted"/>
                         </div>
                       </div>
 
                       <details className="bg-gray-50 border border-gray-200 rounded-xl group mt-4 dark:border-white/10 dark:bg-surface-muted">
-                        <summary className="cursor-pointer text-[10px] font-black text-indigo-600 uppercase tracking-widest p-3 hover:bg-gray-100 rounded-xl transition-all flex items-center gap-2 select-none dark:text-brand hover:dark:bg-white/5">
-                          <svg className={`w-3 h-3 transition-transform group-open:rotate-90`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                        <summary className="cursor-pointer text-xs font-black text-indigo-600 p-3 hover:bg-gray-100 rounded-xl transition flex items-center gap-2 select-none dark:text-brand hover:dark:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                          <svg aria-hidden="true" className={`w-3 h-3 transition-transform group-open:rotate-90`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
                           Taxonomy Tags (optional)
                         </summary>
                         <div className="p-3 border-t border-gray-200 dark:border-white/10">
@@ -699,11 +699,11 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                       </details>
 
                       <div>
-                        <label className="text-[10px] font-black text-blue-600 uppercase tracking-widest block mb-2 dark:text-blue-400">Solution / Explanation</label>
+                        <label className="text-xs font-black text-blue-600 block mb-2 dark:text-blue-400">Solution / Explanation</label>
                         <textarea 
                           value={editForm.explanation}
                           onChange={e => setEditForm({...editForm, explanation: e.target.value})}
-                          className="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition-all dark:border-white/10 dark:bg-surface-muted"
+                          className="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none transition dark:border-white/10 dark:bg-surface-muted"
                           rows={4}
                         />
                       </div>
@@ -722,20 +722,20 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                     <div className="flex-1 min-w-0">
                     <button
                       onClick={() => setExpandedQuestion(expandedQuestion === q.id ? null : q.id)}
-                      className="w-full p-4 text-left"
+                      className="w-full p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
-                            <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${typeColors[q.type] || 'bg-gray-100 text-gray-700'}`}>
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${typeColors[q.type] || 'bg-gray-100 text-gray-700'}`}>
                               {q.type.replace(/_/g, ' ')}
                             </span>
-                            <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${difficultyColors[q.difficulty] || 'bg-gray-100 text-gray-700'}`}>
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${difficultyColors[q.difficulty] || 'bg-gray-100 text-gray-700'}`}>
                               {q.difficulty}
                             </span>
-                            {q.class && <span className="text-[10px] text-gray-500 dark:text-slate-400">{q.class}</span>}
-                            {q.topic && <span className="text-[10px] text-gray-500 dark:text-slate-400">{q.topic}</span>}
-                            <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                            {q.class && <span className="text-xs text-gray-500 dark:text-slate-400">{q.class}</span>}
+                            {q.topic && <span className="text-xs text-gray-500 dark:text-slate-400">{q.topic}</span>}
+                            <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${
                               q.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' :
                               q.status === 'PENDING_REVIEW' ? 'bg-amber-100 text-amber-700' :
                               'bg-gray-100 text-gray-700'
@@ -743,12 +743,12 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                               {q.status.replace(/_/g, ' ')}
                             </span>
                             {(q.type === 'SINGLE_CHOICE' || q.type === 'MULTIPLE_CHOICE' || q.type === 'ASSERTION_REASONING') && !q.correctAnswer && (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-red-100 text-red-700 dark:text-red-400 dark:bg-red-500/10">
+                              <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-red-100 text-red-700 dark:text-red-400 dark:bg-red-500/10">
                                 No answer
                               </span>
                             )}
                             {q.duplicateOf && (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-orange-100 text-orange-700" title={`Duplicate of ${q.duplicateOf.status}: ${q.duplicateOf.content.substring(0, 80)}`}>
+                              <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-orange-100 text-orange-700" title={`Duplicate of ${q.duplicateOf.status}: ${q.duplicateOf.content.substring(0, 80)}`}>
                                 Duplicate
                               </span>
                             )}
@@ -759,7 +759,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                       </div>
                     </button>
                     {expandedQuestion === q.id && (
-                      <div className="px-4 pb-4 border-t pt-3 space-y-3">
+                      <div className="px-4 pb-4 border-t pt-3 space-y-3 border-border-subtle">
                         {q.options && q.options.length > 0 && (
                           <div>
                             <div className="grid grid-cols-2 gap-2">
@@ -791,7 +791,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                               })}
                             </div>
                             {!q.correctAnswer && (
-                              <p className="text-[10px] text-amber-500 mt-1 font-medium">Correct answer not set — edit to assign</p>
+                              <p className="text-xs text-amber-500 mt-1 font-medium">Correct answer not set: edit to assign</p>
                             )}
                           </div>
                         )}
@@ -812,12 +812,12 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                         {q.tags.length > 0 && (
                           <div className="flex gap-1 flex-wrap">
                             {q.tags.map(t => (
-                              <span key={t} className="px-2 py-0.5 text-[10px] rounded-full bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-slate-400">{t}</span>
+                              <span key={t} className="px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-slate-400">{t}</span>
                             ))}
                           </div>
                         )}
-                        <div className="flex flex-wrap items-center justify-between pt-2 border-t gap-2">
-                          <p className="text-[10px] text-gray-400 dark:text-slate-500">Added: {new Date(q.createdAt).toLocaleDateString()}</p>
+                        <div className="flex flex-wrap items-center justify-between pt-2 border-t gap-2 border-border-subtle">
+                          <p className="text-xs text-gray-400 dark:text-slate-500">Added: {new Date(q.createdAt).toLocaleDateString()}</p>
                           <div className="flex gap-2">
                             {(q.status === 'DRAFT' || q.status === 'PENDING_REVIEW') && (
                               <button
@@ -825,7 +825,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                                   e.stopPropagation();
                                   handleApproveQuestion(q.id);
                                 }}
-                                className="flex items-center gap-1 px-3 py-1 text-[10px] font-medium text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors dark:text-emerald-400 dark:bg-emerald-500/10 hover:dark:bg-emerald-500/10"
+                                className="flex items-center gap-1 px-3 py-1 text-xs font-medium text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors dark:text-emerald-400 dark:bg-emerald-500/10 hover:dark:bg-emerald-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                               >
                                 <CheckCircle className="w-3 h-3" /> Approve
                               </button>
@@ -835,7 +835,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                                 e.stopPropagation();
                                 startEditing(q);
                               }}
-                              className="flex items-center gap-1 px-3 py-1 text-[10px] font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors dark:text-brand dark:bg-brand/10 hover:dark:bg-brand/15"
+                              className="flex items-center gap-1 px-3 py-1 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors dark:text-brand dark:bg-brand/10 hover:dark:bg-brand/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                             >
                               <Edit3 className="w-3 h-3" /> Edit
                             </button>
@@ -844,7 +844,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                                 e.stopPropagation();
                                 handleDeleteQuestion(q.id);
                               }}
-                              className="flex items-center gap-1 px-3 py-1 text-[10px] font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors dark:text-red-400 dark:bg-red-500/10 hover:dark:bg-red-500/10"
+                              className="flex items-center gap-1 px-3 py-1 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors dark:text-red-400 dark:bg-red-500/10 hover:dark:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                             >
                               <Trash2 className="w-3 h-3" /> Delete
                             </button>
@@ -863,7 +863,7 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
 
       {/* Bulk tag action bar */}
       {selectedQuestionIds.length > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-2xl z-50 dark:bg-surface">
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-2xl z-50 dark:bg-surface border-border-subtle">
           <div className="p-4 flex items-center gap-4">
             <CheckSquare className="w-5 h-5 text-indigo-600 shrink-0 dark:text-brand" />
             <span className="text-sm font-bold text-gray-700 whitespace-nowrap dark:text-slate-300">{selectedQuestionIds.length} selected</span>
@@ -875,31 +875,31 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                 onChange={e => setBulkTagInput(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') applyBulkTags() }}
                 placeholder="Add tags (comma separated)..."
-                className="flex-1 px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="flex-1 px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none border-border-subtle"
               />
             </div>
-            <button onClick={applyBulkTags} className="px-4 py-2 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white text-sm font-bold rounded-lg transition shrink-0">
+            <button onClick={applyBulkTags} className="app-secondary shrink-0">
               Apply All
             </button>
             <button
               onClick={() => setBulkPanelExpanded(!bulkPanelExpanded)}
-              className="px-3 py-2 text-sm text-gray-500 font-bold hover:bg-gray-100 rounded-lg transition shrink-0 dark:text-slate-400 hover:dark:bg-white/5"
+              className="px-3 py-2 text-sm text-gray-500 font-bold hover:bg-gray-100 rounded-lg transition shrink-0 dark:text-slate-400 hover:dark:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
             >
               {bulkPanelExpanded ? 'Hide Fields' : 'More Fields'}
             </button>
-            <button onClick={clearSelectedQuestions} className="px-3 py-2 text-sm text-gray-500 font-bold hover:bg-gray-100 rounded-lg transition shrink-0 dark:text-slate-400 hover:dark:bg-white/5">
+            <button onClick={clearSelectedQuestions} className="px-3 py-2 text-sm text-gray-500 font-bold hover:bg-gray-100 rounded-lg transition shrink-0 dark:text-slate-400 hover:dark:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
               Clear
             </button>
-            <button onClick={handleBulkDelete} className="px-4 py-2 bg-red-600 text-white text-sm font-bold rounded-lg hover:bg-red-700 transition shrink-0">
+            <button onClick={handleBulkDelete} className="px-4 py-2 bg-red-600 text-white text-sm font-bold rounded-lg hover:bg-red-700 transition shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
               <Trash2 className="w-3.5 h-3.5 inline-block mr-1" />Delete Selected
             </button>
           </div>
           {bulkPanelExpanded && (
-            <div className="px-4 pb-4 border-t pt-3 grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div className="px-4 pb-4 border-t pt-3 grid grid-cols-2 md:grid-cols-5 gap-3 border-border-subtle">
               <div>
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1 dark:text-slate-500">Type</label>
+                <label className="text-xs font-black text-gray-400 block mb-1 dark:text-slate-500">Type</label>
                 <select value={bulkType} onChange={e => setBulkType(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none dark:border-white/10 dark:bg-surface-muted">
-                  <option value="">— No change —</option>
+                  <option value="">No change</option>
                   <option value="SINGLE_CHOICE">Single Choice</option>
                   <option value="MULTIPLE_CHOICE">Multiple Choice</option>
                   <option value="INTEGER">Integer</option>
@@ -914,24 +914,24 @@ export default function QuestionBankStats({ onStatsChange }: { onStatsChange?: (
                 </select>
               </div>
               <div>
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1 dark:text-slate-500">Difficulty</label>
+                <label className="text-xs font-black text-gray-400 block mb-1 dark:text-slate-500">Difficulty</label>
                 <select value={bulkDifficulty} onChange={e => setBulkDifficulty(e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none dark:border-white/10 dark:bg-surface-muted">
-                  <option value="">— No change —</option>
+                  <option value="">No change</option>
                   <option value="EASY">Easy</option>
                   <option value="MEDIUM">Medium</option>
                   <option value="HARD">Hard</option>
                 </select>
               </div>
               <div>
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1 dark:text-slate-500">Exam Type</label>
+                <label className="text-xs font-black text-gray-400 block mb-1 dark:text-slate-500">Exam Type</label>
                 <input type="text" value={bulkExamType} onChange={e => setBulkExamType(e.target.value)} placeholder="e.g. JEE Main" className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none dark:border-white/10 dark:bg-surface-muted" />
               </div>
               <div>
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1 dark:text-slate-500">Subject</label>
+                <label className="text-xs font-black text-gray-400 block mb-1 dark:text-slate-500">Subject</label>
                 <input type="text" value={bulkSubject} onChange={e => setBulkSubject(e.target.value)} placeholder="e.g. Mathematics" className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none dark:border-white/10 dark:bg-surface-muted" />
               </div>
               <div>
-                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-1 dark:text-slate-500">Class</label>
+                <label className="text-xs font-black text-gray-400 block mb-1 dark:text-slate-500">Class</label>
                 <input type="text" value={bulkClass} onChange={e => setBulkClass(e.target.value)} placeholder="e.g. Class 12" className="w-full bg-gray-50 border border-gray-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none dark:border-white/10 dark:bg-surface-muted" />
               </div>
             </div>

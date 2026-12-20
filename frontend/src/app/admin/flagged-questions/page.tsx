@@ -43,7 +43,7 @@ const sourceOf = (q: QuestionFlagRow['question']) => [
     q.bookChapter ? `${q.bookChapter.chapterNumber ? `Ch ${q.bookChapter.chapterNumber} ` : ''}${q.bookChapter.name}` : null,
     q.sourcePageStart ? `p. ${q.sourcePageStart}` : null,
     q.printedNumber ? `Q ${q.printedNumber.replace(/^Q\.?\s*/i, '')}` : null,
-].filter(Boolean).join(' · ');
+].filter(Boolean).join(', ');
 
 // A flag an admin or a review check raised: resolving it saves the correction but leaves the question's status
 // alone (it still goes through approval), and there is no student to notify.
@@ -168,11 +168,11 @@ export default function FlaggedQuestionsPage() {
     return (
         <div className="p-6 space-y-6 max-w-5xl mx-auto">
             <div>
-                <h1 className="font-display text-3xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
+                <h1 className="font-display text-3xl font-semibold text-foreground flex items-center gap-3">
                     <AlertTriangle className="w-7 h-7 text-amber-500" />
                     Flagged Questions
                 </h1>
-                <p className="text-slate-500 mt-1 dark:text-slate-400">Questions students reported as incorrect, and questions a review flagged for fixing — correct them or reject the flag.</p>
+                <p className="text-slate-500 mt-1 dark:text-slate-400">Questions students reported as incorrect, and questions a review flagged for fixing. Correct them or reject the flag.</p>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -183,9 +183,9 @@ export default function FlaggedQuestionsPage() {
                         onClick={() => { setFilter(f); setPage(1); }}
                         className={`px-4 py-2 rounded-lg font-medium text-sm transition-colors ${
                             filter === f
-                                ? 'bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white'
-                                : 'bg-white dark:bg-surface dark:border-white/10 text-slate-700 dark:text-slate-300 border hover:bg-slate-50 dark:hover:bg-white/5'
-                        }`}
+                                ? 'bg-foreground text-background'
+                                : 'bg-white dark:bg-surface dark:border-white/10 text-slate-700 dark:text-slate-300 border hover:bg-slate-50 dark:hover:bg-white/5 border-border-subtle'
+                        } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                     >
                         {f.charAt(0) + f.slice(1).toLowerCase()} <span className="tabular-nums opacity-70">{f === 'ALL' ? allCount : statusCounts[f] ?? 0}</span>
                     </button>
@@ -216,7 +216,7 @@ export default function FlaggedQuestionsPage() {
                 >
                     <label className="block">
                         <span className={filterLabelCls}>Raised by</span>
-                        <select id="flags-raised-by" value={raisedBy} onChange={(e) => { setRaisedBy(e.target.value); setPage(1); }} className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-800 dark:border-white/10 dark:bg-surface dark:text-slate-200">
+                        <select id="flags-raised-by" value={raisedBy} onChange={(e) => { setRaisedBy(e.target.value); setPage(1); }} className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-sm text-slate-800 dark:border-white/10 dark:bg-surface dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                             <option value="">Anyone</option>
                             <option value="student">Students</option>
                             <option value="review">Admin reviews and checks</option>
@@ -225,23 +225,23 @@ export default function FlaggedQuestionsPage() {
                 </QuestionFilterPanel>
                 <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
                     <p data-testid="flags-count" className="font-bold text-slate-600 dark:text-slate-300">
-                        {loading ? <span className="inline-flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</span>
-                            : total === 0 ? 'No flags match' : `${((page - 1) * PAGE_SIZE + 1).toLocaleString('en-IN')}–${Math.min(page * PAGE_SIZE, total).toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')} flags`}
+                        {loading ? <span className="inline-flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> Loading…</span>
+                            : total === 0 ? 'No flags match' : `${((page - 1) * PAGE_SIZE + 1).toLocaleString('en-IN')} to ${Math.min(page * PAGE_SIZE, total).toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')} flags`}
                     </p>
                     <div className="flex items-center gap-2">
-                        <select id="flags-sort" aria-label="Order" value={filters.sort} onChange={(e) => updateFilters({ sort: e.target.value as Filters['sort'] })} className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 dark:border-white/10 dark:bg-surface dark:text-slate-200">
+                        <select id="flags-sort" aria-label="Order" value={filters.sort} onChange={(e) => updateFilters({ sort: e.target.value as Filters['sort'] })} className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 dark:border-white/10 dark:bg-surface dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                             <option value="newest">Newest flags first</option>
                             <option value="book">Book order</option>
                         </select>
                         <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((n) => n - 1)} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-bold disabled:opacity-40 dark:border-white/10 dark:bg-surface dark:text-slate-200">Previous</button>
                         <span className="font-bold tabular-nums text-slate-600 dark:text-slate-300">{page} / {pages}</span>
-                        <button type="button" disabled={page >= pages || loading} onClick={() => setPage((n) => n + 1)} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-bold disabled:opacity-40 dark:border-white/10 dark:bg-surface dark:text-slate-200">Next</button>
+                        <button type="button" disabled={page >= pages || loading} onClick={() => setPage((n) => n + 1)} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-bold disabled:opacity-40 dark:border-white/10 dark:bg-surface dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Next</button>
                     </div>
                 </div>
             </div>
 
             {flags.length === 0 && !loading ? (
-                <div className="bg-white p-12 rounded-xl border dark:border-white/10 text-center dark:bg-surface">
+                <div className="bg-white p-12 rounded-xl border dark:border-white/10 text-center dark:bg-surface border-border-subtle">
                     <CheckCircle2 className="w-16 h-16 text-emerald-300 mx-auto mb-4" />
                     <h3 className="font-display text-lg font-semibold text-slate-700 dark:text-slate-300">Nothing here</h3>
                     <p className="text-slate-500 mt-1 dark:text-slate-400">No {filter !== 'ALL' ? filter.toLowerCase() : ''} flagged questions match these filters.</p>
@@ -249,7 +249,7 @@ export default function FlaggedQuestionsPage() {
             ) : (
                 <div className="grid gap-4">
                     {flags.map((flag) => (
-                        <div key={flag.id} className="bg-white dark:bg-surface rounded-xl border dark:border-white/10 shadow-sm overflow-hidden">
+                        <div key={flag.id} className="bg-white dark:bg-surface rounded-xl border dark:border-white/10 shadow-sm overflow-hidden border-border-subtle">
                             <div className="p-6">
                                 <div className="flex items-start justify-between gap-4 mb-4">
                                     <div className="flex items-center gap-3 text-xs font-bold text-slate-500 dark:text-slate-400">
@@ -258,7 +258,7 @@ export default function FlaggedQuestionsPage() {
                                         {flag.question.topic && <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-brand/10 text-indigo-700 dark:text-brand">{flag.question.topic}</span>}
                                         {sourceOf(flag.question) && <span className="font-medium text-slate-400 dark:text-slate-500">{sourceOf(flag.question)}</span>}
                                     </div>
-                                    <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg shrink-0 ${
+                                    <span className={`text-xs font-black px-2.5 py-1 rounded-lg shrink-0 ${
                                         flag.status === 'PENDING' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400' :
                                         flag.status === 'CORRECTED' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400' :
                                         'bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-400'
@@ -268,7 +268,7 @@ export default function FlaggedQuestionsPage() {
                                 <div className="mb-3 text-sm font-bold text-slate-900 dark:text-white"><MathRenderer content={flag.question.content} /></div>
 
                                 <div className="mb-4 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/20 p-4">
-                                    <p className="text-[10px] font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest mb-1">{fromStudent(flag) ? "Student's reason" : 'Why it was flagged'}</p>
+                                    <p className="text-xs font-black text-rose-600 dark:text-rose-400 mb-1">{fromStudent(flag) ? "Student's reason" : 'Why it was flagged'}</p>
                                     <p className="text-sm text-rose-900 dark:text-rose-300 whitespace-pre-line">{flag.reason}</p>
                                 </div>
 
@@ -283,68 +283,68 @@ export default function FlaggedQuestionsPage() {
                                     <div className="flex items-center gap-2">
                                         <button
                                             onClick={() => openEditor(flag)}
-                                            className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors"
+                                            className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 border-border-subtle"
                                         >
                                             <Edit3 className="w-4 h-4" /> {expandedId === flag.id ? 'Close' : 'Review & Correct'}
                                         </button>
                                         <button
                                             onClick={() => resolve(flag, 'REJECTED')}
                                             disabled={processingId === flag.id}
-                                            className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border dark:border-white/10 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors disabled:opacity-50"
+                                            className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border dark:border-white/10 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 border-border-subtle"
                                         >
-                                            {processingId === flag.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />} Reject Flag
+                                            {processingId === flag.id ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <XCircle className="w-4 h-4" />} Reject Flag
                                         </button>
                                     </div>
                                 )}
                             </div>
 
                             {expandedId === flag.id && (
-                                <div className="border-t dark:border-white/10 bg-slate-50 dark:bg-white/[0.02] p-6 space-y-4">
+                                <div className="border-t dark:border-white/10 bg-slate-50 dark:bg-white/[0.02] p-6 space-y-4 border-border-subtle">
                                     <div>
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Question content</label>
+                                        <label className="text-xs font-black text-slate-400 block mb-2">Question content</label>
                                         <textarea
                                             value={editDraft.content}
                                             onChange={(e) => setEditDraft({ ...editDraft, content: e.target.value })}
                                             rows={3}
-                                            className="w-full bg-white dark:bg-surface border dark:border-white/10 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none"
+                                            className="w-full bg-white dark:bg-surface border dark:border-white/10 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none border-border-subtle"
                                         />
                                         <MathPreview text={editDraft.content} />
                                     </div>
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Correct answer</label>
+                                            <label className="text-xs font-black text-slate-400 block mb-2">Correct answer</label>
                                             <input
                                                 value={editDraft.correctAnswer}
                                                 onChange={(e) => setEditDraft({ ...editDraft, correctAnswer: e.target.value })}
-                                                className="w-full bg-white dark:bg-surface border dark:border-white/10 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none"
+                                                className="w-full bg-white dark:bg-surface border dark:border-white/10 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none border-border-subtle"
                                             />
                                         </div>
                                         <div>
-                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Resolution note{fromStudent(flag) ? ' (sent to student)' : ''}</label>
+                                            <label className="text-xs font-black text-slate-400 block mb-2">Resolution note{fromStudent(flag) ? ' (sent to student)' : ''}</label>
                                             <input
                                                 value={resolutionNote}
                                                 onChange={(e) => setResolutionNote(e.target.value)}
                                                 placeholder="What was fixed?"
-                                                className="w-full bg-white dark:bg-surface border dark:border-white/10 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                                                className="w-full bg-white dark:bg-surface border dark:border-white/10 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 outline-none border-border-subtle"
                                             />
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Explanation</label>
+                                        <label className="text-xs font-black text-slate-400 block mb-2">Explanation</label>
                                         <textarea
                                             value={editDraft.explanation}
                                             onChange={(e) => setEditDraft({ ...editDraft, explanation: e.target.value })}
                                             rows={fromStudent(flag) ? 3 : 8}
-                                            className="w-full bg-white dark:bg-surface border dark:border-white/10 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none"
+                                            className="w-full bg-white dark:bg-surface border dark:border-white/10 rounded-xl p-3 text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none border-border-subtle"
                                         />
                                         <MathPreview text={editDraft.explanation} />
                                     </div>
                                     <button
                                         onClick={() => resolve(flag, 'CORRECTED')}
                                         disabled={processingId === flag.id}
-                                        className="flex items-center gap-2 px-6 py-3 rounded-xl font-black text-sm text-white bg-gradient-to-br from-emerald-600 to-emerald-700 hover:opacity-90 transition disabled:opacity-50"
+                                        className="flex items-center gap-2 px-6 py-3 rounded-xl font-black text-sm text-white bg-emerald-600 hover:opacity-90 transition disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                     >
-                                        {processingId === flag.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} {fromStudent(flag) ? 'Save Correction & Notify Student' : 'Save Correction'}
+                                        {processingId === flag.id ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <CheckCircle2 className="w-4 h-4" />} {fromStudent(flag) ? 'Save Correction & Notify Student' : 'Save Correction'}
                                     </button>
                                 </div>
                             )}
@@ -360,8 +360,8 @@ export default function FlaggedQuestionsPage() {
 function MathPreview({ text }: { text: string }) {
     if (!text.trim()) return null;
     return (
-        <div className="mt-2 rounded-xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-3">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Preview</p>
+        <div className="mt-2 rounded-xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-3 border-border-subtle">
+            <p className="text-xs font-black text-slate-400 mb-1">Preview</p>
             <div className="text-sm text-slate-800 dark:text-slate-200"><MathRenderer content={text} /></div>
         </div>
     );

@@ -5,7 +5,7 @@ import {
     LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, BarChart, Bar, Cell
 } from 'recharts';
-import { TrendingUp, Target, Clock, Zap, BookOpen, AlertCircle } from 'lucide-react';
+import { TrendingUp, Target, Clock, Zap, BookOpen } from 'lucide-react';
 
 interface PerformanceAnalyticsProps {
     attempts: any[];
@@ -49,94 +49,67 @@ export default function PerformanceAnalytics({ attempts }: PerformanceAnalyticsP
     const avgTimePerQuestion = attempts.reduce((acc, curr) => acc + (curr.timeSpent || 0), 0) / 
         (attempts.reduce((acc, curr) => acc + (curr.totalCorrect + curr.totalIncorrect), 0) || 1);
 
+    const PANEL = 'rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]';
+    const proficiency = attempts.length > 0
+        ? Math.round(attempts.reduce((acc, curr) => acc + (curr.totalScore / (curr.test?.totalMarks || 100)) * 100, 0) / attempts.length)
+        : 0;
+    const strikeRate = attempts.length > 0
+        ? Math.round((attempts.reduce((acc, curr) => acc + curr.totalCorrect, 0) /
+            (attempts.reduce((acc, curr) => acc + (curr.totalCorrect + curr.totalIncorrect), 0) || 1)) * 100)
+        : 0;
+
     return (
-        <div className="space-y-8">
-            {/* Top Insight Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-gradient-to-br from-indigo-500 to-indigo-700 dark:from-brand dark:to-brand-violet p-6 rounded-3xl text-white shadow-xl shadow-indigo-100 dark:shadow-none">
-                    <div className="flex items-center gap-3 mb-4">
-                        <div className="p-2 bg-white/20 rounded-xl">
-                            <TrendingUp size={20} />
-                        </div>
-                        <span className="font-bold text-sm uppercase tracking-wider">Overall Proficiency</span>
-                    </div>
-                    <div className="text-4xl font-black mb-2">
-                        {attempts.length > 0
-                            ? Math.round(attempts.reduce((acc, curr) => acc + (curr.totalScore / (curr.test?.totalMarks || 100)) * 100, 0) / attempts.length)
-                            : 0}%
-                    </div>
-                    <p className="text-indigo-100 text-xs font-medium">Based on your last {attempts.length} attempts</p>
+        <div className="space-y-6">
+            <dl className={`${PANEL} grid grid-cols-1 divide-y divide-border-subtle sm:grid-cols-3 sm:divide-x sm:divide-y-0`}>
+                <div className="px-5 py-4 sm:px-6">
+                    <dt className="flex items-center gap-2 text-sm font-bold text-muted-ink"><TrendingUp className="h-4 w-4" aria-hidden="true" />Overall Proficiency</dt>
+                    <dd className="mt-1 font-display text-4xl font-semibold text-foreground tabular-nums">{proficiency}%</dd>
+                    <dd className="text-sm text-muted-ink">Based on your last {attempts.length} attempts</dd>
                 </div>
-
-                <div className="bg-white dark:bg-surface p-6 rounded-3xl border border-slate-100 dark:border-white/10 shadow-sm">
-                    <div className="flex items-center gap-3 mb-4">
-                        <div className="p-2 bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400 rounded-xl">
-                            <Clock size={20} />
-                        </div>
-                        <span className="font-bold text-sm text-slate-500 dark:text-slate-400 uppercase tracking-wider">Avg Speed</span>
-                    </div>
-                    <div className="text-4xl font-black text-slate-900 dark:text-white mb-2">
-                        {Math.round(avgTimePerQuestion / 60)}m <span className="text-xl font-bold text-slate-400 dark:text-slate-500">{Math.round(avgTimePerQuestion % 60)}s</span>
-                    </div>
-                    <p className="text-slate-400 dark:text-slate-500 text-xs font-medium">Per question across all tests</p>
+                <div className="px-5 py-4 sm:px-6">
+                    <dt className="flex items-center gap-2 text-sm font-bold text-muted-ink"><Clock className="h-4 w-4" aria-hidden="true" />Avg Speed</dt>
+                    <dd className="mt-1 font-display text-4xl font-semibold text-foreground tabular-nums">
+                        {Math.round(avgTimePerQuestion / 60)}m <span className="text-2xl text-muted-ink">{Math.round(avgTimePerQuestion % 60)}s</span>
+                    </dd>
+                    <dd className="text-sm text-muted-ink">Per question across all tests</dd>
                 </div>
-
-                <div className="bg-white dark:bg-surface p-6 rounded-3xl border border-slate-100 dark:border-white/10 shadow-sm">
-                    <div className="flex items-center gap-3 mb-4">
-                        <div className="p-2 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 rounded-xl">
-                            <Zap size={20} />
-                        </div>
-                        <span className="font-bold text-sm text-slate-500 dark:text-slate-400 uppercase tracking-wider">Strike Rate</span>
-                    </div>
-                    <div className="text-4xl font-black text-slate-900 dark:text-white mb-2">
-                        {attempts.length > 0
-                            ? Math.round((attempts.reduce((acc, curr) => acc + curr.totalCorrect, 0) /
-                                (attempts.reduce((acc, curr) => acc + (curr.totalCorrect + curr.totalIncorrect), 0) || 1)) * 100)
-                            : 0}%
-                    </div>
-                    <p className="text-slate-400 dark:text-slate-500 text-xs font-medium">Accuracy when attempting questions</p>
+                <div className="px-5 py-4 sm:px-6">
+                    <dt className="flex items-center gap-2 text-sm font-bold text-muted-ink"><Zap className="h-4 w-4" aria-hidden="true" />Strike Rate</dt>
+                    <dd className="mt-1 font-display text-4xl font-semibold text-foreground tabular-nums">{strikeRate}%</dd>
+                    <dd className="text-sm text-muted-ink">Accuracy when attempting questions</dd>
                 </div>
-            </div>
+            </dl>
 
-            {/* Main Charts Row */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Mastery Radar */}
-                <div className="bg-white dark:bg-surface p-8 rounded-3xl border border-slate-100 dark:border-white/10 shadow-sm">
-                    <h3 className="font-display text-lg font-black text-slate-900 dark:text-white mb-8 flex items-center gap-2">
-                        <Target className="w-5 h-5 text-indigo-500 dark:text-brand" /> Topic Mastery Radar
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <section className={`${PANEL} p-5 sm:p-6`} aria-labelledby="mastery-radar">
+                    <h3 id="mastery-radar" className="mb-4 flex items-center gap-2 text-lg font-bold text-foreground">
+                        <Target className="h-5 w-5 text-muted-ink" aria-hidden="true" /> Topic Mastery Radar
                     </h3>
                     <div className="h-[300px] w-full">
                         {masteryData.length > 0 ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <RadarChart cx="50%" cy="50%" outerRadius="80%" data={masteryData}>
-                                    <PolarGrid stroke="#e2e8f0" />
-                                    <PolarAngleAxis dataKey="subject" tick={{ fill: '#64748b', fontSize: 12, fontWeight: 'bold' }} />
+                                    <PolarGrid stroke="var(--border-subtle)" />
+                                    <PolarAngleAxis dataKey="subject" tick={{ fill: 'var(--muted-ink)', fontSize: 12, fontWeight: 'bold' }} />
                                     <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                                    <Radar
-                                        name="Mastery"
-                                        dataKey="score"
-                                        stroke="#6366f1"
-                                        fill="#6366f1"
-                                        fillOpacity={0.6}
-                                    />
+                                    <Radar name="Mastery" dataKey="score" stroke="var(--brand)" fill="var(--brand)" fillOpacity={0.3} />
                                 </RadarChart>
                             </ResponsiveContainer>
                         ) : (
-                            <div className="h-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-500">
-                                <BookOpen size={48} className="mb-4 opacity-20" />
-                                <p className="text-sm font-medium">Complete more tests to see mastery data</p>
+                            <div className="flex h-full flex-col items-center justify-center text-muted-ink">
+                                <BookOpen className="mb-3 h-8 w-8" aria-hidden="true" />
+                                <p className="text-sm font-bold">Complete more tests to see mastery data</p>
                             </div>
                         )}
                     </div>
-                </div>
+                </section>
 
-                {/* Score Progression */}
-                <div className="bg-white dark:bg-surface p-8 rounded-3xl border border-slate-100 dark:border-white/10 shadow-sm">
-                    <div className="flex items-center justify-between flex-wrap gap-4 mb-8">
-                        <h3 className="font-display text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                            <TrendingUp className="w-5 h-5 text-emerald-500 dark:text-emerald-400" /> Score Progression
+                <section className={`${PANEL} p-5 sm:p-6`} aria-labelledby="score-progression">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <h3 id="score-progression" className="flex items-center gap-2 text-lg font-bold text-foreground">
+                            <TrendingUp className="h-5 w-5 text-muted-ink" aria-hidden="true" /> Score Progression
                         </h3>
-                        <div className="flex items-center gap-1 bg-slate-100 dark:bg-white/5 rounded-xl p-1">
+                        <div className="dashboard-tabs" role="group" aria-label="Which tests">
                             {([
                                 ['all', 'All'],
                                 ['mock', 'Mock Exams'],
@@ -144,8 +117,10 @@ export default function PerformanceAnalytics({ attempts }: PerformanceAnalyticsP
                             ] as [TrendFilter, string][]).map(([value, label]) => (
                                 <button
                                     key={value}
+                                    type="button"
                                     onClick={() => setTrendFilter(value)}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${trendFilter === value ? 'bg-white dark:bg-surface text-indigo-600 dark:text-brand shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
+                                    aria-pressed={trendFilter === value}
+                                    className={`dashboard-tab ${trendFilter === value ? 'dashboard-tab-active' : ''}`}
                                 >
                                     {label}
                                 </button>
@@ -156,55 +131,31 @@ export default function PerformanceAnalytics({ attempts }: PerformanceAnalyticsP
                         {timelineData.length > 0 ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <AreaChart data={timelineData}>
-                                    <defs>
-                                        <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3}/>
-                                            <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0}/>
-                                        </linearGradient>
-                                    </defs>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                    <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 'bold' }} dy={10} />
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-subtle)" />
+                                    <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: 'var(--muted-ink)', fontSize: 12, fontWeight: 'bold' }} dy={10} />
                                     <YAxis domain={[0, 100]} hide />
-                                    <Tooltip 
-                                        contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                                    />
-                                    <Area 
-                                        type="monotone" 
-                                        dataKey="score" 
-                                        stroke="#8b5cf6" 
-                                        strokeWidth={4}
-                                        fillOpacity={1} 
-                                        fill="url(#colorScore)" 
-                                        dot={{ r: 4, fill: '#8b5cf6', strokeWidth: 2, stroke: '#fff' }}
+                                    <Tooltip contentStyle={{ borderRadius: '16px', border: '1px solid var(--border-subtle)', background: 'var(--surface)', color: 'var(--foreground)', boxShadow: 'var(--shadow-card)' }} />
+                                    <Area
+                                        type="monotone"
+                                        dataKey="score"
+                                        stroke="var(--brand)"
+                                        strokeWidth={3}
+                                        fill="var(--brand)"
+                                        fillOpacity={0.12}
+                                        dot={{ r: 4, fill: 'var(--brand)', strokeWidth: 2, stroke: 'var(--surface)' }}
                                         activeDot={{ r: 6, strokeWidth: 0 }}
                                     />
                                 </AreaChart>
                             </ResponsiveContainer>
                         ) : (
-                            <div className="h-full flex flex-col items-center justify-center text-slate-400 dark:text-slate-500">
-                                <TrendingUp size={48} className="mb-4 opacity-20" />
-                                <p className="text-sm font-medium">Attempt your first test to track progress</p>
+                            <div className="flex h-full flex-col items-center justify-center text-muted-ink">
+                                <TrendingUp className="mb-3 h-8 w-8" aria-hidden="true" />
+                                <p className="text-sm font-bold">Attempt your first test to track progress</p>
                             </div>
                         )}
                     </div>
-                </div>
+                </section>
             </div>
-
-            {/* Warning / Focus Area */}
-            {attempts.length > 2 && (
-                <div className="bg-rose-50 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/20 p-6 rounded-3xl flex items-start gap-4">
-                    <div className="p-3 bg-white dark:bg-surface rounded-2xl text-rose-500 dark:text-rose-400 shadow-sm">
-                        <AlertCircle size={24} />
-                    </div>
-                    <div>
-                        <h4 className="font-black text-rose-900 dark:text-rose-300 uppercase tracking-wider text-xs mb-1">Doubt Buddy AI Insight</h4>
-                        <p className="text-rose-700 dark:text-rose-400 text-sm font-medium">
-                            Your performance in <span className="font-bold">Organic Chemistry</span> has dipped by 12% in the last 3 tests.
-                            We recommend spending 30 minutes in the <span className="italic underline underline-offset-4">Practice Arena</span> specifically for Reaction Mechanisms.
-                        </p>
-                    </div>
-                </div>
-            )}
         </div>
     );
 }

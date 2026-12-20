@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { TrendingUp, AlertCircle } from 'lucide-react';
+import { TrendingUp, AlertCircle, ArrowRight } from 'lucide-react';
 import { LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 
 interface PlatformOverviewProps {
@@ -11,46 +11,61 @@ interface PlatformOverviewProps {
     onActionNow: () => void;
 }
 
+// The chart reads the theme's role tokens, so it follows light and dark mode with the rest of the app.
+const AXIS_TICK = { fill: 'var(--muted-ink)', fontSize: 13 };
+const TOOLTIP_STYLE = {
+    borderRadius: '0.875rem',
+    border: '1px solid var(--border-subtle)',
+    background: 'var(--surface)',
+    color: 'var(--foreground)',
+    boxShadow: 'var(--shadow-card)',
+};
+
 export function PlatformOverview({ totalPending, doubtsCount = 0, engagementData = [], onActionNow }: PlatformOverviewProps) {
+    const waiting = totalPending + doubtsCount;
     return (
-        <div className="animate-in fade-in duration-300">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div className="border border-gray-200 rounded-2xl p-6 shadow-sm dark:border-white/10">
-                    <h3 className="font-display text-lg font-bold text-gray-900 mb-6 flex items-center gap-2 dark:text-white">
-                        <TrendingUp className="w-5 h-5 text-indigo-500 dark:text-brand" /> Engagement & Test Scores
-                    </h3>
-                    <div className="h-64">
-                        {engagementData.length === 0 ? (
-                            <div className="h-full flex items-center justify-center text-sm text-gray-500 text-center px-6 dark:text-slate-400">
-                                Engagement scores will appear after students complete assigned tests.
-                            </div>
-                        ) : (
-                        <ResponsiveContainer width="100%" height="100%" minHeight={250} minWidth={0}>
-                            <RechartsLineChart data={engagementData}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                                <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fill: '#6B7280' }} />
-                                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#6B7280' }} />
-                                <RechartsTooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                                <Line type="monotone" dataKey="score" stroke="#4f46e5" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6 }} />
-                            </RechartsLineChart>
-                        </ResponsiveContainer>
-                        )}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_1fr]">
+            <section className="today-panel" aria-labelledby="overview-engagement">
+                <h3 id="overview-engagement" className="today-title flex items-center gap-2">
+                    <TrendingUp className="h-5 w-5 text-brand" aria-hidden="true" /> Engagement and test scores
+                </h3>
+                <div className="mt-4 h-64">
+                    {engagementData.length === 0 ? (
+                        <p className="dashboard-empty flex h-full items-center justify-center">
+                            Engagement scores will appear after students complete assigned tests.
+                        </p>
+                    ) : (
+                    <ResponsiveContainer width="100%" height="100%" minHeight={250} minWidth={0}>
+                        <RechartsLineChart data={engagementData}>
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-subtle)" />
+                            <XAxis dataKey="week" axisLine={false} tickLine={false} tick={AXIS_TICK} />
+                            <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} />
+                            <RechartsTooltip contentStyle={TOOLTIP_STYLE} />
+                            <Line type="monotone" dataKey="score" stroke="var(--brand)" strokeWidth={3} dot={{ r: 4, strokeWidth: 2, fill: 'var(--surface)' }} activeDot={{ r: 6 }} />
+                        </RechartsLineChart>
+                    </ResponsiveContainer>
+                    )}
+                </div>
+            </section>
+
+            <section className="today-panel flex flex-col items-start gap-3" aria-labelledby="overview-attention">
+                <h3 id="overview-attention" className="today-title flex items-center gap-2">
+                    <AlertCircle className={`h-5 w-5 ${waiting ? 'text-primary-edge' : 'text-muted-ink'}`} aria-hidden="true" /> Attention required
+                </h3>
+                <dl className="w-full">
+                    <div className="today-row flex items-baseline justify-between gap-4">
+                        <dt className="text-sm font-bold text-muted-ink">Items waiting for your approval</dt>
+                        <dd className="font-display text-2xl font-semibold tabular-nums text-foreground">{totalPending}</dd>
                     </div>
-                </div>
-                <div className="border border-amber-200 bg-amber-50/50 rounded-2xl p-6 shadow-sm flex flex-col justify-center items-center text-center dark:bg-amber-500/10 dark:border-amber-500/20">
-                    <AlertCircle className="w-12 h-12 text-amber-500 mb-4" />
-                    <h3 className="font-display text-xl font-bold text-gray-900 mb-2 dark:text-white">Attention Required</h3>
-                    <p className="text-gray-600 mb-6 dark:text-slate-400">
-                        You currently have {totalPending} pending items requiring your approval and {doubtsCount} unread doubts from students.
-                    </p>
-                    <button 
-                        onClick={onActionNow} 
-                        className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white font-medium px-6 py-2.5 rounded-lg hover:opacity-90 transition"
-                    >
-                        Action Now
-                    </button>
-                </div>
-            </div>
+                    <div className="today-row flex items-baseline justify-between gap-4">
+                        <dt className="text-sm font-bold text-muted-ink">Unread doubts from students</dt>
+                        <dd className="font-display text-2xl font-semibold tabular-nums text-foreground">{doubtsCount}</dd>
+                    </div>
+                </dl>
+                <button type="button" onClick={onActionNow} className="app-secondary mt-auto">
+                    Action now <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+            </section>
         </div>
     );
 }

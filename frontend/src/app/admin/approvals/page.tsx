@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { Check, X, Loader2, Users, UserCheck, UserX } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
+const ROLE_LABELS: Record<string, string> = { ALL: 'All', STUDENT: 'Students', TEACHER: 'Teachers', PARENT: 'Parents' };
+
 export default function AdminApprovalsPage() {
   const [pendingUsers, setPendingUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,102 +63,107 @@ export default function AdminApprovalsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-10 h-10 animate-spin text-indigo-600 dark:text-brand" />
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8" aria-busy="true" aria-label="Loading pending approvals">
+        <div className="h-9 w-64 rounded-xl bg-surface-muted" />
+        <div className="divide-y divide-border-subtle rounded-3xl border border-border-subtle bg-surface">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex items-center gap-4 px-5 py-4">
+              <div className="h-10 w-10 rounded-full bg-surface-muted" />
+              <div className="h-4 w-48 rounded bg-surface-muted" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 space-y-6 max-w-6xl mx-auto">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <div>
-        <h1 className="font-display text-3xl font-bold text-slate-900 dark:text-white">Account Approvals</h1>
-        <p className="text-slate-500 mt-1 dark:text-slate-400">Review and approve pending user registrations</p>
+        <h1 className="font-display text-3xl font-semibold text-foreground">Account Approvals</h1>
+        <p className="mt-1 text-muted-ink">Review and approve pending user registrations</p>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by role">
         {['ALL', 'STUDENT', 'TEACHER', 'PARENT'].map((role) => (
           <button
             key={role}
+            type="button"
             onClick={() => setFilter(role)}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+            aria-pressed={filter === role}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-4 text-sm font-bold transition-[background-color,border-color,color] duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
               filter === role
-                ? 'bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white'
-                : 'bg-white dark:bg-surface dark:border-white/10 text-slate-700 dark:text-slate-300 border hover:bg-slate-50 dark:hover:bg-white/5'
+                ? 'border-foreground bg-foreground text-background'
+                : 'border-border-subtle bg-surface text-foreground hover:bg-surface-muted active:bg-border-subtle'
             }`}
           >
-            {role === 'ALL' ? 'All' : `${role}s`} ({roleCounts[role as keyof typeof roleCounts]})
+            {ROLE_LABELS[role]} <span className="tabular-nums opacity-75">{roleCounts[role as keyof typeof roleCounts]}</span>
           </button>
         ))}
       </div>
 
       {filteredUsers.length === 0 ? (
-        <div className="bg-white p-12 rounded-xl border dark:border-white/10 text-center dark:bg-surface">
-          <Users className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-          <h3 className="font-display text-lg font-semibold text-slate-700 dark:text-slate-300">No pending approvals</h3>
-          <p className="text-slate-500 mt-1 dark:text-slate-400">All user accounts have been reviewed</p>
+        <div className="dashboard-empty">
+          <Users className="mx-auto mb-3 h-10 w-10 text-slate-400" aria-hidden="true" />
+          <h3 className="font-display text-lg font-semibold text-foreground">No pending approvals</h3>
+          <p className="mt-1">All user accounts have been reviewed</p>
         </div>
       ) : (
-        <div className="grid gap-4">
+        <ul className="divide-y divide-border-subtle rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
           {filteredUsers.map((user) => (
-            <div
-              key={user.id}
-              className="bg-white p-6 rounded-xl border dark:border-white/10 shadow-sm hover:shadow-md transition-shadow dark:bg-surface"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center dark:bg-brand/15">
-                    <span className="text-lg font-bold text-indigo-600 dark:text-brand">
-                      {(user.firstName || user.email || '?')[0].toUpperCase()}
-                    </span>
-                  </div>
-                  <div>
-                    <h3 className="font-display font-semibold text-slate-900 dark:text-white">
-                      {user.firstName && user.lastName
-                        ? `${user.firstName} ${user.lastName}`
-                        : user.email || 'Unnamed User'}
-                    </h3>
-                    <div className="flex items-center gap-3 text-sm text-slate-500 mt-1 dark:text-slate-400">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                        user.role === 'TEACHER' ? 'bg-purple-100 text-purple-700 dark:bg-purple-500/10 dark:text-purple-400' :
-                        user.role === 'PARENT' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400' :
-                        'bg-blue-100 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400'
-                      }`}>
-                        {user.role}
-                      </span>
-                      {user.mobileNumber && <span>{user.mobileNumber}</span>}
-                      {user.class && <span>• {user.class}</span>}
-                      <span>• Registered {new Date(user.createdAt).toLocaleDateString('en-IN')}</span>
-                    </div>
-                  </div>
+            <li key={user.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+              <div className="flex min-w-0 items-center gap-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-muted font-display text-base font-semibold text-foreground" aria-hidden="true">
+                  {(user.firstName || user.email || '?')[0].toUpperCase()}
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleAction(user.id, 'APPROVED')}
-                    disabled={processing === user.id}
-                    className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition-colors disabled:opacity-50"
-                  >
-                    {processing === user.id ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Check className="w-4 h-4" />
-                    )}
-                    Approve
-                  </button>
-                  <button
-                    onClick={() => handleAction(user.id, 'BLOCKED')}
-                    disabled={processing === user.id}
-                    className="flex items-center gap-2 bg-rose-600 text-white px-4 py-2 rounded-lg hover:bg-rose-700 transition-colors disabled:opacity-50"
-                  >
-                    <X className="w-4 h-4" />
-                    Reject
-                  </button>
+                <div className="min-w-0">
+                  <h3 className="truncate font-bold text-foreground">
+                    {user.firstName && user.lastName
+                      ? `${user.firstName} ${user.lastName}`
+                      : user.email || 'Unnamed User'}
+                  </h3>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-ink">
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                      user.role === 'TEACHER' ? 'bg-indigo-50 text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-200' :
+                      user.role === 'PARENT' ? 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200' :
+                      'bg-surface-muted text-foreground'
+                    }`}>
+                      {user.role.charAt(0) + user.role.slice(1).toLowerCase()}
+                    </span>
+                    {user.mobileNumber && <span className="tabular-nums">{user.mobileNumber}</span>}
+                    {user.class && <span>{user.class}</span>}
+                    <span>Registered {new Date(user.createdAt).toLocaleDateString('en-IN')}</span>
+                  </div>
                 </div>
               </div>
-            </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleAction(user.id, 'APPROVED')}
+                  disabled={processing === user.id}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-control)] bg-emerald-700 px-4 text-sm font-bold text-white transition-[background-color] duration-[var(--dur-micro)] hover:bg-emerald-800 active:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  {processing === user.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  ) : (
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAction(user.id, 'BLOCKED')}
+                  disabled={processing === user.id}
+                  className="app-secondary min-h-10 text-rose-700 hover:text-rose-800 dark:text-rose-300"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  Reject
+                </button>
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

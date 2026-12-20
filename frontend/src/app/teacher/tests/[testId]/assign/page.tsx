@@ -137,52 +137,52 @@ export default function TestAssignPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-background">
-      <div className="bg-white dark:bg-surface border-b border-slate-200 dark:border-white/10 px-8 py-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-2 font-medium">
-            <Link href="/teacher/tests" className="hover:text-indigo-600 dark:hover:text-brand transition-colors">Test Ledger</Link>
-            <ChevronRight className="w-4 h-4" />
-            <span className="text-slate-800 dark:text-white">Publish &amp; Assign</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <h1 className="font-display text-3xl font-black text-slate-900 dark:text-white">Publish &amp; Assign</h1>
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <div>
+        <div>
+          <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-2 text-sm font-bold text-muted-ink">
+            <Link href="/teacher/tests" className="rounded-md text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Test Ledger</Link>
+            <ChevronRight className="h-4 w-4" aria-hidden />
+            <span className="text-foreground">Publish &amp; Assign</span>
+          </nav>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <h1 className="font-display text-3xl font-semibold text-foreground">Publish &amp; Assign</h1>
             <button
+              type="button"
               onClick={togglePublish}
               disabled={togglingPublish || isPublished === null}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold shadow-lg transition-all disabled:opacity-50 ${
-                isPublished ? 'bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-500 dark:hover:bg-emerald-400 text-white' : 'bg-slate-800 dark:bg-white/10 hover:bg-slate-700 dark:hover:bg-white/20 text-white'
-              }`}
+              aria-pressed={Boolean(isPublished)}
+              className={`app-secondary ${isPublished ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300' : ''}`}
             >
-              {togglingPublish ? <Loader2 className="w-4 h-4 animate-spin" /> : isPublished ? <ToggleRight className="w-4 h-4" /> : <ToggleLeft className="w-4 h-4" />}
+              {togglingPublish ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : isPublished ? <ToggleRight className="h-4 w-4" aria-hidden /> : <ToggleLeft className="h-4 w-4" aria-hidden />}
               {isPublished ? 'Published' : 'Unpublished — click to publish'}
             </button>
           </div>
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-8 py-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-white dark:bg-surface rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-6">
-          <h2 className="font-display text-lg font-black text-slate-800 dark:text-white mb-4 flex items-center gap-2"><Users className="w-5 h-5 text-indigo-500 dark:text-brand" /> Assign to</h2>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="rounded-3xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <h2 className="mb-4 font-display text-lg font-semibold text-foreground">Assign to</h2>
 
-          <div className="flex gap-2 mb-4">
-            <button onClick={() => setTargetMode('batch')} className={`px-4 py-2 rounded-lg text-sm font-bold ${targetMode === 'batch' ? 'bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white' : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400'}`}>Whole batch</button>
-            <button onClick={() => setTargetMode('students')} className={`px-4 py-2 rounded-lg text-sm font-bold ${targetMode === 'students' ? 'bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white' : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400'}`}>Individual students</button>
+          <div className="dashboard-tabs mb-4" role="group" aria-label="Assign to">
+            <button type="button" aria-pressed={targetMode === 'batch'} onClick={() => setTargetMode('batch')} className={`dashboard-tab active:bg-border-subtle ${targetMode === 'batch' ? 'dashboard-tab-active' : ''}`}>Whole batch</button>
+            <button type="button" aria-pressed={targetMode === 'students'} onClick={() => setTargetMode('students')} className={`dashboard-tab active:bg-border-subtle ${targetMode === 'students' ? 'dashboard-tab-active' : ''}`}>Individual students</button>
           </div>
 
-          <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Batch</label>
-          <select data-testid="assign-batch-select" value={selectedBatchId} onChange={(e) => setSelectedBatchId(e.target.value)} className="w-full border dark:border-white/10 bg-white dark:bg-white/5 dark:text-white rounded-lg p-2.5 text-sm mb-4 outline-none focus:border-indigo-400 dark:focus:border-brand">
+          <label className="mb-1.5 block text-sm font-bold text-foreground">Batch</label>
+          <select data-testid="assign-batch-select" value={selectedBatchId} onChange={(e) => setSelectedBatchId(e.target.value)} className="app-field mb-4">
             <option value="">Select a batch…</option>
             {batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
 
           {targetMode === 'students' && (
-            <div className="mb-4 max-h-48 overflow-y-auto border dark:border-white/10 rounded-lg divide-y dark:divide-white/10">
+            <div className="mb-4 max-h-48 divide-y divide-border-subtle overflow-y-auto rounded-2xl border border-border-subtle">
               {batchStudents.length === 0 ? (
-                <p className="p-3 text-xs text-slate-400 dark:text-slate-500">Select a batch above to see its students.</p>
+                <p className="p-3 text-sm text-muted-ink">Select a batch above to see its students.</p>
               ) : batchStudents.map((s) => (
-                <label key={s.id} className="flex items-center gap-2 p-2.5 text-sm cursor-pointer hover:bg-slate-50 dark:hover:bg-white/5 dark:text-slate-200">
-                  <input type="checkbox" checked={selectedStudentIds.includes(s.id)} onChange={() => toggleStudent(s.id)} />
+                <label key={s.id} className="flex min-h-11 cursor-pointer items-center gap-3 px-3 text-sm font-bold text-foreground transition-colors duration-[var(--dur-micro)] hover:bg-surface-muted">
+                  <input type="checkbox" checked={selectedStudentIds.includes(s.id)} onChange={() => toggleStudent(s.id)} className="h-4 w-4 accent-[var(--brand)]" />
                   {s.firstName} {s.lastName}
                 </label>
               ))}
@@ -191,54 +191,54 @@ export default function TestAssignPage() {
 
           <div className="grid grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Kind</label>
-              <select value={kind} onChange={(e) => setKind(e.target.value as 'TEST' | 'HOMEWORK')} className="w-full border dark:border-white/10 bg-white dark:bg-white/5 dark:text-white rounded-lg p-2.5 text-sm outline-none focus:border-indigo-400 dark:focus:border-brand">
+              <label className="mb-1.5 block text-sm font-bold text-foreground">Kind</label>
+              <select value={kind} onChange={(e) => setKind(e.target.value as 'TEST' | 'HOMEWORK')} className="app-field">
                 <option value="TEST">Test</option>
                 <option value="HOMEWORK">Homework</option>
               </select>
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Max attempts</label>
-              <input type="number" min={1} max={10} value={maxAttempts} onChange={(e) => setMaxAttempts(e.target.value)} className="w-full border dark:border-white/10 bg-white dark:bg-white/5 dark:text-white rounded-lg p-2.5 text-sm outline-none focus:border-indigo-400 dark:focus:border-brand" />
+              <label className="mb-1.5 block text-sm font-bold text-foreground">Max attempts</label>
+              <input type="number" min={1} max={10} value={maxAttempts} onChange={(e) => setMaxAttempts(e.target.value)} className="app-field" />
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Opens</label>
-              <input type="datetime-local" value={scheduledFor} onChange={(e) => setScheduledFor(e.target.value)} className="w-full border dark:border-white/10 bg-white dark:bg-white/5 dark:text-white rounded-lg p-2.5 text-sm outline-none focus:border-indigo-400 dark:focus:border-brand" />
+              <label className="mb-1.5 block text-sm font-bold text-foreground">Opens</label>
+              <input type="datetime-local" value={scheduledFor} onChange={(e) => setScheduledFor(e.target.value)} className="app-field" />
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Deadline</label>
-              <input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="w-full border dark:border-white/10 bg-white dark:bg-white/5 dark:text-white rounded-lg p-2.5 text-sm outline-none focus:border-indigo-400 dark:focus:border-brand" />
+              <label className="mb-1.5 block text-sm font-bold text-foreground">Deadline</label>
+              <input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="app-field" />
             </div>
           </div>
 
-          <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1 block">Instructions</label>
-          <textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} rows={2} className="w-full border dark:border-white/10 bg-white dark:bg-white/5 dark:text-white rounded-lg p-2.5 text-sm mb-4 outline-none focus:border-indigo-400 dark:focus:border-brand" placeholder="Optional instructions for students…" />
+          <label className="mb-1.5 block text-sm font-bold text-foreground">Instructions</label>
+          <textarea value={instructions} onChange={(e) => setInstructions(e.target.value)} rows={2} className="app-field mb-4" placeholder="Optional instructions for students…" />
 
-          <button onClick={submitAssignment} disabled={assigning} className="w-full bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 disabled:opacity-50 text-white px-4 py-3 rounded-xl font-bold flex items-center justify-center gap-2">
-            {assigning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />} Assign
+          <button type="button" onClick={submitAssignment} disabled={assigning} className="app-primary w-full">
+            {assigning ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />} Assign
           </button>
         </div>
 
-        <div className="bg-white dark:bg-surface rounded-2xl border border-slate-200 dark:border-white/10 shadow-sm p-6">
-          <h2 className="font-display text-lg font-black text-slate-800 dark:text-white mb-4">Existing assignments</h2>
+        <div className="rounded-3xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <h2 className="mb-4 font-display text-lg font-semibold text-foreground">Existing assignments</h2>
           {loadingAssignments ? (
-            <Loader2 className="w-6 h-6 animate-spin text-indigo-500 dark:text-brand mx-auto my-8" />
+            <div className="space-y-3" aria-busy="true" aria-label="Loading assignments">{[0, 1].map(i => <div key={i} className="h-14 rounded-2xl bg-surface-muted motion-safe:animate-pulse" />)}</div>
           ) : assignments.length === 0 ? (
-            <p className="text-sm text-slate-400 dark:text-slate-500">Not assigned to anyone yet.</p>
+            <p className="text-sm text-muted-ink">Not assigned to anyone yet.</p>
           ) : (
-            <div className="space-y-3">
+            <ul className="divide-y divide-border-subtle">
               {assignments.map((a) => (
-                <div key={a.id} className="border dark:border-white/10 rounded-lg p-3 text-sm">
-                  <p className="font-bold text-slate-800 dark:text-white">
+                <li key={a.id} className="py-3 text-sm first:pt-0 last:pb-0">
+                  <p className="font-bold text-foreground">
                     {a.batch ? a.batch.name : `${a.student?.firstName} ${a.student?.lastName}`}
-                    <span className="ml-2 text-[10px] font-black uppercase tracking-widest text-indigo-600 dark:text-brand">{a.kind}</span>
+                    <span className="ml-2 rounded-full bg-surface-muted px-2 py-0.5 text-sm font-bold text-foreground">{a.kind ? a.kind.charAt(0) + a.kind.slice(1).toLowerCase() : a.kind}</span>
                   </p>
-                  <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-                    {a.deadline ? `Due ${new Date(a.deadline).toLocaleString('en-IN')}` : 'No deadline'} · {a.maxAttempts} attempt{a.maxAttempts === 1 ? '' : 's'}
+                  <p className="mt-0.5 text-sm text-muted-ink">
+                    {a.deadline ? `Due ${new Date(a.deadline).toLocaleString('en-IN')}` : 'No deadline'}, {a.maxAttempts} attempt{a.maxAttempts === 1 ? '' : 's'}
                   </p>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
       </div>

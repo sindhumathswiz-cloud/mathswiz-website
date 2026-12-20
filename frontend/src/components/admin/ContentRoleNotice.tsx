@@ -7,7 +7,7 @@ export function StagingSiteStrip() {
   return (
     <div data-testid="staging-strip" className="border-b border-amber-200 bg-amber-50 px-6 py-2 text-xs font-bold text-amber-900 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
       Staging site: changes here reach students only after they are approved and{' '}
-      <Link href="/admin/content-sync" className="underline underline-offset-2">published to live</Link>.
+      <Link href="/admin/content-sync" className="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">published to live</Link>.
     </div>
   );
 }

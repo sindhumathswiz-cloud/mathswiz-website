@@ -44,34 +44,34 @@ export default function AskDoubtButton({ questionId, className = '' }: { questio
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}
-        className={`inline-flex items-center gap-2 rounded-xl border border-amber-200 px-4 py-2 text-sm font-bold text-amber-700 hover:bg-amber-50 dark:border-accent-warm/30 dark:text-accent-warm dark:hover:bg-accent-warm/10 ${className}`}>
-        <HelpCircle className="h-4 w-4" />Ask a doubt
+        className={`app-secondary ${className}`}>
+        <HelpCircle className="h-4 w-4" aria-hidden="true" />Ask a doubt
       </button>
       {open && (
-        <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-4 sm:items-center">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl dark:bg-surface">
+        <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/40 p-4 sm:items-center">
+          <div className="w-full max-w-md rounded-3xl border border-border-subtle bg-surface p-6 shadow-[var(--shadow-card)]">
             <div className="mb-3 flex items-start justify-between gap-4">
               <div>
-                <h2 id={titleId} className="font-display text-xl font-black text-slate-900 dark:text-white">Ask a doubt</h2>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{questionId ? 'About this question.' : 'About anything in maths.'} You&apos;ll see your teacher&apos;s reply on <Link href="/student/doubts" className="font-bold underline">My Doubts</Link>.</p>
+                <h2 id={titleId} className="font-display text-2xl font-semibold text-foreground">Ask a doubt</h2>
+                <p className="mt-1 text-sm text-muted-ink">{questionId ? 'About this question.' : 'About anything in maths.'} You&apos;ll see your teacher&apos;s reply on <Link href="/student/doubts" className="font-bold text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">My Doubts</Link>.</p>
               </div>
-              <button type="button" onClick={close} aria-label="Close" className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10"><X className="h-5 w-5" /></button>
+              <button type="button" onClick={close} aria-label="Close" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-ink transition-colors duration-[var(--dur-micro)] hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-border-subtle"><X className="h-5 w-5" aria-hidden="true" /></button>
             </div>
             <label htmlFor={textId} className="sr-only">Your doubt</label>
             <textarea id={textId} value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={2000}
               placeholder="Which step don't you follow? What did you try?"
-              className="w-full rounded-xl border px-3 py-2 text-sm dark:border-white/10 dark:bg-background" />
+              className="app-field py-2" />
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="hidden"
               onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/5">
-                <Camera className="h-4 w-4" />{photo ? 'Change photo' : 'Add a photo of your working'}
+              <button type="button" onClick={() => fileRef.current?.click()} className="app-secondary">
+                <Camera className="h-4 w-4" aria-hidden="true" />{photo ? 'Change photo' : 'Add a photo of your working'}
               </button>
-              {photo && <span className="max-w-[12rem] truncate text-xs text-slate-500">{photo.name}</span>}
+              {photo && <span className="max-w-[12rem] truncate text-sm text-muted-ink">{photo.name}</span>}
             </div>
             <button type="button" onClick={send} disabled={sending}
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-5 py-3 text-sm font-black text-white hover:bg-indigo-700 disabled:opacity-50 dark:bg-brand">
-              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}Send to your teacher
+              className="app-primary mt-5 w-full">
+              {sending ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}Send to your teacher
             </button>
           </div>
         </div>

@@ -111,7 +111,7 @@ export const LeadCRM = ({ leads: initialLeads, teacherId }: LeadCRMProps) => {
                 </div>
                 <button 
                     onClick={() => setIsAddModalOpen(true)}
-                    className="flex items-center gap-2 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white px-5 py-2.5 rounded-xl font-bold transition shadow-lg shadow-indigo-100 dark:shadow-none"
+                    className="flex items-center gap-2 bg-indigo-600 dark:bg-brand hover:opacity-90 text-white px-5 py-2.5 rounded-xl font-bold transition shadow-lg dark:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                 >
                     <UserPlus className="w-4 h-4" /> Add New Lead
                 </button>
@@ -127,13 +127,13 @@ export const LeadCRM = ({ leads: initialLeads, teacherId }: LeadCRMProps) => {
                     <button 
                         key={i} 
                         onClick={() => setFilterStatus(stat.status)}
-                        className={`bg-white dark:bg-surface p-4 rounded-2xl border transition-all text-left flex items-center gap-4 hover:shadow-md hover:scale-[1.02] active:scale-100 ${filterStatus === stat.status ? 'border-indigo-600 dark:border-brand ring-2 ring-indigo-50 dark:ring-brand/10' : 'border-gray-100 dark:border-white/10'}`}
+                        className={`bg-white dark:bg-surface p-4 rounded-2xl border transition text-left flex items-center gap-4 hover:shadow-md hover:scale-[1.02] active:scale-100 motion-reduce:transition-none ${filterStatus === stat.status ? 'border-indigo-600 dark:border-brand ring-2 ring-indigo-50 dark:ring-brand/10' : 'border-gray-100 dark:border-white/10'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`}
                     >
                         <div className={`p-3 ${stat.bg} ${stat.color} rounded-xl`}>
                             <stat.icon className="w-5 h-5" />
                         </div>
                         <div>
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">{stat.label}</p>
+                            <p className="text-xs font-black text-gray-400 dark:text-slate-500">{stat.label}</p>
                             <p className="text-xl font-black text-gray-900 dark:text-white">{stat.count}</p>
                         </div>
                     </button>
@@ -157,7 +157,7 @@ export const LeadCRM = ({ leads: initialLeads, teacherId }: LeadCRMProps) => {
                         {filterStatus !== 'ALL' && (
                             <button 
                                 onClick={() => setFilterStatus('ALL')}
-                                className="px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest bg-gray-100 text-gray-500 hover:bg-gray-200 transition-all shrink-0 dark:bg-white/5 dark:text-slate-400"
+                                className="px-3 py-2 rounded-xl text-xs font-black bg-gray-100 text-gray-500 hover:bg-gray-200 transition shrink-0 dark:bg-white/5 dark:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                             >
                                 Clear
                             </button>
@@ -166,11 +166,11 @@ export const LeadCRM = ({ leads: initialLeads, teacherId }: LeadCRMProps) => {
                             <button 
                                 key={status}
                                 onClick={() => setFilterStatus(status)}
-                                className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shrink-0 ${
+                                className={`px-4 py-2 rounded-xl text-xs font-black transition shrink-0 ${
                                     filterStatus === status
-                                    ? 'bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white shadow-md'
+                                    ? 'bg-indigo-600 dark:bg-brand text-white shadow-md'
                                     : 'bg-white dark:bg-surface text-gray-500 dark:text-slate-400 border border-gray-100 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/5'
-                                }`}
+                                } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                             >
                                 {status}
                             </button>
@@ -182,12 +182,12 @@ export const LeadCRM = ({ leads: initialLeads, teacherId }: LeadCRMProps) => {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-gray-50/50 dark:bg-surface-muted">
-                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Lead Details</th>
-                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Source</th>
-                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Status</th>
-                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Notes</th>
-                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Created At</th>
-                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Actions</th>
+                                <th className="px-6 py-4 text-xs font-black text-gray-400 dark:text-slate-500">Lead Details</th>
+                                <th className="px-6 py-4 text-xs font-black text-gray-400 dark:text-slate-500">Source</th>
+                                <th className="px-6 py-4 text-xs font-black text-gray-400 dark:text-slate-500">Status</th>
+                                <th className="px-6 py-4 text-xs font-black text-gray-400 dark:text-slate-500">Notes</th>
+                                <th className="px-6 py-4 text-xs font-black text-gray-400 dark:text-slate-500">Created At</th>
+                                <th className="px-6 py-4 text-xs font-black text-gray-400 dark:text-slate-500">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
@@ -195,17 +195,17 @@ export const LeadCRM = ({ leads: initialLeads, teacherId }: LeadCRMProps) => {
                                 <tr key={lead.id} className="hover:bg-gray-50/50 transition-colors group dark:bg-surface-muted">
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center text-indigo-600 font-bold dark:text-brand">
+                                            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold dark:text-brand">
                                                 {lead.name.charAt(0)}
                                             </div>
                                             <div>
                                                 <div className="text-sm font-bold text-gray-900 dark:text-white">{lead.name}</div>
                                                 <div className="flex items-center gap-3 mt-0.5">
-                                                    <div className="flex items-center gap-1 text-[10px] text-gray-500 dark:text-slate-400">
+                                                    <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-slate-400">
                                                         <Phone className="w-3 h-3" /> {lead.phone}
                                                     </div>
                                                     {lead.email && (
-                                                        <div className="flex items-center gap-1 text-[10px] text-gray-500 dark:text-slate-400">
+                                                        <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-slate-400">
                                                             <Mail className="w-3 h-3" /> {lead.email}
                                                         </div>
                                                     )}
@@ -218,7 +218,7 @@ export const LeadCRM = ({ leads: initialLeads, teacherId }: LeadCRMProps) => {
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="relative inline-block text-left group/status">
-                                            <span className={`text-[10px] font-black px-2.5 py-1 rounded-full border ${getStatusColor(lead.status)} uppercase tracking-tighter`}>
+                                            <span className={`text-xs font-black px-2.5 py-1 rounded-full border ${getStatusColor(lead.status)} tracking-tighter`}>
                                                 {lead.status}
                                             </span>
                                             <div className="absolute left-0 bottom-full mb-2 hidden group-hover/status:block z-20">
@@ -227,7 +227,7 @@ export const LeadCRM = ({ leads: initialLeads, teacherId }: LeadCRMProps) => {
                                                         <button 
                                                             key={s}
                                                             onClick={() => handleUpdateStatus(lead.id, s)}
-                                                            className={`block w-full text-left px-4 py-2 text-xs font-bold hover:bg-gray-50 dark:hover:bg-white/5 ${lead.status.toUpperCase() === s ? 'text-indigo-600 dark:text-brand' : 'text-gray-600 dark:text-slate-400'}`}
+                                                            className={`block w-full text-left px-4 py-2 text-xs font-bold hover:bg-gray-50 dark:hover:bg-white/5 ${lead.status.toUpperCase() === s ? 'text-indigo-600 dark:text-brand' : 'text-gray-600 dark:text-slate-400'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                                                         >
                                                             Mark as {s}
                                                         </button>
@@ -247,7 +247,7 @@ export const LeadCRM = ({ leads: initialLeads, teacherId }: LeadCRMProps) => {
                                                     }
                                                 }}
                                                 placeholder="Add note..."
-                                                className="w-full bg-transparent border-none text-[10px] font-medium text-gray-500 focus:ring-0 placeholder:italic p-0 dark:text-slate-400"
+                                                className="w-full bg-transparent border-none text-xs font-medium text-gray-500 focus:ring-0 placeholder:italic p-0 dark:text-slate-400"
                                             />
                                         </div>
                                     </td>
@@ -259,10 +259,10 @@ export const LeadCRM = ({ leads: initialLeads, teacherId }: LeadCRMProps) => {
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-2">
-                                            <button className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-white rounded-lg transition-all shadow-sm border border-transparent hover:border-indigo-50 dark:text-slate-500 hover:dark:bg-surface hover:dark:text-brand">
+                                            <button className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-white rounded-lg transition shadow-sm border border-transparent hover:border-indigo-50 dark:text-slate-500 hover:dark:bg-surface hover:dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                                 <MessageSquare className="w-4 h-4" />
                                             </button>
-                                            <button className="p-2 text-gray-400 hover:text-rose-600 hover:bg-white rounded-lg transition-all shadow-sm border border-transparent hover:border-rose-50 dark:text-slate-500 hover:dark:bg-surface hover:dark:text-rose-400">
+                                            <button className="p-2 text-gray-400 hover:text-rose-600 hover:bg-white rounded-lg transition shadow-sm border border-transparent hover:border-rose-50 dark:text-slate-500 hover:dark:bg-surface hover:dark:text-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                                 <MoreHorizontal className="w-4 h-4" />
                                             </button>
                                         </div>
@@ -277,23 +277,23 @@ export const LeadCRM = ({ leads: initialLeads, teacherId }: LeadCRMProps) => {
             {/* Modal: Add Lead */}
             {isAddModalOpen && (
                 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl border border-gray-100 animate-in fade-in zoom-in duration-200 dark:bg-surface dark:border-white/10">
+                    <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl border border-gray-100 animate-in fade-in zoom-in duration-200 dark:bg-surface dark:border-white/10 motion-reduce:animate-none">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="font-display text-xl font-bold text-gray-900 tracking-tight dark:text-white">Add New Live Lead</h3>
-                            <button onClick={() => setIsAddModalOpen(false)} className="text-gray-400 hover:text-gray-900 transition dark:text-slate-500 hover:dark:text-white"><XCircle className="w-5 h-5" /></button>
+                            <button onClick={() => setIsAddModalOpen(false)} className="text-gray-400 hover:text-gray-900 transition dark:text-slate-500 hover:dark:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><XCircle className="w-5 h-5" /></button>
                         </div>
                         <form onSubmit={handleAddLead} className="space-y-4">
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1 dark:text-slate-400">Full Name</label>
+                                <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Full Name</label>
                                 <input required type="text" value={newLead.name} onChange={e => setNewLead({ ...newLead, name: e.target.value })} className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold transition dark:border-white/10 dark:bg-surface-muted" placeholder="e.g. Rahul Sharma" />
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1 dark:text-slate-400">Phone</label>
+                                    <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Phone</label>
                                     <input required type="text" value={newLead.phone} onChange={e => setNewLead({ ...newLead, phone: e.target.value })} className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold transition dark:border-white/10 dark:bg-surface-muted" placeholder="WhatsApp No" />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1 dark:text-slate-400">Source</label>
+                                    <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Source</label>
                                     <select value={newLead.source} onChange={e => setNewLead({ ...newLead, source: e.target.value })} className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold transition dark:border-white/10 dark:bg-surface-muted">
                                         <option>Website</option>
                                         <option>Instagram</option>
@@ -303,20 +303,20 @@ export const LeadCRM = ({ leads: initialLeads, teacherId }: LeadCRMProps) => {
                                 </div>
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1 dark:text-slate-400">Email Address</label>
+                                <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Email Address</label>
                                 <input type="email" value={newLead.email} onChange={e => setNewLead({ ...newLead, email: e.target.value })} className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold transition dark:border-white/10 dark:bg-surface-muted" placeholder="optional@email.com" />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1 dark:text-slate-400">Course/Batch Interest</label>
+                                <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Course/Batch Interest</label>
                                 <input type="text" value={newLead.courseInterest} onChange={e => setNewLead({ ...newLead, courseInterest: e.target.value })} className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold transition dark:border-white/10 dark:bg-surface-muted" placeholder="e.g. NDA 2026" />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1 dark:text-slate-400">Initial Notes</label>
+                                <label className="text-xs font-black text-gray-500 ml-1 dark:text-slate-400">Initial Notes</label>
                                 <textarea rows={2} value={newLead.notes} onChange={e => setNewLead({ ...newLead, notes: e.target.value })} className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold transition dark:border-white/10 dark:bg-surface-muted" placeholder="Add any specific interest or context..." />
                             </div>
                             <div className="flex justify-end gap-3 pt-4">
-                                <button type="button" onClick={() => setIsAddModalOpen(false)} className="px-6 py-2.5 text-sm text-gray-500 font-bold hover:bg-gray-100 rounded-xl transition dark:text-slate-400 hover:dark:bg-white/5">Cancel</button>
-                                <button type="submit" className="px-6 py-2.5 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white font-bold rounded-xl text-sm shadow-xl shadow-indigo-100 dark:shadow-none transition">Create Lead</button>
+                                <button type="button" onClick={() => setIsAddModalOpen(false)} className="px-6 py-2.5 text-sm text-gray-500 font-bold hover:bg-gray-100 rounded-xl transition dark:text-slate-400 hover:dark:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Cancel</button>
+                                <button type="submit" className="px-6 py-2.5 bg-indigo-600 dark:bg-brand hover:opacity-90 text-white font-bold rounded-xl text-sm shadow-xl dark:shadow-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Create Lead</button>
                             </div>
                         </form>
                     </div>

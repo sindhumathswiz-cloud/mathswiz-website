@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Loader2, Trash2 } from 'lucide-react';
+import { Bookmark, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import MathRenderer from '@/components/MathRenderer';
 import QuestionFigures from '@/components/QuestionFigures';
 import { readJsonResponse } from '@/lib/http-json';
+import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../../_components/screen';
 
 type Item = {
   id: string;
@@ -48,47 +49,43 @@ export default function BookmarkListClient({ listId }: { listId: string }) {
     }
   };
 
-  if (loading) return <main className="min-h-screen bg-slate-50 dark:bg-background p-10"><Loader2 className="mx-auto my-20 h-8 w-8 animate-spin text-indigo-600 dark:text-brand" /></main>;
-  if (notFound) return <main className="min-h-screen bg-slate-50 dark:bg-background p-10"><div className="mx-auto max-w-4xl rounded-3xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-16 text-center font-bold text-slate-600 dark:text-slate-400">List not found.</div></main>;
+  const back = { href: '/student/bookmarks', label: 'All bookmark lists' };
+  if (loading) return <Screen width="max-w-4xl"><RowsSkeleton rows={3} label="Loading bookmarks" /></Screen>;
+  if (notFound) return (
+    <Screen width="max-w-4xl">
+      <ScreenHeader title="Bookmarks" back={back} />
+      <EmptyState icon={Bookmark} title="List not found." />
+    </Screen>
+  );
 
   return (
-    <main className="min-h-screen bg-slate-50 dark:bg-background p-6 md:p-10">
-      <div className="mx-auto max-w-4xl">
-        <Link href="/student/bookmarks" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-indigo-700 dark:text-brand">
-          <ArrowLeft className="h-4 w-4" />All bookmark lists
-        </Link>
-        <div className="mb-8">
-          <h1 className="font-display text-3xl font-black text-slate-900 dark:text-white">{list?.name}</h1>
-          {list?.description && <p className="mt-1 text-slate-600 dark:text-slate-400">{list.description}</p>}
-        </div>
+    <Screen width="max-w-4xl">
+      <ScreenHeader title={list?.name} description={list?.description || undefined} back={back} />
 
         {items.length === 0 ? (
-          <div className="rounded-3xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-16 text-center font-bold text-slate-600 dark:text-slate-400">
-            No questions in this list yet.
-          </div>
+          <EmptyState icon={Bookmark} title="No questions in this list yet." action={<Link href="/student/practice" className="app-secondary">Practice Arena</Link>} />
         ) : (
-          <div className="space-y-4">
+          <ul className={`${PANEL} divide-y divide-border-subtle`}>
             {items.map((item) => (
-              <div key={item.id} data-testid={`bookmark-item-${item.question.id}`} className="rounded-2xl border dark:border-white/10 bg-white dark:bg-surface p-5">
-                <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-wide">
-                  {item.question.topic && <span className="rounded-full bg-slate-100 dark:bg-white/5 px-2.5 py-1 text-slate-500 dark:text-slate-400">{item.question.topic}</span>}
-                  <span className="rounded-full bg-slate-100 dark:bg-white/5 px-2.5 py-1 text-slate-500 dark:text-slate-400">{item.question.difficulty}</span>
+              <li key={item.id} data-testid={`bookmark-item-${item.question.id}`} className="px-5 py-5 sm:px-6">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  {item.question.topic && <span className={TAG}>{item.question.topic}</span>}
+                  <span className={TAG}>{item.question.difficulty.charAt(0) + item.question.difficulty.slice(1).toLowerCase()}</span>
                 </div>
-                <div className="mb-3 text-sm text-slate-800 dark:text-slate-200"><MathRenderer content={item.question.content} /><QuestionFigures questionId={item.question.id} /></div>
-                {item.note && <p className="mb-3 text-xs italic text-slate-500 dark:text-slate-400">"{item.note}"</p>}
+                <div className="text-foreground"><MathRenderer content={item.question.content} /><QuestionFigures questionId={item.question.id} /></div>
+                {item.note && <p className="mt-2 text-sm text-muted-ink">Your note: {item.note}</p>}
                 <button
                   type="button"
                   onClick={() => remove(item.id)}
                   disabled={removingId === item.id}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline disabled:opacity-50"
+                  className="mt-3 inline-flex min-h-10 items-center gap-1 rounded-full text-sm font-bold text-rose-600 underline-offset-4 transition-colors duration-[var(--dur-micro)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:text-rose-800 disabled:opacity-50 dark:text-rose-400"
                 >
-                  <Trash2 className="h-3 w-3" />Remove
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />Remove
                 </button>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
-    </main>
+    </Screen>
   );
 }

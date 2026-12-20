@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Users, TrendingUp, CreditCard, Target, Plus, XCircle, LogOut, Clock, CheckCircle2, ShieldAlert, MessageSquare, Flame, Award, CalendarCheck } from 'lucide-react';
+import { Users, TrendingUp, Plus, X, CheckCircle2, ShieldAlert, MessageSquare } from 'lucide-react';
 import { linkStudentAction, unlinkStudentAction } from "@/actions/parentActions";
 import { toast } from "react-hot-toast";
 import { useSession } from 'next-auth/react';
@@ -9,10 +9,11 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 
 type ActionCard = { title: string; detail: string; tone: 'attention' | 'neutral' | 'success'; href: string };
 
+// A rule down the left of each line says how it reads: rose needs you, blue is for information, green is good news.
 const ACTION_TONE_STYLE: Record<ActionCard['tone'], string> = {
-    attention: 'bg-rose-50 border-rose-100 text-rose-900',
-    neutral: 'bg-indigo-50 border-indigo-100 text-indigo-900',
-    success: 'bg-emerald-50 border-emerald-100 text-emerald-900',
+    attention: 'border-rose-400',
+    neutral: 'border-indigo-400',
+    success: 'border-emerald-400',
 };
 
 type DashboardStats = {
@@ -28,6 +29,16 @@ type DashboardStats = {
     globalRank: number | null;
     recentScores: { test: string; score: number; avg: number; date: string }[];
 };
+
+/** One figure and its label, in tabular numerals: no icon tile, no card of its own. */
+function Figure({ label, value, tone }: { label: string; value: React.ReactNode; tone?: string }) {
+    return (
+        <div className="min-w-0 px-4 py-3">
+            <dt className="text-sm font-bold text-muted-ink">{label}</dt>
+            <dd className={`mt-1 truncate text-xl font-black tabular-nums ${tone ?? 'text-foreground'}`}>{value}</dd>
+        </div>
+    );
+}
 
 export default function ParentDashboardClient({ initialStudents = [] }: { initialStudents: any[] }) {
     const { data: session } = useSession();
@@ -82,229 +93,190 @@ export default function ParentDashboardClient({ initialStudents = [] }: { initia
     };
 
     return (
-        <div className="min-h-screen p-8">
-            <div className="max-w-7xl mx-auto">
-                <div className="flex justify-between items-center mb-12">
-                    <div>
-                        <h1 className="font-display text-4xl font-black text-gray-900 dark:text-white tracking-tight">Parent Portal</h1>
-                        <p className="font-body text-lg text-gray-500 dark:text-slate-400 font-medium">Monitoring track for {(session?.user as any)?.firstName || 'Guardian'}</p>
-                    </div>
-                    <button
-                        onClick={() => setIsLinkModalOpen(true)}
-                        className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2 hover:brightness-105 transition shadow-lg shadow-indigo-600/20 dark:shadow-none"
-                    >
-                        <Plus className="w-5 h-5" /> Link Student
+        <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div className="min-w-0">
+                    <h1 className="font-display text-3xl font-semibold text-foreground">Parent Portal</h1>
+                    <p className="mt-1 text-base text-muted-ink">How the students linked to {(session?.user as any)?.firstName || 'Guardian'}&apos;s account are getting on.</p>
+                </div>
+                <button type="button" onClick={() => setIsLinkModalOpen(true)} className="app-primary">
+                    <Plus className="h-4 w-4" aria-hidden="true" /> Link Student
+                </button>
+            </div>
+
+            {students.length === 0 ? (
+                <div className="dashboard-empty">
+                    <Users className="mx-auto mb-4 h-10 w-10 text-slate-400" aria-hidden="true" />
+                    <h2 className="font-display text-xl font-semibold text-foreground">No Students Linked</h2>
+                    <p className="mx-auto mt-2 max-w-sm">Link your child&apos;s account using their registered email to start monitoring their progress.</p>
+                    <button type="button" onClick={() => setIsLinkModalOpen(true)} className="app-secondary mt-6">
+                        Link your child&apos;s account
                     </button>
                 </div>
+            ) : (
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    {students.map((student: any) => {
+                        const chartData = student.testAttempts.map((att: any) => ({
+                            date: new Date(att.endTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+                            score: att.totalScore
+                        }));
 
-                {students.length === 0 ? (
-                    <div className="bg-white dark:bg-surface rounded-3xl border-2 border-dashed border-gray-200 dark:border-white/10 p-20 text-center">
-                        <Users className="w-20 h-20 text-gray-100 dark:text-slate-700 mx-auto mb-6" />
-                        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">No Students Linked</h2>
-                        <p className="text-gray-500 dark:text-slate-400 mb-8 max-w-sm mx-auto">Link your child's account using their registered email to start monitoring their progress.</p>
-                        <button
-                            onClick={() => setIsLinkModalOpen(true)}
-                            className="text-indigo-600 dark:text-brand font-black hover:underline"
-                        >
-                            Get Started &rarr;
-                        </button>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        {students.map((student: any) => {
-                            const chartData = student.testAttempts.map((att: any) => ({
-                                date: new Date(att.endTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
-                                score: att.totalScore
-                            }));
+                        const outstandingFee = student.enrollments.reduce((sum: number, enr: any) => {
+                            return sum + enr.payments.filter((p: any) => p.status !== 'PAID').reduce((s: number, p: any) => s + p.amount, 0);
+                        }, 0);
 
-                            const outstandingFee = student.enrollments.reduce((sum: number, enr: any) => {
-                                return sum + enr.payments.filter((p: any) => p.status !== 'PAID').reduce((s: number, p: any) => s + p.amount, 0);
-                            }, 0);
+                        const stats: DashboardStats | undefined = statsByStudent[student.id];
+                        const actionCards: ActionCard[] | undefined = actionCardsByStudent[student.id];
 
-                            const stats: DashboardStats | undefined = statsByStudent[student.id];
-                            const actionCards: ActionCard[] | undefined = actionCardsByStudent[student.id];
-
-                            return (
-                                <div key={student.id} className="bg-white dark:bg-surface rounded-3xl shadow-sm border border-gray-100 dark:border-white/10 overflow-hidden hover:shadow-xl transition-shadow duration-300">
-                                    <div className="p-8 border-b border-gray-50 dark:border-white/10 flex justify-between items-start">
-                                        <div>
-                                            <h2 className="font-display text-2xl font-black text-gray-900 dark:text-white">{student.firstName} {student.lastName}</h2>
-                                            <p className="text-indigo-600 dark:text-brand font-bold text-sm tracking-wider uppercase">{student.class || 'No Class Assigned'}</p>
-                                        </div>
-                                        <button onClick={() => handleUnlink(student.id)} title="Unlink Student" className="text-gray-300 dark:text-slate-600 hover:text-red-500 transition">
-                                            <LogOut className="w-5 h-5" />
-                                        </button>
+                        return (
+                            <article key={student.id} aria-labelledby={`student-${student.id}`} className="min-w-0 overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+                                <header className="flex items-start justify-between gap-4 border-b border-border-subtle px-6 py-5">
+                                    <div className="min-w-0">
+                                        <h2 id={`student-${student.id}`} className="truncate font-display text-xl font-semibold text-foreground">{student.firstName} {student.lastName}</h2>
+                                        <p className="text-sm font-bold text-muted-ink">{student.class || 'No Class Assigned'}</p>
                                     </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleUnlink(student.id)}
+                                        title="Unlink Student"
+                                        className="inline-flex min-h-10 shrink-0 items-center rounded-xl px-3 text-sm font-bold text-muted-ink transition-[background-color,color] duration-[var(--dur-micro)] hover:bg-rose-50 hover:text-rose-700 active:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
+                                    >
+                                        Unlink
+                                    </button>
+                                </header>
 
-                                    <div className="p-8 space-y-8">
-                                        {/* What can I do this week */}
-                                        {actionCards && actionCards.length > 0 && (
-                                            <div>
-                                                <h3 className="text-sm font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-3">This week</h3>
-                                                <div className="space-y-2">
-                                                    {actionCards.map((card, i) => (
-                                                        <div key={i} className={`rounded-xl border p-4 ${ACTION_TONE_STYLE[card.tone]}`}>
-                                                            <p className="text-xs font-black">{card.title}</p>
-                                                            <p className="text-sm mt-0.5 opacity-90">{card.detail}</p>
-                                                        </div>
-                                                    ))}
-                                                </div>
+                                <dl className="grid grid-cols-2 divide-x divide-border-subtle border-b border-border-subtle">
+                                    <Figure label="Fees due" value={`₹ ${outstandingFee.toLocaleString('en-IN')}`} tone={outstandingFee > 0 ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'} />
+                                    <Figure label="Target" value={student.studentGoal?.targetExam || 'Not Set'} />
+                                </dl>
+
+                                {stats && (
+                                    <dl className="grid grid-cols-2 divide-border-subtle border-b border-border-subtle sm:grid-cols-5 sm:divide-x">
+                                        <Figure label="This week" value={`${stats.weeklyTimeSpentMinutes}m`} />
+                                        <Figure label="Completed" value={stats.completedThisWeek} />
+                                        <Figure label="Streak" value={`${stats.currentStreak}d`} />
+                                        <Figure label="Attendance" value={stats.attendancePercent != null ? `${stats.attendancePercent}%` : 'No record'} />
+                                        <Figure label="Batch rank" value={stats.globalRank != null ? `Top ${stats.globalRank}%` : 'Not ranked'} />
+                                    </dl>
+                                )}
+
+                                <div className="space-y-7 px-6 py-6">
+                                    {/* What can I do this week */}
+                                    {actionCards && actionCards.length > 0 && (
+                                        <section>
+                                            <h3 className="mb-3 text-sm font-bold text-muted-ink">This week</h3>
+                                            <ul className="space-y-3">
+                                                {actionCards.map((card, i) => (
+                                                    <li key={i} className={`border-l-4 pl-3 ${ACTION_TONE_STYLE[card.tone]}`}>
+                                                        <p className="text-sm font-bold text-foreground">{card.title}</p>
+                                                        <p className="mt-0.5 text-sm text-muted-ink">{card.detail}</p>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </section>
+                                    )}
+
+                                    {/* Performance Section */}
+                                    <section>
+                                        <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-muted-ink">
+                                            <TrendingUp className="h-4 w-4" aria-hidden="true" /> Recent Performance
+                                        </h3>
+                                        {chartData.length > 0 ? (
+                                            <div className="h-48 text-brand">
+                                                <ResponsiveContainer width="100%" height="100%">
+                                                    <LineChart data={chartData}>
+                                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-subtle)" />
+                                                        <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--muted-ink)' }} />
+                                                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--muted-ink)' }} />
+                                                        <Tooltip
+                                                            contentStyle={{ borderRadius: '12px', border: '1px solid var(--border-subtle)', background: 'var(--surface)', color: 'var(--foreground)' }}
+                                                        />
+                                                        <Line type="monotone" dataKey="score" stroke="currentColor" strokeWidth={3} dot={{ r: 4, fill: 'currentColor' }} activeDot={{ r: 6 }} />
+                                                    </LineChart>
+                                                </ResponsiveContainer>
                                             </div>
+                                        ) : (
+                                            <p className="text-sm text-muted-ink">No test attempts recorded yet.</p>
                                         )}
+                                    </section>
 
-                                        {/* Performance Section */}
-                                        <div>
-                                            <h3 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-6 flex items-center gap-2">
-                                                <TrendingUp className="w-4 h-4 text-emerald-500" /> Recent Performance
+                                    {/* Strengths & risks */}
+                                    {stats && (stats.strengths.length > 0 || stats.risks.length > 0) && (
+                                        <section>
+                                            <h3 className="mb-3 text-sm font-bold text-muted-ink">Strengths &amp; risks</h3>
+                                            <ul className="flex flex-wrap gap-2">
+                                                {stats.strengths.map((topic) => (
+                                                    <li key={`s-${topic}`} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+                                                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> {topic}
+                                                    </li>
+                                                ))}
+                                                {stats.risks.map((topic) => (
+                                                    <li key={`r-${topic}`} className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1.5 text-sm font-bold text-rose-800 dark:bg-rose-500/10 dark:text-rose-300">
+                                                        <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" /> {topic}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </section>
+                                    )}
+
+                                    {/* Teacher comments */}
+                                    {stats && stats.teacherComments.length > 0 && (
+                                        <section>
+                                            <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-muted-ink">
+                                                <MessageSquare className="h-4 w-4" aria-hidden="true" /> Teacher comments
                                             </h3>
-                                            {chartData.length > 0 ? (
-                                                <div className="h-48">
-                                                    <ResponsiveContainer width="100%" height="100%">
-                                                        <LineChart data={chartData}>
-                                                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F9FAFB" />
-                                                            <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#9CA3AF' }} />
-                                                            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#9CA3AF' }} />
-                                                            <Tooltip 
-                                                                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                                                            />
-                                                            <Line type="monotone" dataKey="score" stroke="#4F46E5" strokeWidth={3} dot={{ r: 4, fill: '#4F46E5' }} activeDot={{ r: 6 }} />
-                                                        </LineChart>
-                                                    </ResponsiveContainer>
-                                                </div>
-                                            ) : (
-                                                <p className="text-gray-400 text-sm italic">No test attempts recorded yet.</p>
-                                            )}
-                                        </div>
-
-                                        {/* Stats Row */}
-                                        <div className="grid grid-cols-2 gap-6">
-                                            <div className="bg-gray-50 rounded-2xl p-6">
-                                                <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                                                    <CreditCard className="w-3.5 h-3.5 text-blue-500" /> Fees Due
-                                                </h4>
-                                                <p className={`text-2xl font-black ${outstandingFee > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
-                                                    ₹ {outstandingFee.toLocaleString('en-IN')}
-                                                </p>
-                                            </div>
-                                            <div className="bg-gray-50 rounded-2xl p-6">
-                                                <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                                                    <Target className="w-3.5 h-3.5 text-purple-500" /> Target
-                                                </h4>
-                                                <p className="text-xl font-black text-gray-900 truncate">
-                                                    {student.studentGoal?.targetExam || 'Not Set'}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        {stats && (
-                                            <>
-                                                {/* Weekly activity */}
-                                                <div className="grid grid-cols-3 gap-4">
-                                                    <div className="bg-gray-50 rounded-2xl p-5 text-center">
-                                                        <Clock className="w-4 h-4 text-indigo-500 mx-auto mb-2" />
-                                                        <p className="text-lg font-black text-gray-900">{stats.weeklyTimeSpentMinutes}m</p>
-                                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">This week</p>
-                                                    </div>
-                                                    <div className="bg-gray-50 rounded-2xl p-5 text-center">
-                                                        <CheckCircle2 className="w-4 h-4 text-emerald-500 mx-auto mb-2" />
-                                                        <p className="text-lg font-black text-gray-900">{stats.completedThisWeek}</p>
-                                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Completed</p>
-                                                    </div>
-                                                    <div className="bg-gray-50 rounded-2xl p-5 text-center">
-                                                        <Flame className="w-4 h-4 text-amber-500 mx-auto mb-2" />
-                                                        <p className="text-lg font-black text-gray-900">{stats.currentStreak}d</p>
-                                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Streak</p>
-                                                    </div>
-                                                </div>
-
-                                                <div className="grid grid-cols-2 gap-4">
-                                                    <div className="bg-gray-50 rounded-2xl p-5 text-center">
-                                                        <CalendarCheck className="w-4 h-4 text-blue-500 mx-auto mb-2" />
-                                                        <p className="text-lg font-black text-gray-900">{stats.attendancePercent ?? '—'}{stats.attendancePercent != null ? '%' : ''}</p>
-                                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Attendance</p>
-                                                    </div>
-                                                    <div className="bg-gray-50 rounded-2xl p-5 text-center">
-                                                        <Award className="w-4 h-4 text-purple-500 mx-auto mb-2" />
-                                                        <p className="text-lg font-black text-gray-900">{stats.globalRank != null ? `Top ${stats.globalRank}%` : '—'}</p>
-                                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Batch rank</p>
-                                                    </div>
-                                                </div>
-
-                                                {/* Strengths & risks */}
-                                                {(stats.strengths.length > 0 || stats.risks.length > 0) && (
-                                                    <div>
-                                                        <h3 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-3">Strengths &amp; risks</h3>
-                                                        <div className="flex flex-wrap gap-2">
-                                                            {stats.strengths.map((topic) => (
-                                                                <span key={`s-${topic}`} className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1.5 rounded-full">
-                                                                    <CheckCircle2 className="w-3 h-3" /> {topic}
-                                                                </span>
-                                                            ))}
-                                                            {stats.risks.map((topic) => (
-                                                                <span key={`r-${topic}`} className="inline-flex items-center gap-1.5 bg-rose-50 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-full">
-                                                                    <ShieldAlert className="w-3 h-3" /> {topic}
-                                                                </span>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                                {/* Teacher comments */}
-                                                {stats.teacherComments.length > 0 && (
-                                                    <div>
-                                                        <h3 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                                                            <MessageSquare className="w-4 h-4 text-indigo-500" /> Teacher comments
-                                                        </h3>
-                                                        <div className="space-y-2">
-                                                            {stats.teacherComments.slice(0, 3).map((c) => (
-                                                                <div key={c.id} className="bg-indigo-50/60 border border-indigo-100 rounded-xl p-4">
-                                                                    <p className="text-xs font-black text-indigo-900">{c.title}</p>
-                                                                    <p className="text-sm text-gray-700 mt-1">{c.comment}</p>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                )}
-                                            </>
-                                        )}
-                                    </div>
+                                            <ul className="divide-y divide-border-subtle">
+                                                {stats.teacherComments.slice(0, 3).map((c) => (
+                                                    <li key={c.id} className="py-3 first:pt-0 last:pb-0">
+                                                        <p className="text-sm font-bold text-foreground">{c.title}</p>
+                                                        <p className="mt-1 text-sm text-muted-ink">{c.comment}</p>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </section>
+                                    )}
                                 </div>
-                            );
-                        })}
-                    </div>
-                )}
-            </div>
+                            </article>
+                        );
+                    })}
+                </div>
+            )}
 
             {/* Link Modal */}
             {isLinkModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
-                    <div className="absolute inset-0 bg-gray-900/40 backdrop-blur-sm" onClick={() => setIsLinkModalOpen(false)}></div>
-                    <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 animate-in zoom-in duration-200">
-                        <div className="flex justify-between items-center mb-6">
-                            <h2 className="text-2xl font-black text-gray-900">Link Student</h2>
-                            <button onClick={() => setIsLinkModalOpen(false)} className="text-gray-400 hover:text-gray-900"><XCircle className="w-6 h-6" /></button>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="link-student-title">
+                    <button type="button" aria-label="Close" className="absolute inset-0 bg-slate-900/50" onClick={() => setIsLinkModalOpen(false)} />
+                    <div className="relative w-full max-w-md rounded-3xl border border-border-subtle bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
+                        <div className="mb-4 flex items-center justify-between gap-4">
+                            <h2 id="link-student-title" className="font-display text-2xl font-semibold text-foreground">Link Student</h2>
+                            <button
+                                type="button"
+                                onClick={() => setIsLinkModalOpen(false)}
+                                aria-label="Close"
+                                className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted-ink transition-[background-color,color] duration-[var(--dur-micro)] hover:bg-surface-muted hover:text-foreground active:bg-border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                            >
+                                <X className="h-5 w-5" aria-hidden="true" />
+                            </button>
                         </div>
                         <form onSubmit={handleLinkStudent}>
-                            <p className="text-gray-500 text-sm mb-6 font-medium">Enter the registered email of your child to establish a link. They must already have a student account.</p>
-                            <label className="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Student Email Address</label>
-                            <input 
-                                required 
-                                type="email" 
+                            <p className="mb-6 text-sm text-muted-ink">Enter the registered email of your child to establish a link. They must already have a student account.</p>
+                            <label htmlFor="link-student-email" className="mb-2 block text-sm font-bold text-foreground">Student Email Address</label>
+                            <input
+                                id="link-student-email"
+                                required
+                                type="email"
                                 value={studentEmail}
                                 onChange={(e) => setStudentEmail(e.target.value)}
                                 placeholder="child@example.com"
-                                className="w-full bg-gray-50 border-gray-100 rounded-2xl p-4 mb-8 outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                                className="app-field mb-6"
                             />
-                            <button 
-                                type="submit"
-                                className="w-full bg-indigo-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-indigo-700 transition"
-                            >
+                            <button type="submit" className="app-primary w-full">
                                 Link Account
                             </button>
                         </form>
                     </div>
                 </div>
             )}
-        </div>
+        </main>
     );
 }

@@ -158,7 +158,7 @@ export default function BookCatalogClient() {
       parity.missingImagePages.length ? `no image for pages ${describePageList(parity.missingImagePages)}` : '',
       parity.unexpectedPages.length ? `unexpected pages ${describePageList(parity.unexpectedPages)}` : '',
     ].filter(Boolean).join('; ');
-    return { kind: 'error' as const, text: `${title}: ${parity.pagesHeld} of ${totalPages} pages rendered — ${gaps}. Use Resume page rendering to fill the gaps.` };
+    return { kind: 'error' as const, text: `${title}: ${parity.pagesHeld} of ${totalPages} pages rendered (${gaps}). Use Resume page rendering to fill the gaps.` };
   }
 
   async function uploadBookPdf(bookId: string, file: File | null) {
@@ -187,7 +187,7 @@ export default function BookCatalogClient() {
         await uploadChunkWithRetry(bookId, session.id, index, file.slice(start, end), file.size);
       }
 
-      setMessage({ kind: 'success', text: 'Upload complete — storing and verifying the PDF…' });
+      setMessage({ kind: 'success', text: 'Upload complete. Storing and verifying the PDF…' });
       const finalizeResponse = await fetch(`/api/admin/books/${bookId}/upload-sessions/${session.id}/finalize`, { method: 'POST' });
       const finalizeData = await finalizeResponse.json();
       if (!finalizeResponse.ok) throw new Error(finalizeData.error || 'Could not finalize the upload');
@@ -197,7 +197,7 @@ export default function BookCatalogClient() {
       const inventoryData = await inventoryResponse.json();
       if (!inventoryResponse.ok) throw new Error(inventoryData.error || 'PDF stored, but page inventory failed');
       const totalPages = inventoryData.inventory.totalPages as number;
-      setMessage({ kind: 'success', text: `PDF ready: ${totalPages} pages · ${inventoryData.inventory.sourceProfile.replaceAll('_', ' ').toLowerCase()} profile. Rendering every page…` });
+      setMessage({ kind: 'success', text: `PDF ready: ${totalPages} pages, ${inventoryData.inventory.sourceProfile.replaceAll('_', ' ').toLowerCase()} profile. Rendering every page…` });
       // The book is rendered page for page as part of the upload, so it can be
       // read and selected from straight away. A failure here leaves the stored
       // PDF and the completed batches intact; Resume page rendering continues.
@@ -212,7 +212,7 @@ export default function BookCatalogClient() {
         setRenderingBookId(null);
       }
     } catch (error) {
-      setMessage({ kind: 'error', text: `${error instanceof Error ? error.message : 'Could not upload PDF'} — reselect the same file to resume where it left off.` });
+      setMessage({ kind: 'error', text: `${error instanceof Error ? error.message : 'Could not upload PDF'}. Reselect the same file to resume where it left off.` });
     } finally {
       // Refresh on BOTH outcomes -- the PDF upload itself can succeed and
       // create a real ingestion run even when the very next step (page
@@ -236,7 +236,7 @@ export default function BookCatalogClient() {
       const response = await fetch(`/api/admin/books/${book.id}/ingestions/${run.id}/inventory`, { method: 'POST' });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Page inventory failed');
-      setMessage({ kind: 'success', text: `PDF ready: ${data.inventory.totalPages} pages · ${data.inventory.sourceProfile.replaceAll('_', ' ').toLowerCase()} profile.` });
+      setMessage({ kind: 'success', text: `PDF ready: ${data.inventory.totalPages} pages, ${data.inventory.sourceProfile.replaceAll('_', ' ').toLowerCase()} profile.` });
     } catch (error) {
       setMessage({ kind: 'error', text: error instanceof Error ? error.message : 'Page inventory failed' });
     } finally {
@@ -325,16 +325,16 @@ export default function BookCatalogClient() {
         totalNeedsReview += data.batch.needsReview || 0;
         if (Array.isArray(data.batch.failures) && data.batch.failures.length > 0) allFailures.push(...data.batch.failures);
         if (typeof data.permanentFailures === 'number') permanentFailures = data.permanentFailures;
-        setMessage({ kind: 'success', text: `Extracting ${book.title}: ${totalSaved} question${totalSaved === 1 ? '' : 's'} saved as drafts so far${data.batch.endPage ? ` (through page ${data.batch.endPage})` : ''}${allFailures.length ? ` · ${allFailures.length} page failure${allFailures.length === 1 ? '' : 's'} so far` : ''}…` });
+        setMessage({ kind: 'success', text: `Extracting ${book.title}: ${totalSaved} question${totalSaved === 1 ? '' : 's'} saved as drafts so far${data.batch.endPage ? ` (through page ${data.batch.endPage})` : ''}${allFailures.length ? `, ${allFailures.length} page failure${allFailures.length === 1 ? '' : 's'} so far` : ''}…` });
         if (data.complete || !data.nextStartPage) break;
         startPage = data.nextStartPage;
       }
       const summaryParts = [
-        `${book.title}: extraction complete — ${totalSaved} new draft question${totalSaved === 1 ? '' : 's'} saved`,
+        `${book.title}: extraction complete, ${totalSaved} new draft question${totalSaved === 1 ? '' : 's'} saved`,
         `(${totalDuplicates} duplicate${totalDuplicates === 1 ? '' : 's'} skipped, ${totalNeedsReview} flagged for review)`,
       ];
       if (permanentFailures > 0) {
-        summaryParts.push(`— ${permanentFailures} page${permanentFailures === 1 ? '' : 's'} still failed after retries: ${allFailures.slice(-5).join('; ')}${allFailures.length > 5 ? '…' : ''}`);
+        summaryParts.push(`${permanentFailures} page${permanentFailures === 1 ? '' : 's'} still failed after retries: ${allFailures.slice(-5).join('; ')}${allFailures.length > 5 ? '…' : ''}`);
       } else if (allFailures.length > 0) {
         summaryParts.push(`(${allFailures.length} page failure${allFailures.length === 1 ? '' : 's'} recovered on retry)`);
       }
@@ -373,7 +373,7 @@ export default function BookCatalogClient() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Provider benchmark failed');
-      const metrics = Object.entries(data.benchmark.metrics || {}).slice(0, 5).map(([name, value]) => `${name.replaceAll(/([A-Z])/g, ' $1').toLowerCase()}: ${String(value)}`).join(' · ');
+      const metrics = Object.entries(data.benchmark.metrics || {}).slice(0, 5).map(([name, value]) => `${name.replaceAll(/([A-Z])/g, ' $1').toLowerCase()}: ${String(value)}`).join(', ');
       setMessage({ kind: 'success', text: `${provider.replaceAll('_', ' ')} benchmark completed on page ${pageNumber} in ${data.benchmark.latencyMs} ms. ${metrics}` });
     } catch (error) {
       setMessage({ kind: 'error', text: error instanceof Error ? error.message : 'Provider benchmark failed' });
@@ -389,22 +389,22 @@ export default function BookCatalogClient() {
       <div className="mx-auto max-w-7xl space-y-8">
         <header className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <Link href="/admin/question-bank" className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-brand"><ArrowLeft className="h-4 w-4" /> Question Bank</Link>
-            <h1 className="font-display text-4xl font-black">Book Ingestion Library</h1>
-            <p className="mt-2 text-slate-600 dark:text-slate-400">Register each exact edition before uploading its PDF. This preserves question, answer and source-page lineage.</p>
+            <Link href="/admin/question-bank" className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Question Bank</Link>
+            <h1 className="font-display text-3xl font-semibold text-foreground">Book Ingestion Library</h1>
+            <p className="mt-2 max-w-2xl text-muted-ink">Register each exact edition before uploading its PDF. This preserves question, answer and source-page lineage.</p>
+            <p className="mt-1 text-sm font-semibold text-amber-800 dark:text-amber-300">Pilot mode: no new paid subscription required yet.</p>
           </div>
-          <div className="flex flex-col items-end gap-2">
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm font-semibold text-amber-900 dark:bg-amber-500/10 dark:border-amber-500/20">Pilot mode: no new paid subscription required yet.</div>
-            <Link href="/admin/question-bank/review-queue" className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-black text-slate-700 hover:bg-slate-50 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
-              <ClipboardCheck className="h-4 w-4 text-indigo-600 dark:text-brand" /> Review queue
+          <nav aria-label="Book pipeline pages" className="flex flex-wrap gap-1 md:justify-end">
+            <Link href="/admin/question-bank/review-queue" className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 motion-reduce:transition-none">
+              <ClipboardCheck className="h-4 w-4 text-brand" aria-hidden="true" /> Review queue
             </Link>
-            <Link href="/admin/question-bank/drafts" className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-black text-slate-700 hover:bg-slate-50 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
-              <CalendarClock className="h-4 w-4 text-indigo-600 dark:text-brand" /> Extracted drafts
+            <Link href="/admin/question-bank/drafts" className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 motion-reduce:transition-none">
+              <CalendarClock className="h-4 w-4 text-brand" aria-hidden="true" /> Extracted drafts
             </Link>
-            <Link href="/admin/question-bank/provider-pilot" className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-black text-slate-700 hover:bg-slate-50 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
-              <Scale className="h-4 w-4 text-indigo-600 dark:text-brand" /> Provider pilot
+            <Link href="/admin/question-bank/provider-pilot" className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 motion-reduce:transition-none">
+              <Scale className="h-4 w-4 text-brand" aria-hidden="true" /> Provider pilot
             </Link>
-          </div>
+          </nav>
         </header>
 
         {message && <div className={`rounded-xl border px-4 py-3 font-semibold ${message.kind === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-800'}`}>{message.text}</div>}
@@ -414,12 +414,12 @@ export default function BookCatalogClient() {
             <h2 className="font-display flex items-center gap-2 text-xl font-black"><Plus className="h-5 w-5 text-indigo-600 dark:text-brand" /> Register a book</h2>
             <label className="block text-sm font-bold">Title *<input required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 dark:border-white/10" /></label>
             <div className="grid grid-cols-2 gap-3">
-              <label className="block text-sm font-bold">Class *<select value={form.className} onChange={e => setForm({ ...form, className: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 dark:border-white/10"><option>Class 11</option><option>Class 12</option></select></label>
+              <label className="block text-sm font-bold">Class *<select value={form.className} onChange={e => setForm({ ...form, className: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 dark:border-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"><option>Class 11</option><option>Class 12</option></select></label>
               <label className="block text-sm font-bold">Board<input value={form.board} onChange={e => setForm({ ...form, board: e.target.value })} placeholder="CBSE" className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 dark:border-white/10" /></label>
             </div>
             {(['author', 'publisher', 'edition', 'isbn'] as const).map(field => <label key={field} className="block text-sm font-bold capitalize">{field}<input value={form[field]} onChange={e => setForm({ ...form, [field]: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 dark:border-white/10" /></label>)}
             <label className="block text-sm font-bold">Publication year<input type="number" value={form.publicationYear} onChange={e => setForm({ ...form, publicationYear: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 dark:border-white/10" /></label>
-            <button disabled={saving} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet px-4 py-3 font-black text-white disabled:opacity-60">{saving ? <Loader2 className="h-5 w-5 animate-spin" /> : <BookOpen className="h-5 w-5" />} Register edition</button>
+            <button disabled={saving} className="app-primary w-full">{saving ? <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" /> : <BookOpen className="h-5 w-5" />} Register edition</button>
           </form>
 
           <div className="rounded-3xl border border-slate-200 bg-white shadow-sm dark:bg-surface dark:border-white/10">
@@ -427,7 +427,7 @@ export default function BookCatalogClient() {
               <Search className="h-5 w-5 text-slate-400 dark:text-slate-500" /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search title, author, publisher or ISBN" className="w-full outline-none" />
             </div>
             <div className="divide-y divide-slate-100">
-              {loading && <div className="flex justify-center p-12"><Loader2 className="h-7 w-7 animate-spin text-indigo-600 dark:text-brand" /></div>}
+              {loading && <div className="flex justify-center p-12"><Loader2 className="h-7 w-7 animate-spin text-indigo-600 dark:text-brand motion-reduce:animate-none" /></div>}
               {!loading && books.length === 0 && <div className="p-12 text-center text-slate-500 dark:text-slate-400">No books registered yet.</div>}
               {!loading && books.map(book => (
                 <article key={book.id} className="p-6">
@@ -435,61 +435,61 @@ export default function BookCatalogClient() {
                     <div>
                       <div className="mb-2 flex flex-wrap gap-2"><span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-black text-indigo-700 dark:text-brand dark:bg-brand/10">{book.className}</span>{book.board && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold dark:bg-white/5">{book.board}</span>}</div>
                       <h3 className="font-display text-xl font-black">{book.title}</h3>
-                      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{[book.author, book.publisher, book.edition, book.publicationYear].filter(Boolean).join(' · ') || 'Edition details not supplied'}</p>
+                      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{[book.author, book.publisher, book.edition, book.publicationYear].filter(Boolean).join(', ') || 'Edition details not supplied'}</p>
                       {book.isbn && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">ISBN {book.isbn}</p>}
                     </div>
-                    <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                      <div className="rounded-xl bg-slate-50 p-3 dark:bg-surface-muted"><strong className="block text-lg">{book._count.chapters}</strong>chapters</div>
-                      <div className="rounded-xl bg-slate-50 p-3 dark:bg-surface-muted"><strong className="block text-lg">{book._count.questions}</strong>questions</div>
-                      <div className="rounded-xl bg-slate-50 p-3 dark:bg-surface-muted"><strong className="block text-lg">{book._count.ingestionRuns}</strong>imports</div>
-                    </div>
+                    <dl className="grid grid-cols-3 gap-x-5 text-sm text-muted-ink">
+                      <div><dd className="font-display text-xl font-semibold tabular-nums text-foreground">{book._count.chapters}</dd><dt>chapters</dt></div>
+                      <div><dd className="font-display text-xl font-semibold tabular-nums text-foreground">{book._count.questions}</dd><dt>questions</dt></div>
+                      <div><dd className="font-display text-xl font-semibold tabular-nums text-foreground">{book._count.ingestionRuns}</dd><dt>imports</dt></div>
+                    </dl>
                   </div>
                   {book.ingestionRuns[0] && book.ingestionRuns[0].status !== 'FAILED' && (
                     <div className="mt-4 flex flex-wrap items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-                      <CheckCircle2 className="h-4 w-4" /> Latest import: {book.ingestionRuns[0].stage.replaceAll('_', ' ')} ({book.ingestionRuns[0].progress}%)
-                      {book.ingestionRuns[0].totalPages && <span>· {book.ingestionRuns[0].totalPages} pages</span>}
-                      {book.ingestionRuns[0].extractedQuestions > 0 && <span>· {book.ingestionRuns[0].extractedQuestions} draft questions</span>}
-                      {book.ingestionRuns[0].reviewRequired > 0 && <span className="text-amber-700 dark:text-amber-400">· {book.ingestionRuns[0].reviewRequired} need review</span>}
-                      {book.ingestionRuns[0].providerConfig?.sourceProfile && <span>· {book.ingestionRuns[0].providerConfig.sourceProfile.replaceAll('_', ' ').toLowerCase()}</span>}
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Latest import: {book.ingestionRuns[0].stage.charAt(0) + book.ingestionRuns[0].stage.slice(1).toLowerCase().replaceAll('_', ' ')} ({Math.round(book.ingestionRuns[0].progress)}%)
+                      {book.ingestionRuns[0].totalPages && <span className="border-l border-emerald-700/30 pl-2 dark:border-emerald-400/30">{book.ingestionRuns[0].totalPages} pages</span>}
+                      {book.ingestionRuns[0].extractedQuestions > 0 && <span className="border-l border-emerald-700/30 pl-2 dark:border-emerald-400/30">{book.ingestionRuns[0].extractedQuestions} draft questions</span>}
+                      {book.ingestionRuns[0].reviewRequired > 0 && <span className="border-l border-emerald-700/30 pl-2 text-amber-700 dark:border-emerald-400/30 dark:text-amber-400">{book.ingestionRuns[0].reviewRequired} need review</span>}
+                      {book.ingestionRuns[0].providerConfig?.sourceProfile && <span className="border-l border-emerald-700/30 pl-2 dark:border-emerald-400/30">{book.ingestionRuns[0].providerConfig.sourceProfile.replaceAll('_', ' ').toLowerCase()}</span>}
                     </div>
                   )}
                   {book.ingestionRuns[0]?.status === 'FAILED' && !book.ingestionRuns[0].totalPages && (
                     <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm dark:bg-red-500/10 dark:border-red-500/20">
                       <p className="font-black text-red-800">Page inventory failed for the last uploaded PDF.</p>
                       {book.ingestionRuns[0].errorMessage && <p className="mt-1 max-h-24 overflow-y-auto whitespace-pre-wrap font-mono text-xs text-red-700 dark:text-red-400">{book.ingestionRuns[0].errorMessage}</p>}
-                      <button onClick={() => void retryInventory(book)} disabled={anyBusy || uploadingBookId === book.id} className="mt-2 inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-black text-white disabled:opacity-60">
-                        {uploadingBookId === book.id ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Retry page inventory
+                      <button onClick={() => void retryInventory(book)} disabled={anyBusy || uploadingBookId === book.id} className="mt-2 inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-black text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+                        {uploadingBookId === book.id ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : null} Retry page inventory
                       </button>
                     </div>
                   )}
                   <div className="mt-4 border-t border-slate-100 pt-4 dark:border-white/10">
                     <div className="flex items-center gap-3">
-                      <label className={`inline-flex cursor-pointer items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-black text-white ${uploadingBookId ? 'pointer-events-none opacity-60' : ''}`}>
-                        {uploadingBookId === book.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                      <label className={`app-secondary cursor-pointer whitespace-nowrap focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${uploadingBookId ? 'pointer-events-none opacity-60' : ''}`}>
+                        {uploadingBookId === book.id ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Plus className="h-4 w-4" />}
                         {uploadingBookId === book.id ? (uploadProgress ? `Uploading ${uploadProgress.percent}%…` : 'Starting upload…') : 'Upload whole PDF'}
                         <input type="file" accept="application/pdf,.pdf" className="sr-only" onChange={event => { void uploadBookPdf(book.id, event.target.files?.[0] || null); event.currentTarget.value = ''; }} />
                       </label>
-                      <button type="button" disabled={Boolean(uploadingBookId)} onClick={() => setImportingImagesFor(book)} data-testid={`import-images-${book.id}`} className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-60 dark:border-white/10 dark:text-slate-200">
+                      <button type="button" disabled={Boolean(uploadingBookId)} onClick={() => setImportingImagesFor(book)} data-testid={`import-images-${book.id}`} className="app-secondary whitespace-nowrap">
                         <ImageIcon className="h-4 w-4" /> Import page images
                       </button>
-                      <span className="text-xs text-slate-500 dark:text-slate-400">Private storage · PDF or page images · maximum 250 MB · resumes automatically if interrupted</span>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">Private storage. A PDF or page images, up to 250 MB; an interrupted upload resumes on its own.</span>
                     </div>
                     {uploadingBookId === book.id && uploadProgress && (
                       <div className="mt-3">
                         <div className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
-                          <div className="h-full rounded-full bg-indigo-600 dark:bg-brand transition-all duration-300" style={{ width: `${uploadProgress.percent}%` }} />
+                          <div className="h-full rounded-full bg-indigo-600 dark:bg-brand transition duration-300" style={{ width: `${uploadProgress.percent}%` }} />
                         </div>
                         <p className="mt-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
                           {(uploadProgress.bytesUploaded / 1024 / 1024).toFixed(1)} MB / {(uploadProgress.totalBytes / 1024 / 1024).toFixed(1)} MB
-                          {uploadProgress.resumed ? ' · resumed from a previous attempt' : ''}
+                          {uploadProgress.resumed ? ', resumed from a previous attempt' : ''}
                         </p>
                       </div>
                     )}
                   </div>
-                  {book.ingestionRuns[0]?.totalPages && book.ingestionRuns[0].processedPages < book.ingestionRuns[0].totalPages && <button onClick={() => void renderBookPages(book)} disabled={anyBusy} className="mt-3 inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-black text-indigo-700 disabled:opacity-60 dark:text-brand dark:bg-brand/10 dark:border-brand/20">{renderingBookId === book.id && <Loader2 className="h-4 w-4 animate-spin" />}{book.ingestionRuns[0].processedPages ? 'Resume page rendering' : 'Render and analyse pages'} · {book.ingestionRuns[0].processedPages}/{book.ingestionRuns[0].totalPages}</button>}
+                  {book.ingestionRuns[0]?.totalPages && book.ingestionRuns[0].processedPages < book.ingestionRuns[0].totalPages && <button onClick={() => void renderBookPages(book)} disabled={anyBusy} className="mt-3 inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-black text-indigo-700 disabled:opacity-60 dark:text-brand dark:bg-brand/10 dark:border-brand/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">{renderingBookId === book.id && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />}{book.ingestionRuns[0].processedPages ? 'Resume page rendering' : 'Render and analyse pages'}, {book.ingestionRuns[0].processedPages}/{book.ingestionRuns[0].totalPages}</button>}
                   {book.ingestionRuns[0]?.processedPages > 0 && (
-                    <Link href={`/admin/question-bank/books/${book.id}/manifest`} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet px-4 py-2.5 text-sm font-black text-white hover:opacity-90">
-                      <ListTree className="h-4 w-4" /> {book.confirmedChapters > 0 ? `Chapter manifest · ${book.confirmedChapters} confirmed` : book._count.chapters > 0 ? `Confirm chapter manifest · ${book._count.chapters} draft` : 'Confirm chapter manifest'}
+                    <Link href={`/admin/question-bank/books/${book.id}/manifest`} className="app-secondary mt-3">
+                      <ListTree className="h-4 w-4" /> {book.confirmedChapters > 0 ? `Chapter manifest, ${book.confirmedChapters} confirmed` : book._count.chapters > 0 ? `Confirm chapter manifest, ${book._count.chapters} draft` : 'Confirm chapter manifest'}
                     </Link>
                   )}
                   {book.ingestionRuns[0]?.processedPages > 0 && book.confirmedChapters > 0 && (
@@ -498,28 +498,28 @@ export default function BookCatalogClient() {
                     </div>
                   )}
                   {book.ingestionRuns[0]?.processedPages > 0 && (
-                    <button onClick={() => void extractBookQuestions(book)} disabled={anyBusy} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-black text-emerald-800 disabled:opacity-60 sm:ml-3 dark:bg-emerald-500/10">
-                      {extractingBookId === book.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                    <button onClick={() => void extractBookQuestions(book)} disabled={anyBusy} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-black text-emerald-800 disabled:opacity-60 sm:ml-3 dark:bg-emerald-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+                      {extractingBookId === book.id ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Sparkles className="h-4 w-4" />}
                       {book.confirmedChapters > 0 ? 'Extract whole book (ignores manifest)' : 'Extract questions (no manifest confirmed yet)'}
                     </button>
                   )}
                   {book.ingestionRuns[0]?.processedPages > 0 && (
-                    <Link href={`/admin/question-bank/books/${book.id}/figures`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 sm:ml-3 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
+                    <Link href={`/admin/question-bank/books/${book.id}/figures`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 sm:ml-3 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                       <ImageIcon className="h-4 w-4" /> Figures
                     </Link>
                   )}
                   {book.ingestionRuns[0]?.processedPages > 0 && (
-                    <Link href={`/admin/question-bank/books/${book.id}/source`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 sm:ml-3 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
+                    <Link href={`/admin/question-bank/books/${book.id}/source`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 sm:ml-3 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                       <ScanText className="h-4 w-4" /> Source book
                     </Link>
                   )}
                   {book.ingestionRuns[0]?.processedPages > 0 && (
-                    <Link href={`/admin/question-bank/books/${book.id}/read`} data-testid={`read-book-${book.id}`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-indigo-300 bg-indigo-50 px-4 py-2.5 text-sm font-black text-indigo-700 hover:bg-indigo-100 sm:ml-3 dark:border-brand/30 dark:bg-brand/10 dark:text-brand">
+                    <Link href={`/admin/question-bank/books/${book.id}/read`} data-testid={`read-book-${book.id}`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-indigo-300 bg-indigo-50 px-4 py-2.5 text-sm font-black text-indigo-700 hover:bg-indigo-100 sm:ml-3 dark:border-brand/30 dark:bg-brand/10 dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                       <BookOpen className="h-4 w-4" /> Compare with questions
                     </Link>
                   )}
                   {book.ingestionRuns[0]?.processedPages > 0 && (
-                    <Link href={`/admin/question-bank/books/${book.id}/coverage`} data-testid={`coverage-${book.id}`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 sm:ml-3 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
+                    <Link href={`/admin/question-bank/books/${book.id}/coverage`} data-testid={`coverage-${book.id}`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 sm:ml-3 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                       <ListTree className="h-4 w-4" /> Coverage
                     </Link>
                   )}
@@ -530,28 +530,28 @@ export default function BookCatalogClient() {
                       disabled={publishingBookId === book.id}
                       data-testid={`smartbook-toggle-${book.id}`}
                       aria-pressed={Boolean(book.smartbookPublishedAt)}
-                      className={`mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-black disabled:opacity-60 sm:ml-3 ${book.smartbookPublishedAt ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:bg-surface dark:border-white/10 dark:text-slate-300'}`}
+                      className={`mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-black disabled:opacity-60 sm:ml-3 ${book.smartbookPublishedAt ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:bg-surface dark:border-white/10 dark:text-slate-300'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                     >
-                      {publishingBookId === book.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookOpen className="h-4 w-4" />}
+                      {publishingBookId === book.id ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <BookOpen className="h-4 w-4" />}
                       {book.smartbookPublishedAt ? 'Published to students (withdraw)' : 'Publish to students'}
                     </button>
                   )}
                   {book.ingestionRuns[0]?.processedPages > 0 && (
-                    <Link href={`/admin/question-bank/books/${book.id}/revision`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 sm:ml-3 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
+                    <Link href={`/admin/question-bank/books/${book.id}/revision`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 sm:ml-3 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                       <Layers className="h-4 w-4" /> Revision content
                     </Link>
                   )}
                   {book.ingestionRuns[0]?.processedPages > 0 && (
-                    <Link href={`/admin/question-bank/books/${book.id}/provider-agreement`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 sm:ml-3 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
+                    <Link href={`/admin/question-bank/books/${book.id}/provider-agreement`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 sm:ml-3 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                       <GitCompareArrows className="h-4 w-4" /> Provider Agreement
                     </Link>
                   )}
                   {book.confirmedChapters > 0 && (
-                    <Link href={`/admin/question-bank/books/${book.id}/reconciliation`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 sm:ml-3 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted">
+                    <Link href={`/admin/question-bank/books/${book.id}/reconciliation`} className="mt-3 ml-0 inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 sm:ml-3 dark:bg-surface dark:border-white/10 dark:text-slate-300 hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                       <ClipboardCheck className="h-4 w-4" /> Reconciliation
                     </Link>
                   )}
-                  {book.ingestionRuns[0]?.processedPages > 0 && <div className="mt-3 flex flex-wrap gap-2"><button onClick={() => void benchmarkBook(book, 'GEMINI_VISION')} disabled={anyBusy} className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-black text-violet-700 disabled:opacity-60 dark:text-brand-violet dark:bg-brand-violet/10">{benchmarkingKey === `${book.id}:GEMINI_VISION` && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Benchmark Gemini</button><button onClick={() => void benchmarkBook(book, 'MATHPIX_OCR')} disabled={anyBusy} className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 disabled:opacity-60 dark:text-emerald-400 dark:bg-emerald-500/10 dark:border-emerald-500/20">{benchmarkingKey === `${book.id}:MATHPIX_OCR` && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Benchmark Mathpix</button><span className="self-center text-xs text-slate-500 dark:text-slate-400">One selected page only; credits are never spent automatically.</span></div>}
+                  {book.ingestionRuns[0]?.processedPages > 0 && <div className="mt-3 flex flex-wrap gap-2"><button onClick={() => void benchmarkBook(book, 'GEMINI_VISION')} disabled={anyBusy} className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-black text-violet-700 disabled:opacity-60 dark:text-brand-violet dark:bg-brand-violet/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">{benchmarkingKey === `${book.id}:GEMINI_VISION` && <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />}Benchmark Gemini</button><button onClick={() => void benchmarkBook(book, 'MATHPIX_OCR')} disabled={anyBusy} className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 disabled:opacity-60 dark:text-emerald-400 dark:bg-emerald-500/10 dark:border-emerald-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">{benchmarkingKey === `${book.id}:MATHPIX_OCR` && <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />}Benchmark Mathpix</button><span className="self-center text-xs text-slate-500 dark:text-slate-400">One selected page only; credits are never spent automatically.</span></div>}
                 </article>
               ))}
             </div>

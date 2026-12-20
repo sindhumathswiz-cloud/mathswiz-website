@@ -12,15 +12,16 @@ const REASON_LABEL: Record<RecoverableReason, string> = {
   MEDIUM: 'Medium questions missed',
 };
 
-const CARD = 'bg-white dark:bg-surface p-8 rounded-[40px] border border-slate-200 dark:border-white/10 shadow-sm';
-const TITLE = 'font-display text-lg font-black text-slate-900 dark:text-white uppercase tracking-tighter';
-const SUB = 'text-xs font-medium text-slate-500 dark:text-slate-400';
+const CARD = 'rounded-3xl border border-border-subtle bg-surface p-6 shadow-[var(--shadow-card)] md:p-8';
+const TITLE = 'text-lg font-bold text-foreground';
+const SUB = 'text-sm text-muted-ink';
+const STAT_LABEL = 'text-sm font-bold text-muted-ink';
 
 function Heading({ icon: Icon, title, sub }: { icon: React.ComponentType<{ className?: string }>; title: string; sub: string }) {
   return (
     <div className="mb-6">
-      <div className="flex items-center gap-2 mb-2">
-        <Icon className="w-5 h-5 text-indigo-600 dark:text-brand" />
+      <div className="flex items-center gap-2 mb-1">
+        <Icon className="w-5 h-5 text-muted-ink" aria-hidden="true" />
         <h3 className={TITLE}>{title}</h3>
       </div>
       <p className={SUB}>{sub}</p>
@@ -37,46 +38,46 @@ export default function ExamQualityPanel({ analysis }: { analysis: ExamAnalysis 
   if (!hasAnswers && analysis.recoverable.total === 0) return null;
 
   return (
-    <section aria-labelledby="exam-quality-heading" className="space-y-8" data-testid="exam-quality">
+    <section aria-labelledby="exam-quality-heading" className="space-y-6" data-testid="exam-quality">
       <div>
-        <h2 id="exam-quality-heading" className="font-display text-2xl font-black text-slate-900 dark:text-white tracking-tight">How your marks were won and lost</h2>
+        <h2 id="exam-quality-heading" className="font-display text-2xl font-semibold text-foreground">How your marks were won and lost</h2>
         {analysis.takeaways.length > 0 && (
           <ul className="mt-4 grid gap-2 md:grid-cols-2" data-testid="exam-takeaways">
             {analysis.takeaways.map((line) => (
-              <li key={line} className="text-sm font-medium text-slate-700 dark:text-slate-300 bg-indigo-50/60 dark:bg-brand/10 border border-indigo-100 dark:border-brand/20 rounded-2xl px-5 py-3">{line}</li>
+              <li key={line} className="rounded-2xl border-l-4 border-primary bg-surface px-5 py-3 text-sm text-foreground shadow-[var(--shadow-card)]">{line}</li>
             ))}
           </ul>
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Negative marking */}
         {analysis.hasNegativeMarking && (
           <div className={CARD} data-testid="negative-marking-card">
             <Heading icon={MinusCircle} title="Cost of negative marking" sub="Marks earned, marks taken back, and the accuracy at which attempting a question pays." />
             <dl className="grid grid-cols-3 gap-4 mb-6">
-              <div><dt className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Earned</dt><dd className="text-2xl font-black text-emerald-600 dark:text-emerald-400">+{marks(analysis.grossMarks)}</dd></div>
-              <div><dt className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Deducted</dt><dd className="text-2xl font-black text-rose-600 dark:text-rose-400" data-testid="marks-deducted">−{marks(analysis.negativeMarksLost)}</dd></div>
-              <div><dt className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">Net</dt><dd className="text-2xl font-black text-slate-900 dark:text-white">{marks(analysis.netMarks)}</dd></div>
+              <div><dt className={STAT_LABEL}>Earned</dt><dd className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">+{marks(analysis.grossMarks)}</dd></div>
+              <div><dt className={STAT_LABEL}>Deducted</dt><dd className="text-2xl font-extrabold text-rose-600 dark:text-rose-400" data-testid="marks-deducted">−{marks(analysis.negativeMarksLost)}</dd></div>
+              <div><dt className={STAT_LABEL}>Net</dt><dd className="text-2xl font-extrabold text-foreground">{marks(analysis.netMarks)}</dd></div>
             </dl>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <caption className="sr-only">Accuracy and break-even accuracy by section</caption>
                 <thead>
-                  <tr className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                  <tr className="text-left text-sm font-bold text-muted-ink">
                     <th scope="col" className="py-2 pr-4">Section</th>
                     <th scope="col" className="py-2 pr-4">Scheme</th>
                     <th scope="col" className="py-2 pr-4 text-right">Your accuracy</th>
                     <th scope="col" className="py-2 text-right">Needed to break even</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5 text-slate-800 dark:text-slate-200">
+                <tbody className="divide-y divide-border-subtle text-foreground">
                   {analysis.sections.map((row) => (
                     <tr key={row.title}>
                       <th scope="row" className="py-3 pr-4 text-left font-bold">{row.title}</th>
                       <td className="py-3 pr-4 whitespace-nowrap">+{row.marksPerQuestion} / {row.negativeMarks > 0 ? `−${row.negativeMarks}` : 'no penalty'}</td>
-                      <td className="py-3 pr-4 text-right font-bold">{row.accuracy == null ? '—' : `${row.accuracy}%`}</td>
-                      <td className="py-3 text-right font-bold">{row.breakEven == null ? '—' : `above ${row.breakEven}%`}</td>
+                      <td className="py-3 pr-4 text-right font-bold">{row.accuracy == null ? 'Not attempted' : `${row.accuracy}%`}</td>
+                      <td className="py-3 text-right font-bold">{row.breakEven == null ? 'Any accuracy' : `above ${row.breakEven}%`}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -97,13 +98,13 @@ export default function ExamQualityPanel({ analysis }: { analysis: ExamAnalysis 
             {analysis.byDifficulty.map((d) => (
               <li key={d.difficulty}>
                 <div className="flex items-baseline justify-between text-sm">
-                  <span className="font-bold text-slate-900 dark:text-white">{DIFFICULTY_LABEL[d.difficulty]}</span>
-                  <span className="font-medium text-slate-500 dark:text-slate-400">
-                    {d.attempted === 0 ? 'None attempted' : `${d.correct} of ${d.attempted} right`}{d.skipped > 0 ? ` · ${d.skipped} left blank` : ''}
+                  <span className="font-bold text-foreground">{DIFFICULTY_LABEL[d.difficulty]}</span>
+                  <span className="text-muted-ink">
+                    {d.attempted === 0 ? 'None attempted' : `${d.correct} of ${d.attempted} right`}{d.skipped > 0 ? `, ${d.skipped} left blank` : ''}
                   </span>
                 </div>
                 <div
-                  className="mt-2 h-2.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden"
+                  className="mt-2 h-2.5 rounded-full bg-surface-muted overflow-hidden"
                   role="img"
                   aria-label={`${DIFFICULTY_LABEL[d.difficulty]} questions: ${d.accuracy == null ? 'none attempted' : `${d.accuracy}% correct`}`}
                 >
@@ -118,10 +119,10 @@ export default function ExamQualityPanel({ analysis }: { analysis: ExamAnalysis 
         {guesses.count > 0 && (
           <div className={CARD} data-testid="guess-card">
             <Heading icon={Dices} title="Quick answers" sub="Answers given in under half your usual time are treated as guesses." />
-            <p className="text-3xl font-black text-slate-900 dark:text-white">
-              {guesses.correct} of {guesses.count} <span className="text-base font-bold text-slate-500 dark:text-slate-400">right</span>
+            <p className="text-3xl font-extrabold text-foreground">
+              {guesses.correct} of {guesses.count} <span className="text-base font-bold text-muted-ink">right</span>
             </p>
-            <p className="mt-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+            <p className="mt-2 text-sm text-foreground">
               {guesses.netMarks < 0
                 ? `These cost you ${guesses.costMarks} marks net. Leaving them blank would have scored higher.`
                 : guesses.netMarks > 0
@@ -135,12 +136,12 @@ export default function ExamQualityPanel({ analysis }: { analysis: ExamAnalysis 
         {recoverable.total > 0 && (
           <div className={CARD} data-testid="recoverable-card">
             <Heading icon={LifeBuoy} title="Marks within reach" sub="Lost on easier questions or to careless slips, so the quickest marks to win back." />
-            <p className="text-4xl font-black text-indigo-600 dark:text-brand" data-testid="recoverable-total">{marks(recoverable.total)}</p>
+            <p className="text-4xl font-extrabold text-foreground" data-testid="recoverable-total">{marks(recoverable.total)}</p>
             <ul className="mt-4 space-y-2 text-sm">
               {(Object.keys(REASON_LABEL) as RecoverableReason[]).filter((reason) => recoverable.byReason[reason] > 0).map((reason) => (
-                <li key={reason} className="flex items-center justify-between rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 px-4 py-3">
-                  <span className="font-bold text-slate-800 dark:text-slate-200">{REASON_LABEL[reason]}</span>
-                  <span className="font-black text-slate-900 dark:text-white">{marks(recoverable.byReason[reason])}</span>
+                <li key={reason} className="flex items-center justify-between rounded-2xl bg-surface-muted px-4 py-3">
+                  <span className="font-bold text-foreground">{REASON_LABEL[reason]}</span>
+                  <span className="font-extrabold text-foreground">{marks(recoverable.byReason[reason])}</span>
                 </li>
               ))}
             </ul>

@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 /** A teacher reads any active book whole (published or not), with a whiteboard beside it. */
 export default async function TeacherBookReaderPage({ params, searchParams }: { params: Promise<{ bookId: string }>; searchParams: Promise<{ page?: string }> }) {
   const locked = await requireTeacherPremium('Books are locked', 'Premium teachers can read every published book with a whiteboard beside it.');
-  if (locked) return <div className="min-h-screen bg-slate-50 dark:bg-background p-8">{locked}</div>;
+  if (locked) return <div className="min-h-screen bg-background p-8">{locked}</div>;
   const session = await requireTeacherSession();
   const { bookId } = await params;
   const book = await loadReaderBook(bookId, { isActive: true });
@@ -19,7 +19,7 @@ export default async function TeacherBookReaderPage({ params, searchParams }: { 
     <BookReader
       bookId={book.id}
       title={book.title}
-      subtitle={[book.className, book.author, book.publisher, book.edition].filter(Boolean).join(' · ')}
+      subtitle={[book.className, book.author, book.publisher, book.edition].filter(Boolean).join(', ')}
       backHref="/teacher/smartbook"
       backLabel="Books"
       pages={book.pages}

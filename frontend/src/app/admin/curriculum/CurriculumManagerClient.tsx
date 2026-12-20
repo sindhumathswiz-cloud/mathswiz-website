@@ -294,10 +294,10 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
 
             return (
                 <div key={item.id} style={{ paddingLeft: level * 20 }}>
-                    <div className={`flex items-center justify-between p-3 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg border border-transparent hover:border-gray-200 dark:hover:border-white/10 transition-all ${level === 0 ? 'bg-white dark:bg-surface mb-2' : ''}`}>
+                    <div className={`flex items-center justify-between p-3 hover:bg-gray-50 dark:hover:bg-white/5 rounded-lg border border-transparent hover:border-gray-200 dark:hover:border-white/10 transition ${level === 0 ? 'bg-white dark:bg-surface mb-2' : ''}`}>
                         <div className="flex items-center gap-3">
                             {hasChildren && (
-                                <button onClick={() => toggleExpand(item.id)} className="p-1 hover:bg-gray-200 rounded transition-colors">
+                                <button onClick={() => toggleExpand(item.id)} className="p-1 hover:bg-gray-200 rounded transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                     {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                                 </button>
                             )}
@@ -312,25 +312,25 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                                     <span className="font-semibold text-gray-900 dark:text-white">{item.name}</span>
                                     {item.isLocked && <Lock className="w-3 h-3 text-gray-400 dark:text-slate-500" />}
                                     {item.source === 'OFFICIAL' && (
-                                        <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold dark:text-blue-400 dark:bg-blue-500/10">OFFICIAL</span>
+                                        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold dark:text-blue-400 dark:bg-blue-500/10">Official</span>
                                     )}
                                     {!item.isApproved && (
-                                        <span className="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1 dark:text-amber-400 dark:bg-amber-500/10">
-                                            <Clock className="w-3 h-3" /> PENDING
+                                        <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1 dark:text-amber-400 dark:bg-amber-500/10">
+                                            <Clock className="w-3 h-3" aria-hidden="true" /> Pending
                                         </span>
                                     )}
                                 </div>
                                 <div className="flex items-center gap-2 mt-0.5">
-                                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${typeColors[item.type]}`}>
-                                        {item.type}
+                                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${typeColors[item.type]}`}>
+                                        {item.type.charAt(0) + item.type.slice(1).toLowerCase()}
                                     </span>
                                     {item.boardType && (
-                                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${boardColors[item.boardType]}`}>
+                                        <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${boardColors[item.boardType]}`}>
                                             {item.boardType}
                                         </span>
                                     )}
                                     {item._count?.questionTags !== undefined && item._count.questionTags > 0 && (
-                                        <span className="text-[10px] text-gray-500 dark:text-slate-400">
+                                        <span className="text-xs text-gray-500 dark:text-slate-400">
                                             {item._count.questionTags} questions
                                         </span>
                                     )}
@@ -342,7 +342,7 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                             {isTopic && !item.isLocked && (
                                 <button
                                     onClick={() => handleAddSubtopic(item.id, item.name)}
-                                    className="p-1.5 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200"
+                                    className="p-1.5 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                     title="Add Subtopic"
                                 >
                                     <Plus className="w-4 h-4" />
@@ -354,13 +354,13 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                                         type="text"
                                         value={editName}
                                         onChange={(e) => setEditName(e.target.value)}
-                                        className="px-3 py-1 border rounded-lg text-sm"
+                                        className="px-3 py-1 border rounded-lg text-sm border-border-subtle"
                                         autoFocus
                                     />
-                                    <button onClick={() => handleUpdateTag(item.id)} disabled={loading} className="p-1 bg-emerald-100 text-emerald-700 rounded-lg hover:bg-emerald-200 dark:text-emerald-400 dark:bg-emerald-500/10">
+                                    <button onClick={() => handleUpdateTag(item.id)} disabled={loading} className="p-1 bg-emerald-100 text-emerald-700 rounded-lg hover:bg-emerald-200 dark:text-emerald-400 dark:bg-emerald-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50">
                                         <CheckCircle className="w-4 h-4" />
                                     </button>
-                                    <button onClick={() => { setEditingId(null); setEditName(''); }} className="p-1 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 dark:bg-white/5 dark:text-slate-300">
+                                    <button onClick={() => { setEditingId(null); setEditName(''); }} className="p-1 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 dark:bg-white/5 dark:text-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                                         <XCircle className="w-4 h-4" />
                                     </button>
                                 </div>
@@ -370,14 +370,14 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                                         <>
                                             <button
                                                 onClick={() => { setEditingId(item.id); setEditName(item.name); }}
-                                                className="p-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 dark:bg-white/5 dark:text-slate-300"
+                                                className="p-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 dark:bg-white/5 dark:text-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                                 title="Edit"
                                             >
                                                 <Edit2 className="w-4 h-4" />
                                             </button>
                                             <button
                                                 onClick={() => handleDeleteTag(item.id)}
-                                                className="p-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 dark:text-red-400 dark:bg-red-500/10"
+                                                className="p-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 dark:text-red-400 dark:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                                 title="Delete"
                                             >
                                                 <Trash2 className="w-4 h-4" />
@@ -403,35 +403,35 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
         <div className="min-h-screen bg-gray-50 p-6 dark:bg-background">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
-                <div className="flex items-center justify-between mb-6">
+                <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="font-display text-2xl font-bold text-gray-900 dark:text-white">Curriculum Manager</h1>
-                        <p className="text-sm text-gray-500 mt-1 dark:text-slate-400">
+                        <h1 className="font-display text-3xl font-semibold text-foreground">Curriculum Manager</h1>
+                        <p className="mt-1 text-sm text-muted-ink">
                             Manage the hierarchical taxonomy structure for curriculum classification
                         </p>
                     </div>
                     <button
                         onClick={() => { setIsAdding(true); setNewTag({ name: '', type: 'TOPIC', boardType: '' }); resetCascade(); }}
-                        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white rounded-lg font-bold hover:opacity-90"
+                        className="app-primary self-start"
                     >
-                        <Plus className="w-4 h-4" /> Add Tag
+                        <Plus className="w-4 h-4" aria-hidden="true" /> Add Tag
                     </button>
                 </div>
 
                 {/* Stats */}
-                <div className="grid grid-cols-4 gap-4 mb-6">
+                <dl className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border-subtle bg-border-subtle md:grid-cols-4">
                     {[
-                        { label: 'Total Classes', value: classes.length, color: 'indigo' },
-                        { label: 'Total Topics', value: classes.reduce((acc, c) => acc + (c.children?.reduce((a, s) => a + (s.children?.length || 0), 0) || 0), 0), color: 'emerald' },
-                        { label: 'Approved', value: classes.reduce((acc, c) => acc + 1 + (c.children?.length || 0), 0), color: 'blue' },
-                        { label: 'Pending Approval', value: pendingCount, color: 'amber' },
+                        { label: 'Total Classes', value: classes.length },
+                        { label: 'Total Topics', value: classes.reduce((acc, c) => acc + (c.children?.reduce((a, s) => a + (s.children?.length || 0), 0) || 0), 0) },
+                        { label: 'Approved', value: classes.reduce((acc, c) => acc + 1 + (c.children?.length || 0), 0) },
+                        { label: 'Pending Approval', value: pendingCount },
                     ].map((stat, i) => (
-                        <div key={i} className={`bg-white p-4 rounded-xl border border-gray-200 dark:bg-surface dark:border-white/10`}>
-                            <p className="text-xs font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">{stat.label}</p>
-                            <p className={`text-2xl font-black text-${stat.color}-600 mt-1`}>{stat.value}</p>
+                        <div key={i} className="bg-surface p-4">
+                            <dt className="text-sm text-muted-ink">{stat.label}</dt>
+                            <dd className="mt-1 font-display text-2xl font-semibold tabular-nums text-foreground">{stat.value}</dd>
                         </div>
                     ))}
-                </div>
+                </dl>
 
                 {/* Filters */}
                 <div className="bg-white p-4 rounded-xl border border-gray-200 mb-6 flex items-center gap-4 dark:bg-surface dark:border-white/10">
@@ -466,21 +466,21 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                             <h2 className="font-display text-xl font-bold text-gray-900 mb-4 dark:text-white">Add New Tag</h2>
                             <div className="space-y-4">
                                 <div>
-                                    <label className="text-xs font-bold text-gray-500 uppercase dark:text-slate-400">Tag Name</label>
+                                    <label className="text-xs font-bold text-gray-500 dark:text-slate-400">Tag Name</label>
                                     <input
                                         type="text"
                                         value={newTag.name}
                                         onChange={(e) => setNewTag({ ...newTag, name: e.target.value })}
-                                        className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
+                                        className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 border-border-subtle"
                                         placeholder="Enter tag name..."
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-bold text-gray-500 uppercase dark:text-slate-400">Type</label>
+                                    <label className="text-xs font-bold text-gray-500 dark:text-slate-400">Type</label>
                                     <select
                                         value={newTag.type}
                                         onChange={(e) => { setNewTag({ ...newTag, type: e.target.value }); resetCascade(); }}
-                                        className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
+                                        className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 border-border-subtle"
                                     >
                                         <option value="CLASS">Class</option>
                                         <option value="SUBJECT">Subject</option>
@@ -492,11 +492,11 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                                 {/* Board selector for CLASS and SUBJECT */}
                                 {(newTag.type === 'CLASS' || newTag.type === 'SUBJECT') && (
                                     <div>
-                                        <label className="text-xs font-bold text-gray-500 uppercase dark:text-slate-400">Board</label>
+                                        <label className="text-xs font-bold text-gray-500 dark:text-slate-400">Board</label>
                                         <select
                                             value={addBoard}
                                             onChange={(e) => setAddBoard(e.target.value)}
-                                            className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
+                                            className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 border-border-subtle"
                                         >
                                             <option value="">Select board...</option>
                                             {BOARDS.map(b => (
@@ -509,7 +509,7 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                                 {/* Cascade selectors for non-CLASS types */}
                                 {(newTag.type !== 'CLASS') && (
                                     <div>
-                                        <label className="text-xs font-bold text-gray-500 uppercase dark:text-slate-400">
+                                        <label className="text-xs font-bold text-gray-500 dark:text-slate-400">
                                             Parent {newTag.type === 'SUBJECT' ? 'Class' : newTag.type === 'TOPIC' ? 'Subject' : 'Topic'}
                                         </label>
                                         {(newTag.type === 'TOPIC' || newTag.type === 'SUBTOPIC') && (
@@ -517,7 +517,7 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                                                 <select
                                                     value={addBoard}
                                                     onChange={(e) => setAddBoard(e.target.value)}
-                                                    className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 mb-2"
+                                                    className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 mb-2 border-border-subtle"
                                                 >
                                                     <option value="">Select board...</option>
                                                     {BOARDS.map(b => (
@@ -528,7 +528,7 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                                                     value={addClass}
                                                     onChange={(e) => setAddClass(e.target.value)}
                                                     disabled={!addBoard || loadingCascade}
-                                                    className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 mb-2"
+                                                    className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 mb-2 border-border-subtle"
                                                 >
                                                     <option value="">{loadingCascade ? 'Loading...' : 'Select class...'}</option>
                                                     {cascadeClasses.map(c => (
@@ -542,7 +542,7 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                                                 value={addSubject}
                                                 onChange={(e) => setAddSubject(e.target.value)}
                                                 disabled={!addClass || loadingCascade}
-                                                className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 mb-2"
+                                                className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 mb-2 border-border-subtle"
                                             >
                                                 <option value="">{loadingCascade ? 'Loading...' : 'Select subject...'}</option>
                                                 {cascadeSubjects.map(s => (
@@ -555,7 +555,7 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                                                 value={newTag.type === 'SUBJECT' ? addClass : addSubject}
                                                 onChange={(e) => newTag.type === 'SUBJECT' ? setAddClass(e.target.value) : setAddSubject(e.target.value)}
                                                 disabled={loadingCascade}
-                                                className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
+                                                className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 border-border-subtle"
                                             >
                                                 <option value={newTag.type === 'SUBJECT' ? 'Select class...' : 'Select subject...'}>
                                                     {loadingCascade ? 'Loading...' : newTag.type === 'SUBJECT' ? 'Select class...' : 'Select subject...'}
@@ -571,11 +571,11 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                                 {/* Board selector for TOPIC/SUBTOPIC */}
                                 {(newTag.type === 'TOPIC' || newTag.type === 'SUBTOPIC') && (
                                     <div>
-                                        <label className="text-xs font-bold text-gray-500 uppercase dark:text-slate-400">Board (Optional)</label>
+                                        <label className="text-xs font-bold text-gray-500 dark:text-slate-400">Board (Optional)</label>
                                         <select
                                             value={newTag.boardType}
                                             onChange={(e) => setNewTag({ ...newTag, boardType: e.target.value })}
-                                            className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
+                                            className="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 border-border-subtle"
                                         >
                                             <option value="">Inherit from parent</option>
                                             <option value="CBSE">CBSE</option>
@@ -588,16 +588,16 @@ export default function CurriculumManagerClient({ initialClasses, pendingCount }
                             <div className="flex justify-end gap-3 mt-6">
                                 <button
                                     onClick={() => setIsAdding(false)}
-                                    className="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg font-bold hover:bg-gray-200 dark:bg-white/5 dark:text-slate-300"
+                                    className="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg font-bold hover:bg-gray-200 dark:bg-white/5 dark:text-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     onClick={handleAddTag}
                                     disabled={loading}
-                                    className="px-6 py-2 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white rounded-lg font-bold hover:opacity-90 flex items-center gap-2"
+                                    className="app-primary"
                                 >
-                                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                                    {loading ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : null}
                                     Create Tag
                                 </button>
                             </div>

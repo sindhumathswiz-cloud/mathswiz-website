@@ -151,7 +151,7 @@ export const FeeManagement = ({ payments: initialPayments }: FeeManagementProps)
                             <m.icon className="w-6 h-6" />
                         </div>
                         <div>
-                            <p className="text-xs font-black text-gray-500 uppercase tracking-widest dark:text-slate-400">{m.label}</p>
+                            <p className="text-xs font-black text-gray-500 dark:text-slate-400">{m.label}</p>
                             <p className="text-3xl font-black text-gray-900 leading-none mt-1 dark:text-white">₹{m.value.toLocaleString('en-IN')}</p>
                         </div>
                     </div>
@@ -174,7 +174,7 @@ export const FeeManagement = ({ payments: initialPayments }: FeeManagementProps)
                         {filterStatus !== 'ALL' && (
                             <button 
                                 onClick={() => setFilterStatus('ALL')}
-                                className="px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest bg-gray-100 text-gray-500 hover:bg-gray-200 transition-all font-bold dark:bg-white/5 dark:text-slate-400"
+                                className="px-3 py-2 rounded-xl text-xs font-black bg-gray-100 text-gray-500 hover:bg-gray-200 transition font-bold dark:bg-white/5 dark:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                             >
                                 Clear
                             </button>
@@ -183,11 +183,11 @@ export const FeeManagement = ({ payments: initialPayments }: FeeManagementProps)
                             <button 
                                 key={status}
                                 onClick={() => setFilterStatus(status)}
-                                className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                                className={`px-4 py-2 rounded-xl text-xs font-black transition ${
                                     filterStatus === status
                                     ? 'bg-gray-900 dark:bg-white/10 text-white shadow-md'
                                     : 'bg-white dark:bg-surface text-gray-500 dark:text-slate-400 border border-gray-100 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/5'
-                                }`}
+                                } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                             >
                                 {status === 'UNPAID' ? 'Overdue' : status === 'PENDING_VERIFICATION' ? 'To confirm' : status}
                             </button>
@@ -199,11 +199,11 @@ export const FeeManagement = ({ payments: initialPayments }: FeeManagementProps)
                     <table className="w-full text-left">
                         <thead className="bg-gray-50/50 dark:bg-surface-muted">
                             <tr>
-                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Student & Batch</th>
-                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right dark:text-slate-500">Amount</th>
-                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Due Date</th>
-                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Status</th>
-                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right dark:text-slate-500">Actions</th>
+                                <th className="px-6 py-4 text-xs font-black text-gray-400 dark:text-slate-500">Student & Batch</th>
+                                <th className="px-6 py-4 text-xs font-black text-gray-400 text-right dark:text-slate-500">Amount</th>
+                                <th className="px-6 py-4 text-xs font-black text-gray-400 dark:text-slate-500">Due Date</th>
+                                <th className="px-6 py-4 text-xs font-black text-gray-400 dark:text-slate-500">Status</th>
+                                <th className="px-6 py-4 text-xs font-black text-gray-400 text-right dark:text-slate-500">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
@@ -216,13 +216,13 @@ export const FeeManagement = ({ payments: initialPayments }: FeeManagementProps)
                                             </div>
                                             <div>
                                                 <p className="text-sm font-bold text-gray-900 dark:text-white">{p.enrollment?.student?.firstName} {p.enrollment?.student?.lastName}</p>
-                                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-tighter dark:text-slate-500">{p.enrollment?.batch?.name}</p>
+                                                <p className="text-xs font-black text-gray-400 tracking-tighter dark:text-slate-500">{p.enrollment?.batch?.name}</p>
                                             </div>
                                         </div>
                                     </td>
                                     <td className="px-6 py-5 text-right">
                                         <p className="text-sm font-black text-gray-900 dark:text-white">₹{p.amount.toLocaleString()}</p>
-                                        <p className="text-[10px] text-gray-400 font-bold dark:text-slate-500">{p.description}</p>
+                                        <p className="text-xs text-gray-400 font-bold dark:text-slate-500">{p.description}</p>
                                     </td>
                                     <td className="px-6 py-5">
                                         <div className="flex items-center gap-1 text-xs font-bold text-gray-600 dark:text-slate-400" suppressHydrationWarning>
@@ -231,15 +231,15 @@ export const FeeManagement = ({ payments: initialPayments }: FeeManagementProps)
                                         </div>
                                     </td>
                                     <td className="px-6 py-5">
-                                        <span className={`text-[10px] font-black px-2.5 py-1 rounded-full border uppercase tracking-widest ${
-                                            p.status === 'PAID' ? 'bg-emerald-50 border-emerald-100 text-emerald-600 shadow-emerald-50 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400' :
-                                            p.status === 'UNPAID' ? 'bg-rose-50 border-rose-100 text-rose-600 animate-pulse dark:bg-rose-500/10 dark:border-rose-500/20 dark:text-rose-400' :
+                                        <span className={`text-xs font-black px-2.5 py-1 rounded-full border ${
+                                            p.status === 'PAID' ? 'bg-emerald-50 border-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400' :
+                                            p.status === 'UNPAID' ? 'bg-rose-50 border-rose-100 text-rose-600 animate-pulse dark:bg-rose-500/10 dark:border-rose-500/20 dark:text-rose-400 motion-reduce:animate-none' :
                                             'bg-amber-50 border-amber-100 text-amber-600 dark:bg-amber-500/10 dark:border-amber-500/20 dark:text-amber-400'
                                         }`}>
                                             {p.status === 'PENDING_VERIFICATION' ? 'To confirm' : p.status}
                                         </span>
                                         {p.status === 'PENDING_VERIFICATION' && p.transactionId && (
-                                            <p className="mt-1 text-[10px] font-bold text-gray-500 dark:text-slate-400">UPI ref <span className="font-mono">{p.transactionId}</span></p>
+                                            <p className="mt-1 text-xs font-bold text-gray-500 dark:text-slate-400">UPI ref <span className="font-mono">{p.transactionId}</span></p>
                                         )}
                                     </td>
                                     <td className="px-6 py-5 text-right">
@@ -247,7 +247,7 @@ export const FeeManagement = ({ payments: initialPayments }: FeeManagementProps)
                                             {p.status !== 'PAID' && (
                                                 <button 
                                                     onClick={() => handleMarkPaid(p.id)}
-                                                    className="flex items-center gap-2 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white px-4 py-2 rounded-xl text-[10px] font-black hover:opacity-90 transition shadow-lg shadow-indigo-100 dark:shadow-none"
+                                                    className="flex items-center gap-2 bg-indigo-600 dark:bg-brand text-white px-4 py-2 rounded-xl text-xs font-black hover:opacity-90 transition shadow-lg dark:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                                 >
                                                     <CheckCircle2 className="w-3.5 h-3.5" /> MARK PAID
                                                 </button>
@@ -255,7 +255,7 @@ export const FeeManagement = ({ payments: initialPayments }: FeeManagementProps)
                                             {p.status === 'PAID' && (
                                                 <button 
                                                     onClick={() => generateReceipt(p)}
-                                                    className="p-2 text-indigo-600 hover:bg-white rounded-xl transition shadow-sm border border-transparent hover:border-indigo-100 dark:text-brand hover:dark:bg-surface"
+                                                    className="p-2 text-indigo-600 hover:bg-white rounded-xl transition shadow-sm border border-transparent hover:border-indigo-100 dark:text-brand hover:dark:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                                     title="Download Receipt"
                                                 >
                                                     <Printer className="w-4 h-4" />

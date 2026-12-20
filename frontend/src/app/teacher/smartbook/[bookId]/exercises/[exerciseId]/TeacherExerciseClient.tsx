@@ -24,7 +24,7 @@ export default function TeacherExerciseClient({ data, bookmarked }: { data: Exer
       mode="teacher"
       backHref="/teacher/smartbook"
       backLabel="Smartbook"
-      eyebrow={`${data.book.title} · ${data.chapter.chapterNumber ? `${data.chapter.chapterNumber}. ` : ''}${data.chapter.name}`}
+      eyebrow={`${data.book.title}: ${data.chapter.chapterNumber ? `${data.chapter.chapterNumber}. ` : ''}${data.chapter.name}`}
       title={data.exercise.label}
       pages={data.pages}
       readerPages={data.chapterPages}

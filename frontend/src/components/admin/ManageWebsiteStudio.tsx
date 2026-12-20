@@ -162,32 +162,32 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
 
     if (isEditingPage && draftContent) {
         return (
-            <div className="fixed inset-0 bg-white z-[100] flex flex-col overflow-hidden animate-in fade-in duration-300 dark:bg-surface">
+            <div className="fixed inset-0 bg-white z-[100] flex flex-col overflow-hidden animate-in fade-in duration-300 dark:bg-surface motion-reduce:animate-none">
                 {/* Editor Top Bar */}
                 <header className="h-16 bg-white border-b border-gray-200 px-6 flex items-center justify-between shrink-0 shadow-sm dark:bg-surface dark:border-white/10">
                     <div className="flex items-center gap-4">
-                        <button onClick={() => setIsEditingPage(null)} className="p-2 hover:bg-gray-100 rounded-xl transition-colors hover:dark:bg-white/5">
+                        <button onClick={() => setIsEditingPage(null)} className="p-2 hover:bg-gray-100 rounded-xl transition-colors hover:dark:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                             <ChevronLeft className="w-5 h-5 text-gray-500 dark:text-slate-400" />
                         </button>
                         <div className="h-8 w-px bg-gray-200 mx-1" />
                         <div>
                             <h2 className="font-display text-sm font-black text-gray-900 tracking-tight leading-none dark:text-white">{isEditingPage.title}</h2>
-                            <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest mt-1 dark:text-brand">/{isEditingPage.slug === 'home' ? '' : isEditingPage.slug}</p>
+                            <p className="text-xs font-bold text-indigo-600 mt-1 dark:text-brand">/{isEditingPage.slug === 'home' ? '' : isEditingPage.slug}</p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-3">
                         <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200 mr-4 dark:bg-white/5 dark:border-white/10">
-                            <button className="p-2 bg-white shadow-sm rounded-lg text-indigo-600 dark:bg-surface dark:text-brand"><Monitor className="w-4 h-4" /></button>
-                            <button className="p-2 text-gray-400 hover:text-gray-600 dark:text-slate-500 hover:dark:text-slate-400"><Tablet className="w-4 h-4" /></button>
-                            <button className="p-2 text-gray-400 hover:text-gray-600 dark:text-slate-500 hover:dark:text-slate-400"><Smartphone className="w-4 h-4" /></button>
+                            <button className="p-2 bg-white shadow-sm rounded-lg text-indigo-600 dark:bg-surface dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><Monitor className="w-4 h-4" /></button>
+                            <button className="p-2 text-gray-400 hover:text-gray-600 dark:text-slate-500 hover:dark:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><Tablet className="w-4 h-4" /></button>
+                            <button className="p-2 text-gray-400 hover:text-gray-600 dark:text-slate-500 hover:dark:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><Smartphone className="w-4 h-4" /></button>
                         </div>
                         <button 
                             onClick={handleSave}
                             disabled={isSaving}
-                            className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-lg shadow-indigo-100 dark:shadow-none flex items-center gap-2 disabled:opacity-50"
+                            className="app-primary"
                         >
-                            {isSaving ? <Clock className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                            {isSaving ? <Clock className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <Save className="w-4 h-4" />}
                             Publish Live
                         </button>
                     </div>
@@ -200,12 +200,12 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
                         <div className="space-y-4">
                             <div className="flex items-center gap-2 mb-2">
                                 <Layout className="w-4 h-4 text-indigo-600 dark:text-brand" />
-                                <h3 className="font-display text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Global Identity</h3>
+                                <h3 className="font-display text-xs font-black text-gray-400 dark:text-slate-500">Global Identity</h3>
                             </div>
                             
                             <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4 dark:bg-surface dark:border-white/10">
                                 <div className="space-y-1.5">
-                                    <label className="text-[9px] font-black text-gray-400 uppercase ml-1 dark:text-slate-500">Institute Name</label>
+                                    <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Institute Name</label>
                                     <input 
                                         type="text" 
                                         value={draftContent.global.instituteName} 
@@ -214,7 +214,7 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[9px] font-black text-gray-400 uppercase ml-1 dark:text-slate-500">Logo URL</label>
+                                    <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Logo URL</label>
                                     <div className="flex gap-3">
                                         <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200 overflow-hidden dark:bg-white/5 dark:border-white/10">
                                             {draftContent.global.logoUrl ? <img src={draftContent.global.logoUrl} className="w-full h-full object-contain" /> : <ImageIcon className="w-4 h-4 text-gray-400 dark:text-slate-500" />}
@@ -235,7 +235,7 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
                         <div className="space-y-4">
                             <div className="flex items-center gap-2 mb-2">
                                 <Layers className="w-4 h-4 text-indigo-600 dark:text-brand" />
-                                <h3 className="font-display text-[10px] font-black text-gray-400 uppercase tracking-widest dark:text-slate-500">Page Blocks</h3>
+                                <h3 className="font-display text-xs font-black text-gray-400 dark:text-slate-500">Page Blocks</h3>
                             </div>
 
                             {/* Hero Block Accordion */}
@@ -248,7 +248,7 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
                             >
                                 <div className="space-y-4 pt-4">
                                     <div className="space-y-1.5">
-                                        <label className="text-[9px] font-black text-gray-400 uppercase ml-1 dark:text-slate-500">Headline</label>
+                                        <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Headline</label>
                                         <textarea 
                                             value={draftContent.content.hero.title}
                                             onChange={(e) => setDraftContent({ ...draftContent, content: { ...draftContent.content, hero: { ...draftContent.content.hero, title: e.target.value } } })}
@@ -257,7 +257,7 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
                                     </div>
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="space-y-1.5">
-                                            <label className="text-[9px] font-black text-gray-400 uppercase ml-1 dark:text-slate-500">Title Color</label>
+                                            <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Title Color</label>
                                             <div className="flex gap-2">
                                                 <input 
                                                     type="color" 
@@ -265,15 +265,15 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
                                                     onChange={(e) => setDraftContent({ ...draftContent, content: { ...draftContent.content, hero: { ...draftContent.content.hero, style: { ...draftContent.content.hero.style, titleColor: e.target.value } } } })}
                                                     className="w-8 h-8 rounded-lg cursor-pointer border border-gray-200 dark:border-white/10"
                                                 />
-                                                <input type="text" value={draftContent.content.hero.style.titleColor} className="flex-1 text-[10px] font-mono px-2 border rounded-lg" readOnly />
+                                                <input type="text" value={draftContent.content.hero.style.titleColor} className="flex-1 text-xs font-mono px-2 border rounded-lg border-border-subtle" readOnly />
                                             </div>
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-[9px] font-black text-gray-400 uppercase ml-1 dark:text-slate-500">Title Size</label>
+                                            <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Title Size</label>
                                             <select 
                                                 value={draftContent.content.hero.style.titleFontSize}
                                                 onChange={(e) => setDraftContent({ ...draftContent, content: { ...draftContent.content, hero: { ...draftContent.content.hero, style: { ...draftContent.content.hero.style, titleFontSize: e.target.value } } } })}
-                                                className="w-full px-2 py-1.5 border rounded-lg text-[10px] font-bold"
+                                                className="w-full px-2 py-1.5 border rounded-lg text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus border-border-subtle"
                                             >
                                                 <option value="32px">Small</option>
                                                 <option value="48px">Medium</option>
@@ -301,7 +301,7 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
                                                     const news = draftContent.content.testimonials.items.filter((_: any, i: number) => i !== idx);
                                                     setDraftContent({ ...draftContent, content: { ...draftContent.content, testimonials: { ...draftContent.content.testimonials, items: news } } });
                                                 }}
-                                                className="absolute -top-2 -right-2 bg-white shadow-md border w-6 h-6 rounded-full flex items-center justify-center text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity dark:bg-surface"
+                                                className="absolute -top-2 -right-2 bg-white shadow-md border w-6 h-6 rounded-full flex items-center justify-center text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity dark:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 border-border-subtle"
                                             >
                                                 <X className="w-3 h-3" />
                                             </button>
@@ -323,7 +323,7 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
                                                         news[idx].role = e.target.value;
                                                         setDraftContent({ ...draftContent, content: { ...draftContent.content, testimonials: { ...draftContent.content.testimonials, items: news } } });
                                                     }}
-                                                    className="w-full bg-transparent border-b border-gray-300 focus:border-indigo-500 outline-none text-[10px] font-bold p-1 dark:border-white/10"
+                                                    className="w-full bg-transparent border-b border-gray-300 focus:border-indigo-500 outline-none text-xs font-bold p-1 dark:border-white/10"
                                                     placeholder="e.g. Class 10 Student"
                                                 />
                                                 <textarea
@@ -333,7 +333,7 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
                                                         news[idx].comment = e.target.value;
                                                         setDraftContent({ ...draftContent, content: { ...draftContent.content, testimonials: { ...draftContent.content.testimonials, items: news } } });
                                                     }}
-                                                    className="w-full bg-transparent border-none outline-none text-[11px] font-medium resize-none h-16 leading-relaxed"
+                                                    className="w-full bg-transparent border-none outline-none text-xs font-medium resize-none h-16 leading-relaxed"
                                                     placeholder="Student testimonial..."
                                                 />
                                             </div>
@@ -344,7 +344,7 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
                                             const news = [...(draftContent.content.testimonials.items || []), { id: Date.now().toString(), name: "New Student", role: "", comment: "", avatar: "/boy.png" }];
                                             setDraftContent({ ...draftContent, content: { ...draftContent.content, testimonials: { ...draftContent.content.testimonials, items: news } } });
                                         }}
-                                        className="w-full py-3 border-2 border-dashed border-gray-300 rounded-2xl text-[10px] font-black text-gray-400 uppercase tracking-widest hover:border-indigo-300 hover:text-indigo-400 transition-all flex items-center justify-center gap-2 dark:border-white/10 dark:text-slate-500"
+                                        className="w-full py-3 border-2 border-dashed border-gray-300 rounded-2xl text-xs font-black text-gray-400 hover:border-indigo-300 hover:text-indigo-400 transition flex items-center justify-center gap-2 dark:border-white/10 dark:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                     >
                                         <Plus className="w-4 h-4" /> Add Story
                                     </button>
@@ -360,16 +360,16 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
                                 icon={Palette}
                             >
                                 <div className="space-y-4 pt-4">
-                                     <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border dark:bg-surface-muted">
+                                     <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border dark:bg-surface-muted border-border-subtle">
                                         <div className="flex items-center gap-3">
                                             <MobileIcon className="w-4 h-4 text-gray-500 dark:text-slate-400" />
-                                            <span className="text-[10px] font-black text-gray-600 uppercase dark:text-slate-400">Dark Mode Support</span>
+                                            <span className="text-xs font-black text-gray-600 dark:text-slate-400">Dark Mode Support</span>
                                         </div>
                                         <button 
                                             onClick={() => setDraftContent({ ...draftContent, theme: { ...draftContent.theme, enableDarkMode: !draftContent.theme.enableDarkMode } })}
-                                            className={`w-10 h-5 rounded-full transition-colors relative ${draftContent.theme.enableDarkMode ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                                            className={`w-10 h-5 rounded-full transition-colors relative ${draftContent.theme.enableDarkMode ? 'bg-indigo-600' : 'bg-gray-300'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                                         >
-                                            <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-all ${draftContent.theme.enableDarkMode ? 'right-1' : 'left-1'}`} />
+                                            <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition ${draftContent.theme.enableDarkMode ? 'right-1' : 'left-1'}`} />
                                         </button>
                                      </div>
                                 </div>
@@ -380,7 +380,7 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
                     {/* Right: Live Preview Iframe Container */}
                     <main className="flex-1 bg-gray-100 flex flex-col relative overflow-hidden dark:bg-white/5">
                         <div className="h-10 bg-gray-200 border-b border-gray-300 flex items-center justify-center gap-4 shrink-0 dark:border-white/10">
-                             <div className="bg-white px-8 py-1 rounded-full border border-gray-300 text-[10px] font-black text-gray-400 flex items-center gap-2 dark:bg-surface dark:border-white/10 dark:text-slate-500">
+                             <div className="bg-white px-8 py-1 rounded-full border border-gray-300 text-xs font-black text-gray-400 flex items-center gap-2 dark:bg-surface dark:border-white/10 dark:text-slate-500">
                                 <Globe className="w-3 h-3" /> mathswiz.com/{isEditingPage.slug === 'home' ? '' : isEditingPage.slug}
                              </div>
                         </div>
@@ -400,48 +400,48 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
     }
 
     return (
-        <div className="p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="p-8 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:animate-none">
             <div className="flex items-center justify-between">
                 <div>
                     <h2 className="font-display text-3xl font-black text-gray-900 tracking-tight dark:text-white">Manage Website</h2>
-                    <p className="text-gray-500 font-medium text-sm mt-1 dark:text-slate-400">Design, edit, and publish your institution's public-facing pages.</p>
+                    <p className="text-gray-500 font-medium text-sm mt-1 dark:text-slate-400">Design, edit, and publish your institution&apos;s public-facing pages.</p>
                 </div>
                 <button 
                     onClick={handleCreatePage}
-                    className="bg-gray-900 hover:bg-black text-white px-6 py-3 rounded-2xl text-sm font-black uppercase tracking-widest transition-all shadow-xl shadow-gray-200 flex items-center gap-2"
+                    className="app-primary"
                 >
-                    <Plus className="w-5 h-5" /> New Page
+                    <Plus className="w-5 h-5" aria-hidden="true" /> New Page
                 </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {sitePages.map((page) => (
-                    <div key={page.id} className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group dark:bg-surface dark:border-white/10">
+                    <div key={page.id} className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 group dark:bg-surface dark:border-white/10 motion-reduce:transition-none">
                         <div className="flex justify-between items-start mb-6">
-                            <div className="p-3 bg-indigo-50 rounded-2xl group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-300 dark:bg-brand/10">
+                            <div className="rounded-2xl p-3 text-brand">
                                 <Globe className="w-6 h-6" />
                             </div>
                             <div className="flex gap-2">
-                                <button className="p-2 text-gray-400 hover:text-indigo-600 dark:text-slate-500 hover:dark:text-brand"><Copy className="w-4 h-4" /></button>
-                                <button onClick={() => handleDelete(page.id)} className="p-2 text-gray-400 hover:text-rose-600 dark:text-slate-500 hover:dark:text-rose-400"><Trash2 className="w-4 h-4" /></button>
+                                <button className="p-2 text-gray-400 hover:text-indigo-600 dark:text-slate-500 hover:dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><Copy className="w-4 h-4" /></button>
+                                <button onClick={() => handleDelete(page.id)} className="p-2 text-gray-400 hover:text-rose-600 dark:text-slate-500 hover:dark:text-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><Trash2 className="w-4 h-4" /></button>
                             </div>
                         </div>
                         
                         <div className="space-y-1">
                             <h3 className="font-display text-lg font-black text-gray-900 dark:text-white">{page.title}</h3>
-                            <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest dark:text-brand">/{page.slug === 'home' ? '' : page.slug}</p>
+                            <p className="text-xs font-bold text-indigo-600 dark:text-brand">/{page.slug === 'home' ? '' : page.slug}</p>
                         </div>
 
                         <div className="mt-8 flex items-center justify-between pt-6 border-t border-gray-100 dark:border-white/10">
                             <div className="flex items-center gap-3">
-                                <button className={`w-10 h-5 rounded-full transition-colors relative ${page.isPublished ? 'bg-emerald-500' : 'bg-gray-300'}`}>
-                                    <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-all ${page.isPublished ? 'right-1' : 'left-1'}`} />
+                                <button className={`w-10 h-5 rounded-full transition-colors relative ${page.isPublished ? 'bg-emerald-500' : 'bg-gray-300'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
+                                    <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition ${page.isPublished ? 'right-1' : 'left-1'}`} />
                                 </button>
-                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-tighter dark:text-slate-500">{page.isPublished ? 'Published' : 'Draft'}</span>
+                                <span className="text-xs font-black text-gray-400 tracking-tighter dark:text-slate-500">{page.isPublished ? 'Published' : 'Draft'}</span>
                             </div>
                             <button 
                                 onClick={() => handleOpenEditor(page)}
-                                className="bg-gray-100 hover:bg-indigo-600 hover:text-white text-gray-900 px-5 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all dark:bg-white/5 dark:text-white"
+                                className="app-secondary min-h-10"
                             >
                                 Edit Visuals
                             </button>
@@ -455,16 +455,16 @@ export const ManageWebsiteStudio = ({ sitePages: initialPages }: ManageWebsiteSt
 
 const EditorAccordion = ({ title, icon: Icon, id, isActive, onClick, children }: any) => {
     return (
-        <div id={`section-${id}`} className={`bg-white rounded-2xl border transition-all duration-300 overflow-hidden ${isActive ? 'border-indigo-200 shadow-lg shadow-indigo-50' : 'border-gray-200 shadow-sm'}`}>
+        <div id={`section-${id}`} className={`bg-white rounded-2xl border transition duration-300 overflow-hidden ${isActive ? 'border-indigo-200 shadow-lg' : 'border-gray-200 shadow-sm'}`}>
             <button 
                 onClick={onClick}
-                className="w-full px-5 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors hover:dark:bg-surface-muted"
+                className="w-full px-5 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
             >
                 <div className="flex items-center gap-3">
-                    <div className={`p-2 rounded-lg ${isActive ? 'bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white' : 'bg-gray-100 dark:bg-white/5 text-gray-500 dark:text-slate-400'}`}>
+                    <div className={`p-2 rounded-lg ${isActive ? 'text-background' : 'text-muted-ink'}`}>
                         <Icon className="w-3.5 h-3.5" />
                     </div>
-                    <span className={`text-[11px] font-black uppercase tracking-widest ${isActive ? 'text-gray-900' : 'text-gray-500'}`}>{title}</span>
+                    <span className={`text-xs font-black ${isActive ? 'text-gray-900' : 'text-gray-500'}`}>{title}</span>
                 </div>
                 <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-300 ${isActive ? 'rotate-180' : ''}`} />
             </button>

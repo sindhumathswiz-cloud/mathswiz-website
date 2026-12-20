@@ -21,20 +21,20 @@ export default function LeaderboardRankSummary() {
     return (
         <Link
             href="/student/leaderboard"
-            className="flex items-center justify-between bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-brand dark:to-brand-violet text-white rounded-2xl p-5 hover:shadow-lg transition-shadow"
+            className="flex items-center justify-between gap-3 rounded-3xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] transition-[border-color,background-color] duration-[var(--dur-micro)] hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-surface-muted"
         >
             <div className="flex items-center gap-3">
-                <Trophy className="w-8 h-8 text-indigo-100" />
+                <Trophy className="h-7 w-7 text-amber-600 dark:text-amber-300" aria-hidden="true" />
                 <div>
-                    <p className="text-xs font-black uppercase tracking-widest text-indigo-100">Batch Leaderboard</p>
-                    <p className="font-bold">
+                    <p className="text-sm font-bold text-muted-ink">Batch Leaderboard</p>
+                    <p className="font-bold text-foreground">
                         {state.optedIn && state.userRank
                             ? `You're ranked #${state.userRank} of ${state.totalStudents}`
                             : "You haven't opted in yet"}
                     </p>
                 </div>
             </div>
-            <ArrowRight className="w-5 h-5 text-indigo-100" />
+            <ArrowRight className="h-5 w-5 text-muted-ink" aria-hidden="true" />
         </Link>
     );
 }

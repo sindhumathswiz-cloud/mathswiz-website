@@ -2,7 +2,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
-import { ArrowLeft, HeartHandshake, Loader2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+
+const PANEL = 'rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]';
+const FIELD = 'min-h-10 rounded-xl border border-border-subtle bg-surface px-3 text-sm text-foreground transition-colors duration-[var(--dur-micro)] hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const ROW_BTN = 'inline-flex min-h-10 items-center rounded-xl border border-border-subtle bg-surface px-3 text-sm font-bold text-foreground transition-colors duration-[var(--dur-micro)] hover:bg-surface-muted active:bg-border-subtle disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+const sentence = (value: string) => value ? value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' ') : value;
 
 export default function TeacherInterventionsClient() {
   const [batches, setBatches] = useState<any[]>([]); const [batchId, setBatchId] = useState(''); const [data, setData] = useState<any>({ interventions: [], suggestions: [] }); const [loading, setLoading] = useState(false);
@@ -11,5 +16,90 @@ export default function TeacherInterventionsClient() {
   useEffect(() => { void load(); }, [batchId]);
   const assign = async (event: React.FormEvent<HTMLFormElement>, suggestion: any) => { event.preventDefault(); const form = new FormData(event.currentTarget); const response = await fetch('/api/teacher/interventions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ studentId: suggestion.userId, batchId, topic: suggestion.topic, title: form.get('title'), description: form.get('description'), type: form.get('type'), dueDate: form.get('dueDate') || null }) }); response.ok ? toast.success('Intervention assigned') : toast.error((await response.json()).error || 'Unable to assign'); if (response.ok) await load(); };
   const update = async (id: string, status: string) => { const outcomeNotes = status === 'COMPLETED' ? window.prompt('Outcome notes') || '' : ''; const response = await fetch(`/api/teacher/interventions/${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status, outcomeNotes }) }); response.ok ? toast.success('Intervention updated') : toast.error('Unable to update'); if (response.ok) await load(); };
-  return <main className="min-h-screen bg-slate-50 dark:bg-background p-6 md:p-10"><div className="mx-auto max-w-6xl"><Link href="/teacher/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-indigo-700 dark:text-brand"><ArrowLeft className="h-4 w-4" />Teacher dashboard</Link><div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div className="flex gap-3"><HeartHandshake className="h-9 w-9 text-indigo-600 dark:text-brand" /><div><h1 className="font-display text-3xl font-black dark:text-white">Learning interventions</h1><p className="text-slate-600 dark:text-slate-400">Turn weak mastery signals into tracked support.</p></div></div><select value={batchId} onChange={e => setBatchId(e.target.value)} className="rounded-xl border dark:border-white/10 bg-white dark:bg-surface p-3 font-bold dark:text-white"><option value="">Select batch</option>{batches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>{loading ? <Loader2 className="mx-auto my-16 h-8 w-8 animate-spin dark:text-brand" /> : <div className="grid gap-8 lg:grid-cols-2"><section><h2 className="mb-4 text-xl font-display font-black dark:text-white">Suggested support</h2><div className="space-y-4">{data.suggestions.length === 0 ? <div className="rounded-2xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-8 text-center font-bold text-slate-500 dark:text-slate-400">No topics below 40% mastery.</div> : data.suggestions.map((s: any) => <form key={s.id} onSubmit={e => assign(e, s)} className="rounded-2xl border dark:border-white/10 bg-white dark:bg-surface p-5"><p className="font-black dark:text-white">{s.student.firstName} {s.student.lastName} · {s.topic}</p><p className="mb-3 text-sm font-bold text-rose-600 dark:text-rose-400">Current mastery: {s.masteryScore}%</p><input name="title" required defaultValue={`Support plan: ${s.topic}`} className="mb-2 w-full rounded-xl border dark:border-white/10 dark:bg-white/5 dark:text-white p-2"/><textarea name="description" required defaultValue={`Complete targeted revision and practice for ${s.topic}.`} className="mb-2 w-full rounded-xl border dark:border-white/10 dark:bg-white/5 dark:text-white p-2"/><div className="flex gap-2"><select name="type" className="rounded-xl border dark:border-white/10 dark:bg-white/5 dark:text-white p-2"><option value="PRACTICE">Practice</option><option value="HOMEWORK">Homework</option><option value="LIVE_SUPPORT">Live support</option><option value="MATERIAL">Material</option></select><input name="dueDate" type="date" className="rounded-xl border dark:border-white/10 dark:bg-white/5 dark:text-white p-2"/><button className="ml-auto rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet px-4 py-2 font-bold text-white">Assign</button></div><p className="mt-2 text-xs font-bold text-slate-400 dark:text-slate-500">Practice/Homework auto-generates a question set at {s.masteryScore < 25 ? 'Easy' : s.masteryScore < 55 ? 'Easy+Medium' : 'Medium+Hard'} difficulty for {s.topic}.</p></form>)}</div></section><section><h2 className="mb-4 text-xl font-display font-black dark:text-white">Active and completed</h2><div className="space-y-4">{data.interventions.length === 0 ? <div className="rounded-2xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-8 text-center font-bold text-slate-500 dark:text-slate-400">No interventions assigned.</div> : data.interventions.map((item: any) => <article key={item.id} className="rounded-2xl border dark:border-white/10 bg-white dark:bg-surface p-5"><div className="flex justify-between"><p className="font-black dark:text-white">{item.student.firstName} · {item.topic}</p><span className="text-xs font-black text-indigo-700 dark:text-brand">{item.status}</span></div><p className="my-2 text-sm text-slate-600 dark:text-slate-400">{item.description}</p>{item.testAssignment?.test && <p className="mb-2 text-xs font-black text-emerald-700 dark:text-emerald-400">✓ Practice set generated ({item.testAssignment.test.title})</p>}<div className="flex gap-2">{item.status === 'ASSIGNED' && <button onClick={() => update(item.id, 'IN_PROGRESS')} className="rounded-lg border dark:border-white/10 dark:text-white px-3 py-2 text-sm font-bold">Start</button>}{item.status !== 'COMPLETED' && item.status !== 'CANCELLED' && <button onClick={() => update(item.id, 'COMPLETED')} className="rounded-lg bg-emerald-600 dark:bg-emerald-500 px-3 py-2 text-sm font-bold text-white">Complete</button>}</div></article>)}</div></section></div>}</div></main>;
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <Link href="/teacher/dashboard" className="mb-4 inline-flex min-h-10 items-center gap-2 rounded-md text-sm font-bold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <ArrowLeft className="h-4 w-4" aria-hidden />Teacher dashboard
+      </Link>
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-semibold text-foreground">Learning interventions</h1>
+          <p className="mt-1 text-muted-ink">Turn weak mastery signals into tracked support.</p>
+        </div>
+        <label className="text-sm font-bold text-muted-ink">
+          Batch
+          <select value={batchId} onChange={e => setBatchId(e.target.value)} className="app-field mt-1 min-w-64 font-bold">
+            <option value="">Select batch</option>
+            {batches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </select>
+        </label>
+      </header>
+
+      {loading ? (
+        <div className="grid gap-8 lg:grid-cols-2" aria-busy="true" aria-label="Loading interventions">
+          {[0, 1].map(i => <div key={i} className={`${PANEL} h-64 motion-safe:animate-pulse`} />)}
+        </div>
+      ) : (
+        <div className="grid gap-8 lg:grid-cols-2">
+          <section aria-labelledby="suggested-support">
+            <h2 id="suggested-support" className="mb-4 font-display text-xl font-semibold text-foreground">Suggested support</h2>
+            {data.suggestions.length === 0 ? (
+              <div className="dashboard-empty font-bold">No topics below 40% mastery.</div>
+            ) : (
+              <div className={`${PANEL} divide-y divide-border-subtle`}>
+                {data.suggestions.map((s: any) => (
+                  <form key={s.id} onSubmit={e => assign(e, s)} className="space-y-2 p-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="font-bold text-foreground">{s.student.firstName} {s.student.lastName}</h3>
+                      <p className="text-sm font-bold text-rose-700 dark:text-rose-300">Current mastery: {s.masteryScore}%</p>
+                    </div>
+                    <p className="text-sm text-muted-ink">{s.topic}</p>
+                    <input name="title" required aria-label="Title" defaultValue={`Support plan: ${s.topic}`} className={`${FIELD} w-full`} />
+                    <textarea name="description" required aria-label="Description" defaultValue={`Complete targeted revision and practice for ${s.topic}.`} className={`${FIELD} w-full py-2`} />
+                    <div className="flex flex-wrap gap-2">
+                      <select name="type" aria-label="Type" className={FIELD}>
+                        <option value="PRACTICE">Practice</option>
+                        <option value="HOMEWORK">Homework</option>
+                        <option value="LIVE_SUPPORT">Live support</option>
+                        <option value="MATERIAL">Material</option>
+                      </select>
+                      <input name="dueDate" type="date" aria-label="Due date" className={FIELD} />
+                      <button type="submit" className={`${ROW_BTN} ml-auto`}>Assign</button>
+                    </div>
+                    <p className="text-sm text-muted-ink">Practice/Homework auto-generates a question set at {s.masteryScore < 25 ? 'Easy' : s.masteryScore < 55 ? 'Easy+Medium' : 'Medium+Hard'} difficulty for {s.topic}.</p>
+                  </form>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section aria-labelledby="active-interventions">
+            <h2 id="active-interventions" className="mb-4 font-display text-xl font-semibold text-foreground">Active and completed</h2>
+            {data.interventions.length === 0 ? (
+              <div className="dashboard-empty font-bold">No interventions assigned.</div>
+            ) : (
+              <ul className={`${PANEL} divide-y divide-border-subtle`}>
+                {data.interventions.map((item: any) => (
+                  <li key={item.id} className="p-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="font-bold text-foreground">{item.student.firstName}</h3>
+                      <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-sm font-bold text-foreground">{sentence(item.status)}</span>
+                    </div>
+                    <p className="text-sm text-muted-ink">{item.topic}</p>
+                    <p className="my-2 text-sm text-foreground">{item.description}</p>
+                    {item.testAssignment?.test && <p className="mb-2 text-sm font-bold text-emerald-800 dark:text-emerald-300">✓ Practice set generated ({item.testAssignment.test.title})</p>}
+                    <div className="flex gap-2">
+                      {item.status === 'ASSIGNED' && <button type="button" onClick={() => update(item.id, 'IN_PROGRESS')} className={ROW_BTN}>Start</button>}
+                      {item.status !== 'COMPLETED' && item.status !== 'CANCELLED' && <button type="button" onClick={() => update(item.id, 'COMPLETED')} className={`${ROW_BTN} text-emerald-800 dark:text-emerald-300`}>Complete</button>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      )}
+    </div>
+  );
 }

@@ -114,10 +114,10 @@ export default function BookReader(props: BookReaderProps) {
   const btn = 'inline-flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/10 disabled:opacity-30';
 
   return (
-    <main className="flex h-full flex-col bg-[#F8FAFC] dark:bg-background">
+    <main className="flex h-full flex-col bg-background dark:bg-background">
       {/* Top bar: the book, where you are in it, and the chapter list */}
       <header className="z-30 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur dark:border-white/10 dark:bg-surface/95">
-        <Link href={props.backHref} className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-brand"><ArrowLeft className="h-4 w-4" />{props.backLabel}</Link>
+        <Link href={props.backHref} className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><ArrowLeft className="h-4 w-4" />{props.backLabel}</Link>
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-lg font-black text-slate-900 dark:text-white">{props.title}</h1>
           {props.subtitle && <p className="truncate text-xs text-slate-500">{props.subtitle}</p>}
@@ -129,7 +129,7 @@ export default function BookReader(props: BookReaderProps) {
               data-testid="reader-chapter"
               value={chapter?.id ?? ''}
               onChange={(e) => { const c = chapters.find((x) => x.id === e.target.value); if (c) scrollToPage(c.startPage); }}
-              className="max-w-[16rem] truncate rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-bold text-slate-800 dark:border-white/10 dark:bg-surface dark:text-slate-100"
+              className="max-w-[16rem] truncate rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-bold text-slate-800 dark:border-white/10 dark:bg-surface dark:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               {!chapter && <option value="">Choose a chapter</option>}
               {chapters.map((c) => <option key={c.id} value={c.id}>{c.chapterNumber ? `${c.chapterNumber}. ` : ''}{c.name}</option>)}
@@ -147,7 +147,7 @@ export default function BookReader(props: BookReaderProps) {
       <div role="tablist" aria-label="Reader" className="flex shrink-0 gap-1 border-b border-slate-200 bg-slate-50 p-1.5 md:hidden dark:border-white/10 dark:bg-white/5">
         {([['book', 'Book', BookOpen], ['board', 'Whiteboard', PenLine]] as const).map(([value, label, Icon]) => (
           <button key={value} type="button" role="tab" aria-selected={phonePanel === value} onClick={() => setPhonePanel(value)}
-            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black ${phonePanel === value ? 'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>
+            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black ${phonePanel === value ? 'bg-white text-slate-900 shadow-sm dark:bg-white/15 dark:text-white' : 'text-slate-600 dark:text-slate-300'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
             <Icon className="h-4 w-4" /> {label}
           </button>
         ))}
@@ -158,14 +158,14 @@ export default function BookReader(props: BookReaderProps) {
         <section aria-label="Book pages" className={`min-h-0 flex-col bg-slate-600 dark:bg-slate-900 ${phonePanel === 'book' ? 'flex' : 'hidden'} md:flex`}>
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 bg-slate-800 px-3 py-1.5 text-xs text-slate-200">
             <span data-testid="reader-page" className="min-w-0 truncate font-black tabular-nums text-white">
-              Page {visiblePage ?? '–'}<span className="font-bold text-slate-400"> · {at >= 0 ? at + 1 : '–'} of {pages.length}</span>
+              Page {visiblePage ?? '…'}<span className="font-bold text-slate-400"> · {at >= 0 ? at + 1 : '…'} of {pages.length}</span>
               {chapter && <span className="font-bold text-slate-300"> · {chapter.name}</span>}
             </span>
             <div className="flex items-center gap-0.5">
               <button type="button" onClick={() => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)] ?? z)} disabled={zoom === ZOOMS[0]} aria-label="Zoom out" className={btn}><Minus className="h-4 w-4" /></button>
               <span className="w-10 text-center font-black tabular-nums">{Math.round(zoom * 100)}%</span>
               <button type="button" onClick={() => setZoom((z) => ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(z) + 1)] ?? z)} disabled={zoom === ZOOMS[ZOOMS.length - 1]} aria-label="Zoom in" className={btn}><Plus className="h-4 w-4" /></button>
-              <button type="button" onClick={() => setBoardOpen((o) => !o)} aria-label={boardOpen ? 'Hide the whiteboard' : 'Show the whiteboard'} title={boardOpen ? 'Hide the whiteboard' : 'Show the whiteboard'} className={`${btn} hidden md:inline-flex`}>
+              <button type="button" onClick={() => setBoardOpen((o) => !o)} aria-label={boardOpen ? 'Hide the whiteboard' : 'Show the whiteboard'} title={boardOpen ? 'Hide the whiteboard' : 'Show the whiteboard'} className={`${btn} hidden md:inline-flex focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                 {boardOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
               </button>
               <button type="button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Leave full screen' : 'Full screen'} className={btn}>{fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}</button>
@@ -188,7 +188,7 @@ export default function BookReader(props: BookReaderProps) {
                         draggable={false}
                       />
                     </div>
-                    <figcaption className="mt-1 text-center text-[11px] font-bold tabular-nums text-slate-300">{page}</figcaption>
+                    <figcaption className="mt-1 text-center text-xs font-bold tabular-nums text-slate-300">{page}</figcaption>
                   </figure>
                 ))}
               </div>

@@ -81,11 +81,11 @@ export default function DraftsClient() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
-      <Link href="/admin/question-bank/books" className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400">
+      <Link href="/admin/question-bank/books" className="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
         <ArrowLeft className="h-4 w-4" /> Book Library
       </Link>
       <div>
-        <h1 className="font-display text-2xl font-black text-slate-900 dark:text-white">Extracted drafts</h1>
+        <h1 className="font-display text-3xl font-semibold text-foreground">Extracted drafts</h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-500 dark:text-slate-400">
           Each extracted book is kept as a draft, under the book&apos;s name, for {retentionDays} days from its latest render or extraction, so questions can be checked against the source pages. After that the page images and extracted text are deleted; questions already saved to the question bank are never touched.
         </p>
@@ -96,14 +96,14 @@ export default function DraftsClient() {
       {expiredCount > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
           <p className="min-w-[16rem] flex-1">{expiredCount} draft{expiredCount === 1 ? ' is' : 's are'} past the {retentionDays}-day limit and waiting to be deleted by the scheduled clean-up. Use <strong>Keep 60 more days</strong> on any you still need.</p>
-          <button type="button" disabled={busy !== null} onClick={() => void purgeExpired()} className="inline-flex items-center gap-2 rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-black hover:bg-amber-100 disabled:opacity-50">
-            {busy === 'purge' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />} Delete expired now
+          <button type="button" disabled={busy !== null} onClick={() => void purgeExpired()} className="inline-flex items-center gap-2 rounded-lg border border-amber-400 bg-white px-3 py-1.5 text-xs font-black hover:bg-amber-100 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+            {busy === 'purge' ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <Trash2 className="h-3.5 w-3.5" />} Delete expired now
           </button>
         </div>
       )}
 
       {loading ? (
-        <div className="flex h-32 items-center justify-center text-sm text-slate-400"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading drafts…</div>
+        <div className="flex h-32 items-center justify-center text-sm text-slate-400"><Loader2 className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> Loading drafts…</div>
       ) : drafts.length === 0 ? (
         <p className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500">No books have been extracted yet. Upload a PDF in the Book Library and its pages appear here as a draft.</p>
       ) : (
@@ -115,7 +115,7 @@ export default function DraftsClient() {
               <li key={draft.runId} className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4">
                 <div className="min-w-[14rem] flex-1">
                   <p className="font-black text-slate-900 dark:text-white">{draft.bookTitle}</p>
-                  <p className="text-xs text-slate-400">{draft.className} · {draft.fileName}</p>
+                  <p className="text-xs text-slate-400">{draft.className}, {draft.fileName}</p>
                 </div>
                 <div className="text-xs text-slate-500">
                   <p className="tabular-nums">{draft.pagesExtracted} of {draft.pdfPages ?? '?'} pages</p>
@@ -123,16 +123,16 @@ export default function DraftsClient() {
                 </div>
                 <div className={`flex items-center gap-1.5 text-xs font-bold ${purged ? 'text-slate-400' : draft.expired ? 'text-red-600' : soon ? 'text-amber-700' : 'text-slate-600'}`}>
                   <CalendarClock className="h-4 w-4" />
-                  {purged ? `Deleted ${formatDate(draft.purgedAt)}` : draft.expired ? `Expired ${formatDate(draft.expiresAt)}` : `${draft.daysRemaining} day${draft.daysRemaining === 1 ? '' : 's'} left · until ${formatDate(draft.expiresAt)}`}
+                  {purged ? `Deleted ${formatDate(draft.purgedAt)}` : draft.expired ? `Expired ${formatDate(draft.expiresAt)}` : `${draft.daysRemaining} day${draft.daysRemaining === 1 ? '' : 's'} left, until ${formatDate(draft.expiresAt)}`}
                 </div>
                 <div className="flex items-center gap-2">
                   {!purged && (
-                    <Link href={`/admin/question-bank/books/${draft.bookId}/source`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-black text-slate-700 hover:bg-slate-50">
+                    <Link href={`/admin/question-bank/books/${draft.bookId}/source`} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-black text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                       <BookOpen className="h-3.5 w-3.5" /> Open source
                     </Link>
                   )}
                   {!purged && (
-                    <button type="button" disabled={busy !== null} onClick={() => void extend(draft)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-black text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                    <button type="button" disabled={busy !== null} onClick={() => void extend(draft)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-black text-slate-700 hover:bg-slate-50 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                       {busy === draft.runId ? '…' : `Keep ${retentionDays} more days`}
                     </button>
                   )}

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { LayoutDashboard, Activity, Clock, Eye, Filter, Download, Plus, Trash2, X, Loader2, Ban, RotateCcw } from 'lucide-react';
+import { Eye, Plus, Trash2, X, Loader2, Ban, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -14,32 +14,32 @@ interface UserDirectoryTableProps {
     onUserDeleted?: () => void;
 }
 
-const StatusBadge = ({ status }: { status: string }) => {
-    const styles: any = {
-        'APPROVED': 'bg-emerald-100 text-emerald-700 border-emerald-200',
-        'PENDING': 'bg-amber-100 text-amber-700 border-amber-200',
-        'BLOCKED': 'bg-red-100 text-red-700 border-red-200',
-        'STUDENT': 'bg-blue-100 text-blue-700 border-blue-200',
-        'TEACHER': 'bg-purple-100 text-purple-700 border-purple-200',
-        'ADMIN': 'bg-indigo-100 text-indigo-700 border-indigo-200',
-        'REJECTED': 'bg-gray-100 text-gray-700 border-gray-200',
-    };
-    return (
-        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${styles[status] || 'bg-gray-100 text-gray-600 border-gray-200'}`}>
-            {status}
-        </span>
-    );
+// Status and role tags: sentence case, tinted, readable in both modes.
+const BADGE_STYLES: Record<string, string> = {
+    'APPROVED': 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30',
+    'PENDING': 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30',
+    'BLOCKED': 'bg-red-50 text-red-800 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/30',
+    'STUDENT': 'bg-surface text-foreground border-border-subtle',
+    'TEACHER': 'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-500/10 dark:text-indigo-200 dark:border-indigo-500/30',
+    'ADMIN': 'bg-foreground text-background border-foreground',
+    'REJECTED': 'bg-surface-muted text-muted-ink border-border-subtle',
 };
+const badge = 'inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold';
+const sentence = (value: string) => value ? value.charAt(0) + value.slice(1).toLowerCase() : value;
+
+const StatusBadge = ({ status }: { status: string }) => (
+    <span className={`${badge} ${BADGE_STYLES[status] || 'bg-surface-muted text-muted-ink border-border-subtle'}`}>
+        {sentence(status)}
+    </span>
+);
 
 const SubscriptionBadge = ({ premium }: { premium: boolean }) => (
-    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${
-        premium
-            ? 'bg-violet-100 text-violet-700 border-violet-200'
-            : 'bg-slate-100 text-slate-600 border-slate-200'
-    }`}>
+    <span className={`${badge} ${premium ? 'bg-primary text-primary-ink border-[var(--primary-edge)]' : 'bg-surface text-muted-ink border-border-subtle'}`}>
         {premium ? 'Premium' : 'Free'}
     </span>
 );
+
+const iconAction = 'inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] border border-border-subtle transition-[background-color] duration-[var(--dur-micro)] active:bg-border-subtle disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 function AddUserModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
     const [loading, setLoading] = useState(false);
@@ -78,60 +78,60 @@ function AddUserModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
     };
 
     return (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg dark:bg-surface">
-                <div className="px-6 py-4 border-b flex items-center justify-between">
-                    <h3 className="font-display text-lg font-bold">Add New User</h3>
-                    <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg hover:dark:bg-white/5">
-                        <X className="w-4 h-4" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="add-user-title">
+            <div className="w-full max-w-lg rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+                <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
+                    <h3 id="add-user-title" className="font-display text-lg font-semibold text-foreground">Add New User</h3>
+                    <button type="button" onClick={onClose} aria-label="Close" className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted-ink transition-[background-color] duration-[var(--dur-micro)] hover:bg-surface-muted active:bg-border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                        <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                 </div>
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-bold text-gray-500 uppercase mb-1 dark:text-slate-400">First Name *</label>
-                            <input
+                            <label htmlFor="new-user-first" className="mb-1 block text-sm font-bold text-foreground">First Name *</label>
+                            <input id="new-user-first"
                                 required
                                 value={form.firstName}
                                 onChange={e => setForm(prev => ({ ...prev, firstName: e.target.value }))}
-                                className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                                className="app-field"
                             />
                         </div>
                         <div>
-                            <label className="block text-xs font-bold text-gray-500 uppercase mb-1 dark:text-slate-400">Last Name *</label>
-                            <input
+                            <label htmlFor="new-user-last" className="mb-1 block text-sm font-bold text-foreground">Last Name *</label>
+                            <input id="new-user-last"
                                 required
                                 value={form.lastName}
                                 onChange={e => setForm(prev => ({ ...prev, lastName: e.target.value }))}
-                                className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                                className="app-field"
                             />
                         </div>
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-gray-500 uppercase mb-1 dark:text-slate-400">Email *</label>
-                        <input
+                        <label htmlFor="new-user-email" className="mb-1 block text-sm font-bold text-foreground">Email *</label>
+                        <input id="new-user-email"
                             type="email"
                             required
                             value={form.email}
                             onChange={e => setForm(prev => ({ ...prev, email: e.target.value }))}
-                            className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                            className="app-field"
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-bold text-gray-500 uppercase mb-1 dark:text-slate-400">Phone</label>
-                        <input
+                        <label htmlFor="new-user-phone" className="mb-1 block text-sm font-bold text-foreground">Phone</label>
+                        <input id="new-user-phone"
                             value={form.phone}
                             onChange={e => setForm(prev => ({ ...prev, phone: e.target.value }))}
-                            className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                            className="app-field"
                         />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-bold text-gray-500 uppercase mb-1 dark:text-slate-400">Role *</label>
-                            <select
+                            <label htmlFor="new-user-role" className="mb-1 block text-sm font-bold text-foreground">Role *</label>
+                            <select id="new-user-role"
                                 value={form.role}
                                 onChange={e => setForm(prev => ({ ...prev, role: e.target.value }))}
-                                className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                                className="app-field"
                             >
                                 <option value="STUDENT">Student</option>
                                 <option value="TEACHER">Teacher</option>
@@ -139,11 +139,11 @@ function AddUserModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
                             </select>
                         </div>
                         <div>
-                            <label className="block text-xs font-bold text-gray-500 uppercase mb-1 dark:text-slate-400">Status *</label>
-                            <select
+                            <label htmlFor="new-user-status" className="mb-1 block text-sm font-bold text-foreground">Status *</label>
+                            <select id="new-user-status"
                                 value={form.accountStatus}
                                 onChange={e => setForm(prev => ({ ...prev, accountStatus: e.target.value }))}
-                                className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                                className="app-field"
                             >
                                 <option value="APPROVED">Approved</option>
                                 <option value="PENDING">Pending</option>
@@ -153,12 +153,12 @@ function AddUserModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
                     </div>
                     {form.role === 'STUDENT' && (
                         <div>
-                            <label className="block text-xs font-bold text-gray-500 uppercase mb-1 dark:text-slate-400">Class</label>
-                            <input
+                            <label htmlFor="new-user-class" className="mb-1 block text-sm font-bold text-foreground">Class</label>
+                            <input id="new-user-class"
                                 value={form.class}
                                 onChange={e => setForm(prev => ({ ...prev, class: e.target.value }))}
                                 placeholder="e.g., Class 12"
-                                className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                                className="app-field"
                             />
                         </div>
                     )}
@@ -166,16 +166,16 @@ function AddUserModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: 
                         <button
                             type="button"
                             onClick={onClose}
-                            className="flex-1 px-4 py-2 text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg dark:bg-white/5 dark:text-slate-400"
+                            className="app-secondary flex-1"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="flex-1 px-4 py-2 text-sm font-bold text-white bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 rounded-lg disabled:opacity-50 flex items-center justify-center gap-2"
+                            className="app-primary flex-1"
                         >
-                            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                            {loading ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
                             Create User
                         </button>
                     </div>
@@ -258,186 +258,172 @@ export function UserDirectoryTable({ users, searchQuery, onSearchChange, onUserA
     };
 
     return (
-        <div className="space-y-6">
-            {/* Quick Filter Tiles */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="space-y-4">
+            {/* Role filter: one row of counts that also filters the table */}
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by role">
                 {[
-                    { label: 'Total Users', count: stats.total, role: 'ALL', color: 'text-indigo-600', bg: 'bg-indigo-50' },
-                    { label: 'Students', count: stats.students, role: 'STUDENT', color: 'text-blue-600', bg: 'bg-blue-50' },
-                    { label: 'Teachers', count: stats.teachers, role: 'TEACHER', color: 'text-purple-600', bg: 'bg-purple-50' },
-                    { label: 'Admins', count: stats.admins, role: 'ADMIN', color: 'text-rose-600', bg: 'bg-rose-50' },
+                    { label: 'Total Users', count: stats.total, role: 'ALL' },
+                    { label: 'Students', count: stats.students, role: 'STUDENT' },
+                    { label: 'Teachers', count: stats.teachers, role: 'TEACHER' },
+                    { label: 'Admins', count: stats.admins, role: 'ADMIN' },
                 ].map((stat) => (
-                    <button 
+                    <button
+                        type="button"
                         key={stat.role}
                         onClick={() => setFilterRole(stat.role)}
-                        className={`p-4 rounded-2xl border transition-all text-left flex flex-col gap-1 hover:shadow-md hover:scale-[1.02] active:scale-100 bg-white ${filterRole === stat.role ? 'border-indigo-600 ring-2 ring-indigo-50' : 'border-gray-100'}`}
+                        aria-pressed={filterRole === stat.role}
+                        className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-4 text-sm font-bold transition-[background-color,border-color,color] duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${filterRole === stat.role ? 'border-foreground bg-foreground text-background' : 'border-border-subtle bg-surface text-foreground hover:bg-surface-muted active:bg-border-subtle'}`}
                     >
-                        <p className={`text-[10px] font-black uppercase tracking-widest ${stat.color}`}>{stat.label}</p>
-                        <p className="text-2xl font-black text-gray-900 leading-none dark:text-white">{stat.count}</p>
+                        {stat.label}
+                        <span className="tabular-nums opacity-75">{stat.count}</span>
                     </button>
                 ))}
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden dark:bg-surface dark:border-white/10">
-                <div className="p-6 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 dark:border-white/10">
+            <div className="overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+                <div className="flex flex-col items-start justify-between gap-4 border-b border-border-subtle px-5 py-4 sm:flex-row sm:items-center">
                     <div>
-                        <div className="flex items-center gap-3">
-                            <h2 className="font-display text-xl font-bold text-gray-900 dark:text-white">User Directory</h2>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <h2 className="font-display text-xl font-semibold text-foreground">Accounts</h2>
                             {filterRole !== 'ALL' && (
-                                <button 
+                                <button
+                                    type="button"
                                     onClick={() => setFilterRole('ALL')}
-                                    className="px-2 py-0.5 bg-gray-100 text-gray-500 rounded text-[10px] font-bold uppercase tracking-widest hover:bg-gray-200 dark:bg-white/5 dark:text-slate-400"
+                                    className="inline-flex min-h-8 items-center rounded-lg border border-border-subtle px-2.5 text-xs font-bold text-muted-ink transition-[background-color] duration-[var(--dur-micro)] hover:bg-surface-muted active:bg-border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                 >
                                     Clear Filter: {filterRole}
                                 </button>
                             )}
                         </div>
-                        <p className="text-sm text-gray-500 font-medium dark:text-slate-400">Manage students, teachers, and account verified status.</p>
+                        <p className="text-sm text-muted-ink">Manage students, teachers, and account verified status.</p>
                     </div>
-                    <div className="flex gap-2">
-                        <button 
-                            onClick={() => setShowAddModal(true)}
-                            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white text-sm font-bold rounded-lg transition-colors"
-                        >
-                            <Plus className="w-4 h-4" /> Add User
-                        </button>
-                        <button className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-gray-600 dark:border-white/10 dark:text-slate-400 hover:dark:bg-surface-muted">
-                            <Filter className="w-4 h-4" />
-                        </button>
-                        <button className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-gray-600 dark:border-white/10 dark:text-slate-400 hover:dark:bg-surface-muted">
-                            <Download className="w-4 h-4" />
-                        </button>
-                    </div>
+                    <button type="button" onClick={() => setShowAddModal(true)} className="app-primary">
+                        <Plus className="h-4 w-4" aria-hidden="true" /> Add User
+                    </button>
                 </div>
-            </div>
-            {refusal && (
-                <div role="alert" data-testid="delete-refused" className="flex flex-col gap-3 border-x border-amber-200 bg-amber-50 px-6 py-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
-                    <p className="font-medium">{refusal.message}</p>
-                    <div className="flex shrink-0 gap-2">
-                        <button
-                            type="button"
-                            onClick={() => setBlocked(refusal.userId, refusal.userName, true)}
-                            disabled={blockingId === refusal.userId}
-                            className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-500 disabled:opacity-50"
-                        >
-                            {blockingId === refusal.userId ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Ban className="w-3.5 h-3.5" />} Block {refusal.userName}
-                        </button>
-                        <button type="button" onClick={() => setRefusal(null)} className="rounded-lg px-3 py-1.5 text-xs font-bold hover:bg-amber-100 dark:hover:bg-amber-500/20">
-                            Dismiss
-                        </button>
+                {refusal && (
+                    <div role="alert" data-testid="delete-refused" className="flex flex-col gap-3 border-b border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
+                        <p className="font-medium">{refusal.message}</p>
+                        <div className="flex shrink-0 gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setBlocked(refusal.userId, refusal.userName, true)}
+                                disabled={blockingId === refusal.userId}
+                                className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-control)] bg-amber-700 px-3 text-sm font-bold text-white transition-[background-color] duration-[var(--dur-micro)] hover:bg-amber-800 active:bg-amber-900 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                            >
+                                {blockingId === refusal.userId ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Ban className="h-4 w-4" aria-hidden="true" />} Block {refusal.userName}
+                            </button>
+                            <button type="button" onClick={() => setRefusal(null)} className="inline-flex min-h-10 items-center rounded-[var(--radius-control)] px-3 text-sm font-bold transition-[background-color] duration-[var(--dur-micro)] hover:bg-amber-100 active:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus dark:hover:bg-amber-500/20">
+                                Dismiss
+                            </button>
+                        </div>
                     </div>
-                </div>
-            )}
-            <div
-                className="min-h-[22rem] max-h-[60dvh] w-full overflow-auto overscroll-contain rounded-b-2xl border border-gray-200 bg-white dark:border-white/10 dark:bg-surface"
-                aria-label="User directory table"
-            >
-                <table className="min-w-[850px] w-full text-left border-collapse">
-                    <thead>
-                        <tr className="bg-gray-50/95 text-[10px] font-bold text-gray-500 uppercase tracking-widest border-b border-gray-100 dark:border-white/10 dark:text-slate-400 dark:bg-surface-muted/95">
-                            <th className="sticky top-0 z-10 bg-gray-50/95 px-6 py-4 dark:bg-surface-muted/95">User Details</th>
-                            <th className="sticky top-0 z-10 bg-gray-50/95 px-6 py-4 dark:bg-surface-muted/95">Status, Role & Plan</th>
-                            <th className="sticky top-0 z-10 bg-gray-50/95 px-6 py-4 dark:bg-surface-muted/95">Engagement</th>
-                            <th className="sticky top-0 z-10 bg-gray-50/95 px-6 py-4 dark:bg-surface-muted/95">Activity</th>
-                            <th className="sticky top-0 z-10 bg-gray-50/95 px-6 py-4 text-right dark:bg-surface-muted/95">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                        {filteredUsers.map((user: any) => (
-                            <tr key={user.id} className="hover:bg-indigo-50/30 transition-colors group dark:bg-brand/10">
-                                <td className="px-6 py-5">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold uppercase ring-2 ring-white dark:text-brand dark:bg-brand/15">
-                                            {user.firstName?.[0]}{user.lastName?.[0]}
-                                        </div>
-                                        <div>
-                                            <div className="text-sm font-bold text-gray-900 group-hover:text-indigo-700 transition-colors dark:text-white group-hover:dark:text-brand">{user.firstName} {user.lastName}</div>
-                                            <div className="text-xs text-gray-400 font-medium dark:text-slate-500">{user.email || 'No Email'}</div>
-                                            <div className="text-[10px] text-gray-400 font-bold dark:text-slate-500">{user.phone || 'No phone'}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td className="px-6 py-5">
-                                    <div className="flex flex-col gap-1.5">
-                                        <StatusBadge status={user.accountStatus} />
-                                        <StatusBadge status={user.role} />
-                                        <SubscriptionBadge premium={Boolean(user.microsoftId?.trim()) || user.subscription === 'PREMIUM'} />
-                                    </div>
-                                </td>
-                                <td className="px-6 py-5">
-                                    <div className="flex flex-col gap-1">
-                                        <span className="text-xs font-bold text-gray-700 flex items-center gap-2 dark:text-slate-300">
-                                            <LayoutDashboard className="w-3 h-3 text-indigo-400" /> 
-                                            {user._count?.enrollments || 0} Batches
-                                        </span>
-                                        <span className="text-xs font-bold text-gray-700 flex items-center gap-2 dark:text-slate-300">
-                                            <Activity className="w-3 h-3 text-emerald-400" /> 
-                                            {user._count?.testAttempts || 0} Attempts
-                                        </span>
-                                    </div>
-                                </td>
-                                <td className="px-6 py-5">
-                                    <div className="text-xs font-bold text-gray-700 flex items-center gap-2 dark:text-slate-300" suppressHydrationWarning>
-                                        <Clock className="w-3 h-3 text-gray-400 dark:text-slate-500" />
-                                        {user.lastActiveAt ? new Date(user.lastActiveAt).toLocaleDateString() : 'Never'}
-                                    </div>
-                                    <div className="text-[10px] text-gray-400 font-medium ml-5 italic dark:text-slate-500">
-                                        {user.loginDevice?.slice(0, 15) || 'Unknown Device'}...
-                                    </div>
-                                </td>
-                                <td className="px-6 py-5 text-right">
-                                    <div className="flex items-center justify-end gap-2">
-                                        <Link 
-                                            href={`/admin/users/${user.id}`}
-                                            className="px-3 py-1.5 bg-white border border-gray-200 text-xs font-bold text-indigo-600 rounded-lg shadow-sm hover:border-indigo-600 hover:bg-indigo-50 transition-all inline-flex items-center gap-2 dark:bg-surface dark:border-white/10 dark:text-brand hover:dark:bg-brand/10"
-                                        >
-                                            <Eye className="w-3 h-3" /> Profile
-                                        </Link>
-                                        {user.accountStatus === 'BLOCKED' ? (
-                                            <button
-                                                onClick={() => setBlocked(user.id, `${user.firstName} ${user.lastName}`, false)}
-                                                disabled={blockingId === user.id}
-                                                className="p-1.5 bg-white border border-gray-200 text-emerald-600 rounded-lg hover:bg-emerald-50 hover:border-emerald-300 transition-all disabled:opacity-50 dark:bg-surface dark:border-white/10 hover:dark:bg-emerald-500/10"
-                                                title="Unblock: let them sign in again"
-                                                aria-label={`Unblock ${user.firstName} ${user.lastName}`}
-                                            >
-                                                {blockingId === user.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
-                                            </button>
-                                        ) : (
-                                            <button
-                                                onClick={() => setBlocked(user.id, `${user.firstName} ${user.lastName}`, true)}
-                                                disabled={blockingId === user.id}
-                                                className="p-1.5 bg-white border border-gray-200 text-amber-600 rounded-lg hover:bg-amber-50 hover:border-amber-300 transition-all disabled:opacity-50 dark:bg-surface dark:border-white/10 hover:dark:bg-amber-500/10"
-                                                title="Block: stop them signing in, keep their records"
-                                                aria-label={`Block ${user.firstName} ${user.lastName}`}
-                                            >
-                                                {blockingId === user.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Ban className="w-3.5 h-3.5" />}
-                                            </button>
-                                        )}
-                                        <button
-                                            onClick={() => handleDelete(user.id, `${user.firstName} ${user.lastName}`)}
-                                            disabled={deletingId === user.id}
-                                            className="p-1.5 bg-white border border-gray-200 text-red-500 rounded-lg hover:bg-red-50 hover:border-red-300 transition-all disabled:opacity-50 dark:bg-surface dark:border-white/10 hover:dark:bg-red-500/10"
-                                            title="Delete: only for accounts with no records"
-                                            aria-label={`Delete ${user.firstName} ${user.lastName}`}
-                                        >
-                                            {deletingId === user.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
-                                        </button>
-                                    </div>
-                                </td>
+                )}
+                <div
+                    className="max-h-[60dvh] min-h-[22rem] w-full overflow-auto overscroll-contain"
+                    aria-label="User directory table"
+                >
+                    <table className="w-full min-w-[850px] border-collapse text-left">
+                        <thead>
+                            <tr className="border-b border-border-subtle text-sm font-bold text-muted-ink">
+                                <th scope="col" className="sticky top-0 z-10 bg-surface-muted px-5 py-3">User Details</th>
+                                <th scope="col" className="sticky top-0 z-10 bg-surface-muted px-5 py-3">Status, Role & Plan</th>
+                                <th scope="col" className="sticky top-0 z-10 bg-surface-muted px-5 py-3">Engagement</th>
+                                <th scope="col" className="sticky top-0 z-10 bg-surface-muted px-5 py-3">Activity</th>
+                                <th scope="col" className="sticky top-0 z-10 bg-surface-muted px-5 py-3 text-right">Actions</th>
                             </tr>
-                        ))}
-                        {filteredUsers.length === 0 && (
-                            <tr><td colSpan={5} className="px-6 py-12 text-center text-gray-500 font-medium italic dark:text-slate-400">No users matching search criteria.</td></tr>
-                        )}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody className="divide-y divide-border-subtle">
+                            {filteredUsers.map((user: any) => (
+                                <tr key={user.id} className="transition-[background-color] duration-[var(--dur-micro)] hover:bg-surface-muted/60">
+                                    <td className="px-5 py-4">
+                                        <div className="flex items-center gap-3">
+                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-muted font-display text-sm font-semibold text-foreground" aria-hidden="true">
+                                                {user.firstName?.[0]}{user.lastName?.[0]}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div className="text-sm font-bold text-foreground">{user.firstName} {user.lastName}</div>
+                                                <div className="text-sm text-muted-ink">{user.email || 'No Email'}</div>
+                                                <div className="text-sm tabular-nums text-muted-ink">{user.phone || 'No phone'}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td className="px-5 py-4">
+                                        <div className="flex flex-wrap gap-1.5">
+                                            <StatusBadge status={user.accountStatus} />
+                                            <StatusBadge status={user.role} />
+                                            <SubscriptionBadge premium={Boolean(user.microsoftId?.trim()) || user.subscription === 'PREMIUM'} />
+                                        </div>
+                                    </td>
+                                    <td className="px-5 py-4 text-sm tabular-nums text-foreground">
+                                        <div>{user._count?.enrollments || 0} Batches</div>
+                                        <div>{user._count?.testAttempts || 0} Attempts</div>
+                                    </td>
+                                    <td className="px-5 py-4 text-sm">
+                                        <div className="tabular-nums text-foreground" suppressHydrationWarning>
+                                            {user.lastActiveAt ? new Date(user.lastActiveAt).toLocaleDateString() : 'Never'}
+                                        </div>
+                                        <div className="max-w-[12rem] truncate text-muted-ink" title={user.loginDevice || undefined}>
+                                            {user.loginDevice || 'Unknown Device'}
+                                        </div>
+                                    </td>
+                                    <td className="px-5 py-4 text-right">
+                                        <div className="flex items-center justify-end gap-1.5">
+                                            <Link
+                                                href={`/admin/users/${user.id}`}
+                                                className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-control)] border border-border-subtle px-3 text-sm font-bold text-brand transition-[background-color] duration-[var(--dur-micro)] hover:bg-surface-muted active:bg-border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                            >
+                                                <Eye className="h-4 w-4" aria-hidden="true" /> Profile
+                                            </Link>
+                                            {user.accountStatus === 'BLOCKED' ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setBlocked(user.id, `${user.firstName} ${user.lastName}`, false)}
+                                                    disabled={blockingId === user.id}
+                                                    className={`${iconAction} text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-500/10`}
+                                                    title="Unblock: let them sign in again"
+                                                    aria-label={`Unblock ${user.firstName} ${user.lastName}`}
+                                                >
+                                                    {blockingId === user.id ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <RotateCcw className="h-4 w-4" aria-hidden="true" />}
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setBlocked(user.id, `${user.firstName} ${user.lastName}`, true)}
+                                                    disabled={blockingId === user.id}
+                                                    className={`${iconAction} text-amber-700 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-500/10`}
+                                                    title="Block: stop them signing in, keep their records"
+                                                    aria-label={`Block ${user.firstName} ${user.lastName}`}
+                                                >
+                                                    {blockingId === user.id ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Ban className="h-4 w-4" aria-hidden="true" />}
+                                                </button>
+                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDelete(user.id, `${user.firstName} ${user.lastName}`)}
+                                                disabled={deletingId === user.id}
+                                                className={`${iconAction} text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/10`}
+                                                title="Delete: only for accounts with no records"
+                                                aria-label={`Delete ${user.firstName} ${user.lastName}`}
+                                            >
+                                                {deletingId === user.id ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Trash2 className="h-4 w-4" aria-hidden="true" />}
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                            {filteredUsers.length === 0 && (
+                                <tr><td colSpan={5} className="px-5 py-12 text-center text-sm text-muted-ink">No users matching search criteria.</td></tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             {showAddModal && (
-                <AddUserModal 
-                    onClose={() => setShowAddModal(false)} 
-                    onSuccess={onUserAdded || (() => {})} 
+                <AddUserModal
+                    onClose={() => setShowAddModal(false)}
+                    onSuccess={onUserAdded || (() => {})}
                 />
             )}
         </div>

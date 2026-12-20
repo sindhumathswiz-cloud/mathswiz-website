@@ -31,17 +31,22 @@ import QuestionFigures from '@/components/QuestionFigures';
 import QuestionTags from '@/components/QuestionTags';
 import QuestionTrustBadge from '@/components/QuestionTrustBadge';
 import toast from 'react-hot-toast';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import { parseQuestionOptions } from '@/lib/arena-answer';
 import { readJsonResponse } from '@/lib/http-json';
 
 const DIFFICULTIES = ['EASY', 'MEDIUM', 'HARD'] as const;
 
+// Hum controls for this screen: the current choice is an ink pill; tools are quiet text buttons.
+const CHIP = (on: boolean) => `min-h-10 rounded-full border px-4 text-sm font-bold transition-[background-color,border-color,color] duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:translate-y-px disabled:opacity-50 ${on ? 'border-foreground bg-foreground text-background' : 'border-border-subtle bg-surface text-foreground hover:bg-surface-muted'}`;
+const TOOL = 'inline-flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold text-muted-ink transition-colors duration-[var(--dur-micro)] hover:bg-surface-muted hover:text-foreground active:bg-border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-40';
+const LINK = 'font-bold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+
 export default function PracticeArena() {
     return (
         <Suspense fallback={
-            <div className="h-screen flex items-center justify-center bg-slate-50 dark:bg-background">
-                <Loader2 className="w-12 h-12 animate-spin text-indigo-600 dark:text-brand" />
+            <div className="flex min-h-full items-center justify-center bg-background p-10" role="status" aria-label="Loading">
+                <Loader2 className="h-10 w-10 text-brand motion-safe:animate-spin" aria-hidden />
             </div>
         }>
             <PracticeArenaInner />
@@ -173,7 +178,7 @@ function PracticeArenaInner() {
             const res = await fetch(`/api/student/practice/mistakes?scope=all${qs}`);
             const data = await readJsonResponse<{ questions?: any[] }>(res);
             if (!res.ok || !Array.isArray(data?.questions) || data.questions.length === 0) {
-                toast.error("No mistakes to review right now — nice work!");
+                toast.error("No mistakes to review right now: nice work!");
                 return;
             }
             queueRef.current = [...data.questions];
@@ -234,7 +239,7 @@ function PracticeArenaInner() {
                 throw new Error(
                     body?.error ||
                     (res.status === 429
-                        ? `Too many requests${retryAfter ? ` — try again in ${retryAfter}s` : ' — please wait a moment and try again'}.`
+                        ? `Too many requests${retryAfter ? `: try again in ${retryAfter}s` : ': please wait a moment and try again'}.`
                         : `The server returned an error (${res.status}).`)
                 );
             }
@@ -345,7 +350,7 @@ function PracticeArenaInner() {
             console.error("Failed to record skip");
         }
 
-        toast("Skipped — moving on.", { icon: '⏭️' });
+        toast("Skipped, moving on.");
         fetchNextQuestion();
     };
 
@@ -396,7 +401,7 @@ function PracticeArenaInner() {
             });
             const data = await res.json().catch(() => null);
             if (!res.ok) throw new Error(data?.error || 'Report failed');
-            toast.success("Reported — an admin will review it. We'll let you know what happens.");
+            toast.success("Reported. An admin will review it, and we'll let you know what happens.");
             setShowReportModal(false);
             setReportReason('');
             fetchNextQuestion();
@@ -427,207 +432,179 @@ function PracticeArenaInner() {
     };
 
     if (loading) return (
-        <div className="h-screen flex items-center justify-center bg-slate-50 dark:bg-background">
-            <Loader2 className="w-12 h-12 animate-spin text-indigo-600 dark:text-brand" />
+        <div className="min-h-full bg-background" role="status" aria-label="Loading a question">
+            <div className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6 md:px-8 md:py-10">
+                <div className="h-9 w-72 max-w-full rounded-full bg-surface-muted motion-safe:animate-pulse" />
+                <div className="rounded-3xl border border-border-subtle bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8">
+                    <div className="mb-6 h-5 w-2/3 rounded-full bg-surface-muted motion-safe:animate-pulse" />
+                    <div className="space-y-3">
+                        {[0, 1, 2, 3].map(i => <div key={i} className="h-16 rounded-2xl bg-surface-muted motion-safe:animate-pulse" />)}
+                    </div>
+                </div>
+            </div>
         </div>
     );
 
     if (fetchError) return (
-        <div className="h-screen flex items-center justify-center bg-slate-50 dark:bg-background" data-testid="practice-arena-error">
-            <div className="text-center max-w-sm">
-                <XCircle className="w-16 h-16 text-rose-300 dark:text-rose-500/60 mx-auto mb-4" />
-                <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">Couldn't load a question</h2>
-                <p className="text-slate-500 dark:text-slate-400 mb-6">{fetchError}</p>
-                <div className="flex flex-col gap-3 items-center">
-                    <button
-                        onClick={() => fetchNextQuestion()}
-                        className="flex items-center gap-2 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:brightness-105 text-white font-black px-6 py-3 rounded-2xl text-xs uppercase tracking-widest transition-all"
-                    >
-                        <RotateCcw className="w-4 h-4" />
+        <div className="flex min-h-full items-center justify-center bg-background p-6" data-testid="practice-arena-error">
+            <div className="max-w-sm text-center" role="alert">
+                <XCircle className="mx-auto mb-4 h-12 w-12 text-rose-600 dark:text-rose-400" aria-hidden />
+                <h2 className="font-display text-2xl font-semibold text-foreground">Couldn&apos;t load a question</h2>
+                <p className="mb-6 mt-1 text-muted-ink">{fetchError}</p>
+                <div className="flex flex-col items-center gap-3">
+                    <button onClick={() => fetchNextQuestion()} className="app-primary">
+                        <RotateCcw className="h-4 w-4" aria-hidden />
                         Try Again
                     </button>
-                    <button onClick={() => router.back()} className="text-slate-400 dark:text-slate-500 font-bold text-sm">Return to Dashboard</button>
+                    <button onClick={() => router.back()} className={`min-h-10 text-sm ${LINK}`}>Return to Dashboard</button>
                 </div>
             </div>
         </div>
     );
 
     if (!question) return (
-        <div className="h-screen flex items-center justify-center dark:bg-background">
-            <div className="text-center max-w-sm">
-                <HelpCircle className="w-16 h-16 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
-                <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">Arena Empty</h2>
-                <p className="text-slate-500 dark:text-slate-400 mb-6">
+        <div className="flex min-h-full items-center justify-center bg-background p-6">
+            <div className="max-w-sm text-center">
+                <HelpCircle className="mx-auto mb-4 h-12 w-12 text-muted-ink" aria-hidden />
+                <h2 className="font-display text-2xl font-semibold text-foreground">Arena Empty</h2>
+                <p className="mb-6 mt-1 text-muted-ink">
                     {topicFilter || difficultyFilter
                         ? `No approved questions match "${topicFilter || 'this'}"${difficultyFilter ? ` at ${difficultyFilter}` : ''} yet.`
                         : 'No questions match your current profile.'}
                 </p>
-                <div className="flex flex-col gap-3 items-center">
+                <div className="flex flex-col items-center gap-3">
                     {(topicFilter || difficultyFilter) && (
                         <>
-                            <button
-                                onClick={handleGenerate}
-                                disabled={isGenerating || !topicFilter.trim()}
-                                className="flex items-center gap-2 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:brightness-105 disabled:opacity-40 text-white font-black px-6 py-3 rounded-2xl text-xs uppercase tracking-widest transition-all"
-                            >
-                                {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />}
+                            <button onClick={handleGenerate} disabled={isGenerating || !topicFilter.trim()} className="app-primary">
+                                {isGenerating ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden /> : <Wand2 className="h-4 w-4" aria-hidden />}
                                 Generate Questions For This Topic
                             </button>
                             <button
                                 onClick={() => { setTopicFilter(''); setDifficultyFilter(''); fetchNextQuestion({ topic: '', difficulty: '' }); }}
-                                className="text-indigo-600 dark:text-brand font-bold text-sm"
+                                className={`min-h-10 text-sm ${LINK}`}
                             >
                                 Clear filters
                             </button>
                         </>
                     )}
-                    <button onClick={() => router.back()} className="text-slate-400 dark:text-slate-500 font-bold text-sm">Return to Dashboard</button>
+                    <button onClick={() => router.back()} className={`min-h-10 text-sm ${LINK}`}>Return to Dashboard</button>
                 </div>
             </div>
         </div>
     );
 
     const options = parseQuestionOptions(question.options);
+    const answeredRight = selectedOption === question.correctAnswer;
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] dark:bg-background pb-20 font-sans">
-            {/* Header / Stats Bar */}
-            <div className="bg-white dark:bg-surface border-b border-slate-200 dark:border-white/10 sticky top-0 z-30">
-                <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-indigo-900 dark:bg-gradient-to-br dark:from-brand dark:to-brand-violet rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-100 dark:shadow-none">
-                            <BrainCircuit className="w-6 h-6 text-white" />
-                        </div>
-                        <div>
-                            <h1 className="font-display text-lg font-black text-slate-900 dark:text-white tracking-tight">Adaptive Practice Arena</h1>
-                            <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-0.5">Nurturing Mastery Room</p>
-                        </div>
+        <MotionConfig reducedMotion="user">
+        <div className="min-h-full bg-background pb-16">
+            <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 md:px-8 md:py-10">
+                {/* Header: the title, the session figures and the two controls */}
+                <header className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                    <div>
+                        <h1 className="font-display text-3xl font-semibold text-foreground">Adaptive Practice Arena</h1>
+                        <p className="mt-1 text-base text-muted-ink">Nurturing Mastery Room</p>
                     </div>
-
-                    <div className="flex items-center gap-6">
-                        <div className="flex items-center gap-2 bg-rose-50 dark:bg-rose-500/10 px-4 py-2 rounded-2xl border border-rose-100 dark:border-rose-500/20">
-                            <Flame className={`w-5 h-5 ${streak > 0 ? 'text-orange-500 animate-bounce' : 'text-slate-300 dark:text-slate-600'}`} />
-                            <span className="text-sm font-black text-slate-900 dark:text-white">{streak} Streak</span>
-                        </div>
-                        <div className="flex items-center gap-2 bg-indigo-50 dark:bg-brand/10 px-4 py-2 rounded-2xl border border-indigo-100 dark:border-brand/20">
-                            <Target className="w-5 h-5 text-indigo-600 dark:text-brand" />
-                            <span className="text-sm font-black text-slate-900 dark:text-white">{stats.correct}/{stats.total} Session</span>
-                        </div>
-                        <div className="flex items-center gap-2 bg-slate-100 dark:bg-white/5 px-4 py-2 rounded-2xl border border-slate-200 dark:border-white/10">
-                            <Clock className={`w-5 h-5 ${isSubmitted ? 'text-slate-300 dark:text-slate-600' : 'text-slate-500 dark:text-slate-400'}`} />
-                            <span className="text-sm font-black text-slate-900 dark:text-white tabular-nums">{formatElapsed(elapsedSeconds)}</span>
-                        </div>
+                    <div className="flex flex-wrap items-center gap-2">
                         {mistakesDue > 0 && !isReviewingMistakes && (
-                            <button
-                                onClick={handleReviewMistakes}
-                                disabled={isLoadingMistakes}
-                                className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-500 hover:bg-amber-600 dark:bg-accent-warm dark:hover:bg-accent-warm/90 text-white dark:text-slate-900 font-black text-xs uppercase tracking-widest transition-colors shadow-lg shadow-amber-200 dark:shadow-none disabled:opacity-60"
-                            >
-                                {isLoadingMistakes ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />}
+                            <button onClick={handleReviewMistakes} disabled={isLoadingMistakes} className="app-secondary">
+                                {isLoadingMistakes ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden /> : <RotateCcw className="h-4 w-4" aria-hidden />}
                                 Review {mistakesDue} Mistake{mistakesDue === 1 ? '' : 's'}
                             </button>
                         )}
                         <button
                             onClick={() => setShowSetup(s => !s)}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-2xl border font-black text-xs uppercase tracking-widest transition-colors ${showSetup ? 'bg-slate-900 text-white border-slate-900 dark:bg-white/10 dark:border-white/20' : 'bg-white text-slate-500 border-slate-200 hover:border-indigo-300 hover:text-indigo-600 dark:bg-surface dark:text-slate-400 dark:border-white/10 dark:hover:border-brand/40 dark:hover:text-brand'}`}
+                            aria-expanded={showSetup}
+                            aria-controls="practice-setup"
+                            className={showSetup ? 'app-secondary !border-foreground !bg-foreground !text-background' : 'app-secondary'}
                         >
-                            <SlidersHorizontal className="w-4 h-4" /> Setup
+                            <SlidersHorizontal className="h-4 w-4" aria-hidden /> Setup
                         </button>
                     </div>
-                </div>
+                </header>
+
+                <dl className="mb-6 grid grid-cols-3 divide-x divide-border-subtle rounded-3xl border border-border-subtle bg-surface shadow-[var(--shadow-card)]">
+                    <div className="px-4 py-3 sm:px-6">
+                        <dt className="flex items-center gap-1.5 text-sm font-bold text-muted-ink"><Flame className={`h-4 w-4 ${streak > 0 ? 'text-amber-600 dark:text-amber-300' : ''}`} aria-hidden />Streak</dt>
+                        <dd className="text-xl font-black text-foreground tabular-nums">{streak}</dd>
+                    </div>
+                    <div className="px-4 py-3 sm:px-6">
+                        <dt className="flex items-center gap-1.5 text-sm font-bold text-muted-ink"><Target className="h-4 w-4" aria-hidden />Session</dt>
+                        <dd className="text-xl font-black text-foreground tabular-nums">{stats.correct}/{stats.total}</dd>
+                    </div>
+                    <div className="px-4 py-3 sm:px-6">
+                        <dt className="flex items-center gap-1.5 text-sm font-bold text-muted-ink"><Clock className="h-4 w-4" aria-hidden />This question</dt>
+                        <dd className={`text-xl font-black tabular-nums ${isSubmitted ? 'text-muted-ink' : 'text-foreground'}`}>{formatElapsed(elapsedSeconds)}</dd>
+                    </div>
+                </dl>
 
                 {/* Practice setup: topic/difficulty filter + on-demand AI generation */}
-                <AnimatePresence>
-                    {showSetup && (
-                        <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            className="border-t border-slate-100 dark:border-white/10 overflow-hidden"
-                        >
-                            <div className="max-w-5xl mx-auto px-6 py-6 space-y-5">
-                                {recommended.length > 0 && (
-                                    <div>
-                                        <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                                            <Sparkles className="w-3.5 h-3.5 text-indigo-500 dark:text-brand" /> Recommended for you — needs the most work
-                                        </p>
-                                        <div className="flex flex-wrap gap-2">
-                                            {recommended.map(topic => (
-                                                <button
-                                                    key={topic}
-                                                    onClick={() => handlePracticeTopic(topic)}
-                                                    className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-brand/10 dark:hover:bg-brand/20 dark:text-brand rounded-xl text-xs font-bold transition"
-                                                >
-                                                    {topic}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                )}
-
-                                <div className="flex flex-wrap items-end gap-4">
-                                    <div className="flex-1 min-w-[200px] space-y-1.5">
-                                        <label className="block text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest ml-1">Topic</label>
-                                        <input
-                                            type="text"
-                                            value={topicFilter}
-                                            onChange={e => setTopicFilter(e.target.value)}
-                                            placeholder="e.g. Integrals, Probability"
-                                            className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 focus:outline-none focus:border-indigo-400 focus:bg-white transition-all dark:bg-white/5 dark:border-white/10 dark:text-white dark:focus:border-brand dark:focus:bg-white/10"
-                                        />
-                                    </div>
-                                    <div className="space-y-1.5">
-                                        <label className="block text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest ml-1">Difficulty</label>
-                                        <div className="flex gap-2">
-                                            <button
-                                                onClick={() => setDifficultyFilter('')}
-                                                className={`px-4 py-3 rounded-2xl text-[10px] font-black transition-all ${difficultyFilter === '' ? 'bg-slate-900 text-white dark:bg-white/10 dark:border dark:border-white/20' : 'bg-slate-50 text-slate-400 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-500 dark:hover:bg-white/10'}`}
-                                            >
-                                                ANY
-                                            </button>
-                                            {DIFFICULTIES.map(d => (
-                                                <button
-                                                    key={d}
-                                                    onClick={() => setDifficultyFilter(d)}
-                                                    className={`px-4 py-3 rounded-2xl text-[10px] font-black transition-all ${difficultyFilter === d ? 'bg-slate-900 text-white dark:bg-white/10 dark:border dark:border-white/20' : 'bg-slate-50 text-slate-400 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-500 dark:hover:bg-white/10'}`}
-                                                >
-                                                    {d}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                    <button
-                                        onClick={() => { setShowSetup(false); fetchNextQuestion(); }}
-                                        className="bg-slate-900 hover:bg-slate-800 text-white dark:bg-white/10 dark:hover:bg-white/20 font-black px-6 py-3 rounded-2xl text-xs uppercase tracking-widest transition-all"
-                                    >
-                                        Apply Filter
-                                    </button>
-                                    <button
-                                        onClick={handleGenerate}
-                                        disabled={isGenerating || !topicFilter.trim()}
-                                        className="flex items-center gap-2 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black px-6 py-3 rounded-2xl text-xs uppercase tracking-widest transition-all shadow-lg shadow-indigo-100 dark:shadow-none"
-                                    >
-                                        {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />}
-                                        Generate 5 New Questions
-                                    </button>
-                                </div>
-                                <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
-                                    Generated questions go straight into this session's queue. They also join the question bank pending a teacher's review before other students see them.
+                {showSetup && (
+                    <section id="practice-setup" aria-label="Practice setup" className="mb-6 space-y-5 rounded-3xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
+                        {recommended.length > 0 && (
+                            <div>
+                                <p className="mb-2 flex items-center gap-1.5 text-sm font-bold text-muted-ink">
+                                    <Sparkles className="h-4 w-4" aria-hidden /> Recommended for you: needs the most work
                                 </p>
+                                <div className="flex flex-wrap gap-2">
+                                    {recommended.map(topic => (
+                                        <button key={topic} onClick={() => handlePracticeTopic(topic)} className={CHIP(false)}>
+                                            {topic}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
+                        )}
 
-            <div className="max-w-4xl mx-auto px-6 mt-12">
+                        <div className="flex flex-wrap items-end gap-4">
+                            <div className="min-w-[200px] flex-1 space-y-1.5">
+                                <label htmlFor="practice-topic" className="block text-sm font-bold text-foreground">Topic</label>
+                                <input
+                                    id="practice-topic"
+                                    type="text"
+                                    value={topicFilter}
+                                    onChange={e => setTopicFilter(e.target.value)}
+                                    placeholder="e.g. Integrals, Probability"
+                                    className="app-field"
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <p className="text-sm font-bold text-foreground" id="practice-difficulty">Difficulty</p>
+                                <div className="flex flex-wrap gap-2" role="group" aria-labelledby="practice-difficulty">
+                                    <button onClick={() => setDifficultyFilter('')} aria-pressed={difficultyFilter === ''} className={CHIP(difficultyFilter === '')}>
+                                        Any
+                                    </button>
+                                    {DIFFICULTIES.map(d => (
+                                        <button key={d} onClick={() => setDifficultyFilter(d)} aria-pressed={difficultyFilter === d} className={CHIP(difficultyFilter === d)}>
+                                            {d.charAt(0) + d.slice(1).toLowerCase()}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <button onClick={() => { setShowSetup(false); fetchNextQuestion(); }} className="app-secondary">
+                                Apply Filter
+                            </button>
+                            <button onClick={handleGenerate} disabled={isGenerating || !topicFilter.trim()} className="app-secondary">
+                                {isGenerating ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden /> : <Wand2 className="h-4 w-4" aria-hidden />}
+                                Generate 5 New Questions
+                            </button>
+                        </div>
+                        <p className="text-sm text-muted-ink">
+                            Generated questions go straight into this session&apos;s queue. They also join the question bank pending a teacher&apos;s review before other students see them.
+                        </p>
+                    </section>
+                )}
+
                 {isReviewingMistakes && (
-                    <div className="mb-6 flex items-center gap-3 bg-amber-50 border border-amber-200 dark:bg-accent-warm/10 dark:border-accent-warm/20 rounded-2xl px-5 py-3">
-                        <RotateCcw className="w-4 h-4 text-amber-600 dark:text-accent-warm shrink-0" />
-                        <p className="text-sm font-bold text-amber-800 dark:text-amber-200">
-                            Reviewing your mistakes — {queueCount + 1} left this session.
+                    <div className="mb-6 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3 dark:border-amber-400/20 dark:bg-amber-400/10">
+                        <RotateCcw className="h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300" aria-hidden />
+                        <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                            Reviewing your mistakes: {queueCount + 1} left this session.
                             {typeof question.missCount === 'number' && question.missCount > 1 && (
-                                <span className="text-amber-600 dark:text-accent-warm"> You've missed this one {question.missCount} times.</span>
+                                <span> You&apos;ve missed this one {question.missCount} times.</span>
                             )}
                         </p>
                     </div>
@@ -635,25 +612,24 @@ function PracticeArenaInner() {
                 <AnimatePresence mode="wait">
                     <motion.div
                         key={question.id}
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        className="space-y-8"
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.18 }}
+                        className="space-y-6"
                     >
                         {/* Question Card */}
-                        <div className="bg-white dark:bg-surface rounded-[40px] p-10 border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden">
-                            <div className="absolute top-0 right-0 p-8 text-[10px] font-black text-slate-300 dark:text-slate-600 uppercase tracking-widest leading-none">
-                                Q-ID: {question.id.slice(-6)}
+                        <div className="rounded-3xl border border-border-subtle bg-surface p-5 shadow-[var(--shadow-card)] sm:p-8">
+                            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+                                <span className="inline-flex items-center rounded-full bg-surface-muted px-3 py-1 text-sm font-bold text-foreground">{question.subject}, {question.topic}</span>
+                                <span className="text-sm text-muted-ink tabular-nums">Q-ID: {question.id.slice(-6)}</span>
                             </div>
-                            <div className="mb-6">
-                                <span className="px-3 py-1 bg-indigo-50 text-indigo-700 dark:bg-brand/10 dark:text-brand text-[10px] font-black uppercase rounded-full tracking-widest">{question.subject} &bull; {question.topic}</span>
-                            </div>
-                            <div className="text-xl font-bold text-slate-900 dark:text-white leading-relaxed mb-4">
+                            <div className="mb-4 text-xl font-bold leading-relaxed text-foreground">
                                 <MathRenderer content={question.content} /><QuestionFigures questionId={question.id} />
                             </div>
-                            <QuestionTags tags={question.tags} className="mb-10" />
+                            <QuestionTags tags={question.tags} className="mb-8" />
 
-                            <div className="grid grid-cols-1 gap-4">
+                            <div className="grid grid-cols-1 gap-3">
                                 {options.map((opt: string, idx: number) => {
                                     const letter = String.fromCharCode(65 + idx);
                                     const isSelected = selectedOption === letter;
@@ -661,111 +637,77 @@ function PracticeArenaInner() {
                                     const isWrong = isSubmitted && isSelected && letter !== question.correctAnswer;
 
                                     return (
-                                        <div
+                                        <button
+                                            type="button"
                                             key={idx}
                                             data-testid={`option-${letter}`}
+                                            aria-pressed={isSelected}
                                             onClick={() => handleOptionSelect(letter)}
-                                            className={`flex items-center gap-6 p-5 rounded-2xl border-2 transition-all cursor-pointer group ${
-                                                isCorrect ? 'border-emerald-500 bg-emerald-50/50 dark:border-emerald-500/60 dark:bg-emerald-500/10' :
-                                                isWrong ? 'border-rose-500 bg-rose-50/50 dark:border-rose-500/60 dark:bg-rose-500/10' :
-                                                isSelected ? 'border-indigo-600 bg-indigo-50/30 dark:border-brand dark:bg-brand/10' :
-                                                'border-slate-100 hover:border-indigo-300 hover:bg-slate-50/50 dark:border-white/10 dark:hover:border-brand/40 dark:hover:bg-white/5'
+                                            className={`group flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition-[background-color,border-color] duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:gap-5 ${
+                                                isCorrect ? 'border-emerald-600 bg-emerald-50 dark:border-emerald-400/60 dark:bg-emerald-500/10' :
+                                                isWrong ? 'border-rose-600 bg-rose-50 dark:border-rose-400/60 dark:bg-rose-500/10' :
+                                                isSelected ? 'border-foreground bg-surface-muted' :
+                                                'border-border-subtle hover:border-slate-400 hover:bg-surface-muted/60'
                                             }`}
                                         >
-                                            <div className={`shrink-0 w-10 h-10 rounded-xl border-2 flex items-center justify-center font-black text-sm transition-colors ${
-                                                isCorrect ? 'bg-emerald-500 border-emerald-500 text-white' :
-                                                isWrong ? 'bg-rose-500 border-rose-500 text-white' :
-                                                isSelected ? 'border-indigo-600 bg-indigo-600 text-white dark:border-brand dark:bg-brand' :
-                                                'border-slate-200 bg-white text-slate-400 group-hover:border-indigo-300 group-hover:text-indigo-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-500 dark:group-hover:border-brand/40 dark:group-hover:text-brand'
+                                            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 text-sm font-black transition-colors duration-[var(--dur-micro)] ${
+                                                isCorrect ? 'border-emerald-700 bg-emerald-700 text-white' :
+                                                isWrong ? 'border-rose-700 bg-rose-700 text-white' :
+                                                isSelected ? 'border-foreground bg-foreground text-background' :
+                                                'border-border-subtle bg-surface text-muted-ink'
                                             }`}>
                                                 {letter}
-                                            </div>
-                                            <div className="text-lg font-bold text-slate-700 dark:text-slate-300">
+                                            </span>
+                                            <span className="min-w-0 text-lg font-bold text-foreground">
                                                 <MathRenderer content={opt} />
-                                            </div>
-                                        </div>
+                                            </span>
+                                        </button>
                                     );
                                 })}
                             </div>
 
                             {options.length === 0 && (
-                                <div className="rounded-2xl border border-amber-200 bg-amber-50 dark:border-accent-warm/20 dark:bg-accent-warm/10 p-5 text-sm font-bold text-amber-800 dark:text-amber-200">
+                                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm font-bold text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200">
                                     This question has an invalid or incomplete option list. You can skip it safely.
                                 </div>
                             )}
 
-                            <div className="mt-12 pt-8 border-t border-slate-100 dark:border-white/10 flex justify-between items-center">
-                                <div className="flex items-center gap-5">
-                                <button
-                                    onClick={getHint}
-                                    disabled={isHintLoading || isSubmitted}
-                                    className="flex items-center gap-2 text-indigo-600 dark:text-brand font-black text-xs uppercase tracking-widest hover:text-indigo-700 dark:hover:text-brand/80 disabled:opacity-30"
-                                >
-                                    {isHintLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
-                                    Ask Doubt Buddy for a Hint 🤖
-                                </button>
-                                <button
-                                    data-testid="flag-question"
-                                    onClick={flagQuestion}
-                                    disabled={isFlagging || !question}
-                                    title="Pin to My Mistakes notebook"
-                                    className="flex items-center gap-2 text-slate-500 dark:text-slate-400 font-black text-xs uppercase tracking-widest hover:text-amber-600 dark:hover:text-accent-warm disabled:opacity-30"
-                                >
-                                    {isFlagging ? <Loader2 className="w-4 h-4 animate-spin" /> : <Pin className="w-4 h-4" />}
-                                    Save for Later
-                                </button>
-                                <button
-                                    data-testid="bookmark-question"
-                                    onClick={bookmarkQuestion}
-                                    disabled={isBookmarking || !question}
-                                    title="Save to bookmarks"
-                                    className="flex items-center gap-2 text-slate-500 dark:text-slate-400 font-black text-xs uppercase tracking-widest hover:text-indigo-600 dark:hover:text-brand disabled:opacity-30"
-                                >
-                                    {isBookmarking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bookmark className="w-4 h-4" />}
-                                    Save
-                                </button>
-                                <button
-                                    data-testid="report-question"
-                                    onClick={() => setShowReportModal(true)}
-                                    disabled={!question}
-                                    title="Report this question as incorrect"
-                                    className="flex items-center gap-2 text-slate-500 dark:text-slate-400 font-black text-xs uppercase tracking-widest hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-30"
-                                >
-                                    <AlertTriangle className="w-4 h-4" />
-                                    Report Incorrect
-                                </button>
+                            <div className="mt-8 flex flex-col gap-4 border-t border-border-subtle pt-6 md:flex-row md:items-center md:justify-between">
+                                <div className="flex flex-wrap items-center gap-1">
+                                    <button onClick={getHint} disabled={isHintLoading || isSubmitted} className={TOOL}>
+                                        {isHintLoading ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden /> : <Zap className="h-4 w-4" aria-hidden />}
+                                        Ask Doubt Buddy for a Hint
+                                    </button>
+                                    <button data-testid="flag-question" onClick={flagQuestion} disabled={isFlagging || !question} title="Pin to My Mistakes notebook" className={TOOL}>
+                                        {isFlagging ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden /> : <Pin className="h-4 w-4" aria-hidden />}
+                                        Save for Later
+                                    </button>
+                                    <button data-testid="bookmark-question" onClick={bookmarkQuestion} disabled={isBookmarking || !question} title="Save to bookmarks" className={TOOL}>
+                                        {isBookmarking ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden /> : <Bookmark className="h-4 w-4" aria-hidden />}
+                                        Save
+                                    </button>
+                                    <button data-testid="report-question" onClick={() => setShowReportModal(true)} disabled={!question} title="Report this question as incorrect" className={`${TOOL} hover:!text-rose-700 dark:hover:!text-rose-400`}>
+                                        <AlertTriangle className="h-4 w-4" aria-hidden />
+                                        Report Incorrect
+                                    </button>
                                 </div>
 
                                 {options.length === 0 ? (
-                                    <button
-                                        onClick={handleSkip}
-                                        className="bg-amber-600 text-white px-10 py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-amber-700 dark:bg-accent-warm dark:hover:bg-accent-warm/90 dark:text-slate-900 transition-all"
-                                    >
+                                    <button onClick={handleSkip} className="app-primary">
                                         Skip Invalid Question
                                     </button>
                                 ) : !isSubmitted ? (
-                                    <div className="flex items-center gap-3">
-                                        <button
-                                            onClick={handleSkip}
-                                            className="flex items-center gap-2 text-slate-500 hover:text-slate-800 border-2 border-slate-200 hover:border-slate-300 dark:text-slate-400 dark:hover:text-white dark:border-white/10 dark:hover:border-white/20 px-6 py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all"
-                                        >
-                                            <SkipForward className="w-4 h-4" /> Skip
+                                    <div className="flex items-center gap-2">
+                                        <button onClick={handleSkip} className="app-secondary">
+                                            <SkipForward className="h-4 w-4" aria-hidden /> Skip
                                         </button>
-                                        <button
-                                            data-testid="submit-answer"
-                                            onClick={handleSubmit}
-                                            disabled={!selectedOption}
-                                            className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-white/10 dark:hover:bg-white/20 px-10 py-4 rounded-2xl font-black text-xs uppercase tracking-widest disabled:opacity-30 transition-all shadow-xl shadow-slate-200 dark:shadow-none"
-                                        >
+                                        <button data-testid="submit-answer" onClick={handleSubmit} disabled={!selectedOption} className="app-primary px-7">
                                             Verify Attempt
                                         </button>
                                     </div>
                                 ) : (
-                                    <button
-                                        onClick={() => fetchNextQuestion()}
-                                        className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:brightness-105 text-white px-10 py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all shadow-xl shadow-indigo-100 dark:shadow-none flex items-center gap-2"
-                                    >
-                                        Next Challenge <ArrowRight className="w-4 h-4" />
+                                    <button onClick={() => fetchNextQuestion()} className="app-primary px-7">
+                                        Next Challenge <ArrowRight className="h-4 w-4" aria-hidden />
                                     </button>
                                 )}
                             </div>
@@ -773,104 +715,79 @@ function PracticeArenaInner() {
 
                         {/* Hint / Solution Panel */}
                         {hint && (
-                            <motion.div 
-                                initial={{ opacity: 0, x: -20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                className="bg-amber-50 border border-amber-200 dark:bg-accent-warm/10 dark:border-accent-warm/20 rounded-3xl p-8 relative"
-                            >
-                                <div className="flex gap-4">
-                                    <div className="w-10 h-10 bg-white dark:bg-surface rounded-xl shadow-sm flex items-center justify-center shrink-0">
-                                        <MessageSquareQuote className="w-6 h-6 text-amber-500 dark:text-accent-warm" />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <p className="text-[10px] font-black text-amber-600 dark:text-accent-warm uppercase tracking-[0.2em]">Doubt Buddy Hint</p>
-                                        <div className="text-sm font-bold text-amber-900 dark:text-amber-100 leading-relaxed italic">
-                                            <MathRenderer content={hint} />
-                                        </div>
+                            <div className="flex gap-4 rounded-3xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-400/20 dark:bg-amber-400/10" aria-live="polite">
+                                <MessageSquareQuote className="mt-0.5 h-5 w-5 shrink-0 text-amber-800 dark:text-amber-300" aria-hidden />
+                                <div className="space-y-1">
+                                    <p className="text-sm font-bold text-amber-900 dark:text-amber-200">Doubt Buddy Hint</p>
+                                    <div className="text-base leading-relaxed text-foreground">
+                                        <MathRenderer content={hint} />
                                     </div>
                                 </div>
-                            </motion.div>
+                            </div>
                         )}
 
                         {isSubmitted && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className={`rounded-3xl p-8 ${selectedOption === question.correctAnswer ? 'bg-emerald-50 border border-emerald-100 dark:bg-emerald-500/10 dark:border-emerald-500/20' : 'bg-rose-50 border border-rose-100 dark:bg-rose-500/10 dark:border-rose-500/20'}`}
-                            >
-                                <div className="flex gap-4">
-                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-white dark:bg-surface shadow-sm`}>
-                                        {selectedOption === question.correctAnswer ? <CheckCircle2 className="w-6 h-6 text-emerald-500" /> : <XCircle className="w-6 h-6 text-rose-500" />}
+                            <div className={`flex gap-4 rounded-3xl border p-6 ${answeredRight ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-400/20 dark:bg-emerald-500/10' : 'border-rose-200 bg-rose-50 dark:border-rose-400/20 dark:bg-rose-500/10'}`} aria-live="polite">
+                                {answeredRight ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-700 dark:text-rose-400" aria-hidden />}
+                                <div className="min-w-0 flex-1 space-y-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <h2 className={`text-base font-bold ${answeredRight ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300'}`}>
+                                            Detailed Resolution
+                                        </h2>
+                                        <QuestionTrustBadge status={question.status} verificationStatus={question.verificationStatus} />
                                     </div>
-                                    <div className="space-y-4">
-                                        <div className="flex flex-wrap items-center justify-between gap-2">
-                                            <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${selectedOption === question.correctAnswer ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
-                                                Detailed Resolution
-                                            </p>
-                                            <QuestionTrustBadge status={question.status} verificationStatus={question.verificationStatus} />
-                                        </div>
-                                        <div className="text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
-                                            <MathRenderer content={question.explanation || 'No solution provided. Review the core concepts of this topic.'} />
-                                        </div>
+                                    <div className="text-base leading-relaxed text-foreground">
+                                        <MathRenderer content={question.explanation || 'No solution provided. Review the core concepts of this topic.'} />
                                     </div>
                                 </div>
-                            </motion.div>
+                            </div>
                         )}
                     </motion.div>
                 </AnimatePresence>
             </div>
 
-            <AnimatePresence>
-                {showReportModal && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-                        onClick={() => !isReporting && setShowReportModal(false)}
+            {showReportModal && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+                    onClick={() => !isReporting && setShowReportModal(false)}
+                >
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="report-title"
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-full max-w-md rounded-3xl border border-border-subtle bg-surface p-6 shadow-[var(--shadow-card)] sm:p-8"
                     >
-                        <motion.div
-                            initial={{ scale: 0.95, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="bg-white dark:bg-surface rounded-3xl p-8 w-full max-w-md shadow-2xl"
-                        >
-                            <div className="flex items-center gap-3 mb-2">
-                                <AlertTriangle className="w-6 h-6 text-rose-500" />
-                                <h3 className="font-display text-xl font-black text-slate-900 dark:text-white">Report this question</h3>
-                            </div>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">
-                                Tell us what's wrong — a wrong answer, a bad option, a typo. An admin will review it, and you'll be notified once it's resolved.
-                            </p>
-                            <textarea
-                                autoFocus
-                                value={reportReason}
-                                onChange={(e) => setReportReason(e.target.value)}
-                                placeholder="e.g. Option C should be the correct answer, not B..."
-                                rows={4}
-                                className="w-full bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-2xl p-4 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-400 mb-5 resize-none"
-                            />
-                            <div className="flex gap-3">
-                                <button
-                                    onClick={() => setShowReportModal(false)}
-                                    disabled={isReporting}
-                                    className="flex-1 py-3 rounded-2xl font-black text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5 transition-colors disabled:opacity-50"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    onClick={reportQuestionIncorrect}
-                                    disabled={isReporting || !reportReason.trim()}
-                                    className="flex-1 py-3 rounded-2xl font-black text-sm text-white bg-rose-600 hover:bg-rose-700 transition-colors disabled:opacity-40 flex items-center justify-center gap-2"
-                                >
-                                    {isReporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <AlertTriangle className="w-4 h-4" />}
-                                    Submit Report
-                                </button>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                        <div className="mb-2 flex items-center gap-3">
+                            <AlertTriangle className="h-5 w-5 text-rose-700 dark:text-rose-400" aria-hidden />
+                            <h3 id="report-title" className="font-display text-xl font-semibold text-foreground">Report this question</h3>
+                        </div>
+                        <p className="mb-5 text-sm text-muted-ink">
+                            Tell us what&apos;s wrong: a wrong answer, a bad option, a typo. An admin will review it, and you&apos;ll be notified once it&apos;s resolved.
+                        </p>
+                        <label htmlFor="report-reason" className="sr-only">What is wrong with this question</label>
+                        <textarea
+                            id="report-reason"
+                            autoFocus
+                            value={reportReason}
+                            onChange={(e) => setReportReason(e.target.value)}
+                            placeholder="e.g. Option C should be the correct answer, not B..."
+                            rows={4}
+                            className="app-field mb-5 resize-none py-3"
+                        />
+                        <div className="flex gap-3">
+                            <button onClick={() => setShowReportModal(false)} disabled={isReporting} className="app-secondary flex-1">
+                                Cancel
+                            </button>
+                            <button onClick={reportQuestionIncorrect} disabled={isReporting || !reportReason.trim()} className="app-primary flex-1">
+                                {isReporting ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden /> : <AlertTriangle className="h-4 w-4" aria-hidden />}
+                                Submit Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
+        </MotionConfig>
     );
 }

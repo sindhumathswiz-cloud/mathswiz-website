@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, Clock, HelpCircle, Loader2 } from 'lucide-react';
+import { CheckCircle2, Clock, HelpCircle } from 'lucide-react';
 import MathRenderer from '@/components/MathRenderer';
 import AskDoubtButton from '@/components/doubts/AskDoubtButton';
 import { pastPaperLabel } from '@/lib/past-paper';
+import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
 
 type Reply = { id: string; content: string; imageUrl: string | null; createdAt: string; sender: { firstName: string | null; role: string } };
 type Doubt = {
@@ -25,57 +25,48 @@ export default function MyDoubtsClient() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-50 p-4 dark:bg-background sm:p-6 md:p-10">
-      <div className="mx-auto max-w-3xl">
-        <Link href="/student/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-indigo-700 dark:text-brand"><ArrowLeft className="h-4 w-4" />Student dashboard</Link>
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <HelpCircle className="h-9 w-9 text-indigo-600 dark:text-brand" />
-            <div>
-              <h1 className="font-display text-3xl font-black text-slate-900 dark:text-white">My Doubts</h1>
-              <p className="text-slate-600 dark:text-slate-400">Your questions to your teacher, and the replies.</p>
-            </div>
-          </div>
-          <AskDoubtButton />
-        </div>
+    <Screen width="max-w-3xl">
+      <ScreenHeader
+        title="My Doubts"
+        description="Your questions to your teacher, and the replies."
+        back={{ href: '/student/dashboard', label: 'Student dashboard' }}
+        actions={<AskDoubtButton />}
+      />
         {doubts === null ? (
-          <Loader2 className="mx-auto my-20 h-8 w-8 animate-spin text-indigo-600 dark:text-brand" />
+          <RowsSkeleton rows={3} label="Loading your doubts" />
         ) : doubts.length === 0 ? (
-          <div className="rounded-3xl border border-dashed bg-white p-12 text-center text-slate-600 dark:border-white/10 dark:bg-surface dark:text-slate-400">
-            <p className="font-bold">No doubts yet.</p>
-            <p className="mt-2 text-sm">Use &ldquo;Ask a doubt&rdquo; on any question, or the button above.</p>
-          </div>
+          <EmptyState icon={HelpCircle} title="No doubts yet." detail={<>Use &ldquo;Ask a doubt&rdquo; on any question, or the button above.</>} />
         ) : (
-          <ol className="space-y-4">
+          <ol className={`${PANEL} divide-y divide-border-subtle`}>
             {doubts.map((d) => {
               const answered = d.replies.some((r) => r.sender.role !== 'STUDENT');
               return (
-                <li key={d.id} className="rounded-2xl border bg-white p-5 dark:border-white/10 dark:bg-surface">
-                  <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-bold">
+                <li key={d.id} className="px-5 py-5 sm:px-6">
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
                     {answered
-                      ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300"><CheckCircle2 className="h-3.5 w-3.5" />Answered</span>
-                      : <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-amber-700 dark:bg-accent-warm/10 dark:text-accent-warm"><Clock className="h-3.5 w-3.5" />Waiting for your teacher</span>}
-                    <span className="text-slate-500 dark:text-slate-400">{when(d.createdAt)}</span>
+                      ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-300"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />Answered</span>
+                      : <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"><Clock className="h-3.5 w-3.5" aria-hidden="true" />Waiting for your teacher</span>}
+                    <span className="text-sm text-muted-ink">{when(d.createdAt)}</span>
                   </div>
                   {d.question && (
-                    <div className="mb-3 rounded-xl bg-slate-50 p-3 text-sm text-slate-700 dark:bg-white/5 dark:text-slate-300">
-                      <p className="mb-1 text-xs font-black uppercase tracking-widest text-slate-500">
+                    <div className="mb-3 rounded-2xl bg-surface-muted p-3 text-sm text-foreground">
+                      <p className="mb-1 text-sm font-bold text-muted-ink">
                         {d.question.paperExam && d.question.paperYear ? pastPaperLabel({ exam: d.question.paperExam, year: d.question.paperYear }) : d.question.topic || 'Question'}
                       </p>
                       <div className="line-clamp-3"><MathRenderer content={d.question.content} /></div>
                     </div>
                   )}
-                  <p className="whitespace-pre-wrap font-medium text-slate-900 dark:text-white">{d.content}</p>
+                  <p className="whitespace-pre-wrap text-foreground">{d.content}</p>
                   {d.imageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={d.imageUrl} alt="Your photo" className="mt-3 max-h-64 rounded-xl border dark:border-white/10" />
+                    <img src={d.imageUrl} alt="Your photo" className="mt-3 max-h-64 rounded-2xl border border-border-subtle" />
                   )}
                   {d.replies.length > 0 && (
-                    <ol className="mt-4 space-y-3 border-l-2 border-indigo-200 pl-4 dark:border-brand/30">
+                    <ol className="mt-4 space-y-3 border-l-2 border-border-subtle pl-4">
                       {d.replies.map((r) => (
                         <li key={r.id}>
-                          <p className="text-xs font-black text-slate-500 dark:text-slate-400">{r.sender.role === 'STUDENT' ? 'You' : r.sender.firstName || 'Your teacher'} · {when(r.createdAt)}</p>
-                          <div className="mt-1 text-slate-800 dark:text-slate-100"><MathRenderer content={r.content} /></div>
+                          <p className="text-sm font-bold text-muted-ink">{r.sender.role === 'STUDENT' ? 'You' : r.sender.firstName || 'Your teacher'}<span className="font-normal">, {when(r.createdAt)}</span></p>
+                          <div className="mt-1 text-foreground"><MathRenderer content={r.content} /></div>
                         </li>
                       ))}
                     </ol>
@@ -85,7 +76,6 @@ export default function MyDoubtsClient() {
             })}
           </ol>
         )}
-      </div>
-    </main>
+    </Screen>
   );
 }

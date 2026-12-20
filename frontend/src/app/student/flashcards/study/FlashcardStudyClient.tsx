@@ -3,19 +3,20 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, RotateCw } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronLeft, ChevronRight, Layers, RotateCw } from 'lucide-react';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { readJsonResponse } from '@/lib/http-json';
 import type { SM2Grade } from '@/lib/spaced-repetition';
+import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../../_components/screen';
 
 type Card = { id: string; front: string; back: string; topic: string | null };
 
 const GRADE_BUTTONS: { grade: SM2Grade; label: string; className: string }[] = [
-  { grade: 'AGAIN', label: 'Again', className: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/30 dark:hover:bg-rose-500/20' },
-  { grade: 'HARD', label: 'Hard', className: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-accent-warm/10 dark:text-accent-warm dark:border-accent-warm/30 dark:hover:bg-accent-warm/20' },
-  { grade: 'GOOD', label: 'Good', className: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/30 dark:hover:bg-emerald-500/20' },
-  { grade: 'EASY', label: 'Easy', className: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100 dark:bg-brand/10 dark:text-brand dark:border-brand/30 dark:hover:bg-brand/20' },
+  { grade: 'AGAIN', label: 'Again', className: 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100 active:bg-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/30 dark:hover:bg-rose-500/20' },
+  { grade: 'HARD', label: 'Hard', className: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 active:bg-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30 dark:hover:bg-amber-500/20' },
+  { grade: 'GOOD', label: 'Good', className: 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 active:bg-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30 dark:hover:bg-emerald-500/20' },
+  { grade: 'EASY', label: 'Easy', className: 'bg-surface text-foreground border-border-subtle hover:bg-surface-muted active:bg-border-subtle' },
 ];
 
 function shuffle<T>(arr: T[]): T[] {
@@ -80,85 +81,87 @@ function FlashcardStudyInner() {
     }
   };
 
-  if (loading) return <main className="min-h-screen bg-slate-50 dark:bg-background p-10"><Loader2 className="mx-auto my-20 h-8 w-8 animate-spin text-indigo-600 dark:text-brand" /></main>;
+  if (loading) return <Screen width="max-w-xl"><RowsSkeleton rows={3} label="Loading flashcards" /></Screen>;
 
   return (
-    <main className="min-h-screen bg-slate-50 dark:bg-background p-6 md:p-10">
-      <div className="mx-auto max-w-xl">
-        <Link href="/student/flashcards" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-indigo-700 dark:text-brand">
-          <ArrowLeft className="h-4 w-4" />All flashcards
-        </Link>
+    <MotionConfig reducedMotion="user">
+    <Screen width="max-w-xl">
+      <ScreenHeader
+        title={dueOnly ? 'Study due cards' : 'Study flashcards'}
+        back={{ href: '/student/flashcards', label: 'All flashcards' }}
+      />
 
         {cards.length === 0 ? (
-          <div className="rounded-3xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-16 text-center font-bold text-slate-600 dark:text-slate-400">
-            {dueOnly ? "No cards due for review right now — nice work!" : 'No flashcards to study yet.'}
-          </div>
+          <EmptyState
+            icon={Layers}
+            title={dueOnly ? 'No cards due for review right now: nice work!' : 'No flashcards to study yet.'}
+            action={<Link href="/student/flashcards" className="app-secondary">All flashcards</Link>}
+          />
         ) : (
           <>
-            <p className="mb-4 text-center text-sm font-black uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            <p className="mb-3 text-sm font-bold text-muted-ink" aria-live="polite">
               {dueOnly ? `${cards.length} due` : `Card ${index + 1} of ${cards.length}`}
             </p>
             <AnimatePresence mode="wait">
-              <motion.div
+              <motion.button
+                type="button"
                 key={cards[index].id}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
                 onClick={() => setFlipped((f) => !f)}
-                className="flex min-h-[16rem] cursor-pointer flex-col items-center justify-center rounded-3xl border dark:border-white/10 bg-white dark:bg-surface p-10 text-center shadow-lg dark:shadow-none"
+                className={`${PANEL} flex min-h-[16rem] w-full cursor-pointer flex-col items-center justify-center p-8 text-center transition-colors duration-[var(--dur-micro)] hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-surface-muted sm:p-10`}
               >
-                {cards[index].topic && <span className="mb-4 rounded-full bg-slate-100 dark:bg-white/5 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">{cards[index].topic}</span>}
-                <p className="text-lg font-black text-slate-900 dark:text-white">{flipped ? cards[index].back : cards[index].front}</p>
-                {!flipped && <p className="mt-6 flex items-center gap-1 text-xs font-bold text-slate-400 dark:text-slate-500"><RotateCw className="h-3 w-3" />Tap to flip</p>}
-              </motion.div>
+                {cards[index].topic && <span className={`${TAG} mb-4`}>{cards[index].topic}</span>}
+                <span className="block text-xl font-bold text-foreground">{flipped ? cards[index].back : cards[index].front}</span>
+                {!flipped && <span className="mt-6 flex items-center gap-1 text-sm font-bold text-muted-ink"><RotateCw className="h-4 w-4" aria-hidden="true" />Tap to flip</span>}
+              </motion.button>
             </AnimatePresence>
 
             {flipped ? (
-              <div className="mt-6 grid grid-cols-4 gap-2">
+              <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="How well did you recall it?">
                 {GRADE_BUTTONS.map(({ grade, label, className }) => (
                   <button
                     key={grade}
                     type="button"
                     disabled={grading}
                     onClick={() => handleGrade(grade)}
-                    className={`rounded-2xl border-2 px-3 py-3 text-xs font-black uppercase tracking-wide transition disabled:opacity-40 ${className}`}
+                    className={`min-h-11 rounded-[var(--radius-control)] border px-3 text-sm font-bold transition-colors duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50 ${className}`}
                   >
                     {label}
                   </button>
                 ))}
               </div>
             ) : (
-              <div className="mt-6 flex items-center justify-between">
+              <div className="mt-6 flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => go(-1)}
                   disabled={index === 0}
-                  className="inline-flex items-center gap-2 rounded-2xl border-2 border-slate-200 dark:border-white/10 px-5 py-3 text-sm font-black text-slate-600 dark:text-slate-400 disabled:opacity-30"
+                  className="app-secondary"
                 >
-                  <ChevronLeft className="h-4 w-4" />Previous
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />Previous
                 </button>
                 <button
                   type="button"
                   onClick={() => go(1)}
                   disabled={index === cards.length - 1}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet px-5 py-3 text-sm font-black text-white disabled:opacity-30"
+                  className="app-primary"
                 >
-                  Next<ChevronRight className="h-4 w-4" />
+                  Next<ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             )}
           </>
         )}
-      </div>
-    </main>
+    </Screen>
+    </MotionConfig>
   );
 }
 
 export default function FlashcardStudyClient() {
   return (
-    <Suspense fallback={
-      <main className="min-h-screen bg-slate-50 dark:bg-background p-10"><Loader2 className="mx-auto my-20 h-8 w-8 animate-spin text-indigo-600 dark:text-brand" /></main>
-    }>
+    <Suspense fallback={<Screen width="max-w-xl"><RowsSkeleton rows={3} label="Loading flashcards" /></Screen>}>
       <FlashcardStudyInner />
     </Suspense>
   );

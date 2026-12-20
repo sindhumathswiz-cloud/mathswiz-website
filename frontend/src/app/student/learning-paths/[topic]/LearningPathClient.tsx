@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, BookOpen, CheckCircle2, Clock, Loader2, RotateCcw, Target, Trophy } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock, Loader2, RotateCcw, Target, Trophy } from 'lucide-react';
 import toast from 'react-hot-toast';
 import MathRenderer from '@/components/MathRenderer';
 import LearningPathQuestionCard from '@/components/LearningPathQuestionCard';
 import { readJsonResponse } from '@/lib/http-json';
 import { GUIDED_ACCURACY_THRESHOLD, GUIDED_MIN_ATTEMPTS } from '@/lib/learning-path';
+import { EmptyState, ErrorState, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../../_components/screen';
+
+const STATUS_BAR = 'mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-surface-muted px-4 py-3 text-sm font-bold text-foreground';
 
 type Stage = 'EXAMPLES' | 'GUIDED_PRACTICE' | 'TIMED_QUIZ' | 'RECOVERY_PRACTICE' | 'COMPLETED';
 
@@ -40,31 +43,35 @@ export default function LearningPathClient({ topicParam }: { topicParam: string 
 
   useEffect(() => { load(); }, [encodedTopic]);
 
-  if (loading) return <main className="min-h-screen bg-slate-50 dark:bg-background p-10"><Loader2 className="mx-auto my-20 h-8 w-8 animate-spin text-indigo-600 dark:text-brand" /></main>;
-  if (!detail) return <main className="min-h-screen bg-slate-50 dark:bg-background p-10"><div className="mx-auto max-w-3xl rounded-3xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-16 text-center font-bold text-slate-600 dark:text-slate-400">Could not load this path.</div></main>;
+  const back = { href: '/student/learning-paths', label: 'All learning paths' };
+  if (loading) return <Screen width="max-w-3xl"><RowsSkeleton rows={3} label="Loading this learning path" /></Screen>;
+  if (!detail) return (
+    <Screen width="max-w-3xl">
+      <ScreenHeader title={topic} back={back} />
+      <ErrorState message="Could not load this path." onRetry={load} />
+    </Screen>
+  );
 
   return (
-    <main className="min-h-screen bg-slate-50 dark:bg-background p-6 md:p-10">
-      <div className="mx-auto max-w-3xl">
-        <Link href="/student/learning-paths" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-indigo-700 dark:text-brand">
-          <ArrowLeft className="h-4 w-4" />All learning paths
-        </Link>
-        <h1 className="font-display mb-1 text-3xl font-black text-slate-900 dark:text-white">{topic}</h1>
-        <p className="mb-8 text-slate-600 dark:text-slate-400">
-          {detail.stage === 'EXAMPLES' && 'Step 1 of 4 — worked examples'}
-          {detail.stage === 'GUIDED_PRACTICE' && 'Step 2 of 4 — guided practice'}
-          {detail.stage === 'TIMED_QUIZ' && 'Step 3 of 4 — timed quiz'}
-          {detail.stage === 'RECOVERY_PRACTICE' && 'Step 4 of 4 — recovery practice'}
+    <Screen width="max-w-3xl">
+      <ScreenHeader
+        title={topic}
+        back={back}
+        description={<>
+          {detail.stage === 'EXAMPLES' && 'Step 1 of 4: worked examples'}
+          {detail.stage === 'GUIDED_PRACTICE' && 'Step 2 of 4: guided practice'}
+          {detail.stage === 'TIMED_QUIZ' && 'Step 3 of 4: timed quiz'}
+          {detail.stage === 'RECOVERY_PRACTICE' && 'Step 4 of 4: recovery practice'}
           {detail.stage === 'COMPLETED' && 'Path complete!'}
-        </p>
+        </>}
+      />
 
         {detail.stage === 'EXAMPLES' && <ExamplesStage topic={topic} encodedTopic={encodedTopic} detail={detail} onAdvance={load} />}
         {detail.stage === 'GUIDED_PRACTICE' && <GuidedPracticeStage topic={topic} encodedTopic={encodedTopic} detail={detail} onAdvance={load} />}
         {detail.stage === 'TIMED_QUIZ' && <TimedQuizStage encodedTopic={encodedTopic} onAdvance={load} />}
         {detail.stage === 'RECOVERY_PRACTICE' && <RecoveryStage topic={topic} encodedTopic={encodedTopic} detail={detail} onAdvance={load} />}
         {detail.stage === 'COMPLETED' && <CompletedStage topic={topic} detail={detail} />}
-      </div>
-    </main>
+    </Screen>
   );
 }
 
@@ -76,7 +83,7 @@ function ExamplesStage({ encodedTopic, detail, onAdvance }: { topic: string; enc
   const [index, setIndex] = useState(firstUnviewed === -1 ? 0 : firstUnviewed);
 
   if (detail.examples.length === 0) {
-    return <div className="rounded-3xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-16 text-center font-bold text-slate-600 dark:text-slate-400">No worked examples available for this topic yet.</div>;
+    return <EmptyState icon={BookOpen} title="No worked examples available for this topic yet." />;
   }
 
   const example = detail.examples[index];
@@ -91,7 +98,7 @@ function ExamplesStage({ encodedTopic, detail, onAdvance }: { topic: string; enc
         body: JSON.stringify({ questionId: example.id }),
       });
       if (!response.ok) {
-        toast.error('Could not record this — try again.');
+        toast.error('Could not record this. Try again.');
         return;
       }
       if (index + 1 < detail.examples.length) {
@@ -105,34 +112,35 @@ function ExamplesStage({ encodedTopic, detail, onAdvance }: { topic: string; enc
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between rounded-2xl bg-indigo-50 dark:bg-brand/10 p-4 text-sm font-black text-indigo-700 dark:text-brand">
+      <div className={STATUS_BAR}>
         <span>Example {index + 1} of {detail.examples.length}</span>
         <span>Reviewed {detail.examplesViewedCount} of {detail.examplesRequired} required</span>
       </div>
-      <div key={example.id} className={`rounded-2xl border dark:border-white/10 bg-white dark:bg-surface p-5 ${viewed ? 'border-emerald-300 dark:border-emerald-500/40' : ''}`}>
-        <div className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">
-          <BookOpen className="h-4 w-4" />Worked example · {example.difficulty}
-          {viewed && <span className="ml-auto inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="h-4 w-4" />Reviewed</span>}
+      <article key={example.id} className={`${PANEL} p-5 sm:p-6 ${viewed ? 'border-emerald-300 dark:border-emerald-500/40' : ''}`}>
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-sm font-bold text-muted-ink">
+          <BookOpen className="h-4 w-4" aria-hidden="true" />Worked example
+          <span className={TAG}>{example.difficulty.charAt(0) + example.difficulty.slice(1).toLowerCase()}</span>
+          {viewed && <span className="ml-auto inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="h-4 w-4" aria-hidden="true" />Reviewed</span>}
         </div>
-        <div className="mb-3 text-sm font-bold text-slate-900 dark:text-white"><MathRenderer content={example.content} /></div>
-        <div className="mb-4 rounded-xl bg-slate-50 dark:bg-white/5 p-4 text-sm text-slate-700 dark:text-slate-300"><MathRenderer content={example.explanation} /></div>
+        <div className="mb-3 text-foreground"><MathRenderer content={example.content} /></div>
+        <div className="mb-4 rounded-2xl bg-surface-muted p-4 text-sm text-foreground"><MathRenderer content={example.explanation} /></div>
         {!viewed && (
           <button
             type="button"
             onClick={markViewed}
             disabled={marking}
-            className="rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet px-4 py-2 text-xs font-black text-white disabled:opacity-50"
+            className="app-primary"
           >
-            {marking ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Mark as reviewed'}
+            {marking ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-label="Saving" /> : 'Mark as reviewed'}
           </button>
         )}
-      </div>
+      </article>
       <div className="mt-4 flex items-center justify-between">
         <button
           type="button"
           onClick={() => setIndex((i) => Math.max(0, i - 1))}
           disabled={index === 0}
-          className="rounded-xl border-2 border-slate-200 dark:border-white/10 px-4 py-2 text-xs font-black text-slate-600 dark:text-slate-400 disabled:opacity-30"
+          className="app-secondary"
         >
           Previous
         </button>
@@ -140,7 +148,7 @@ function ExamplesStage({ encodedTopic, detail, onAdvance }: { topic: string; enc
           type="button"
           onClick={() => setIndex((i) => Math.min(detail.examples.length - 1, i + 1))}
           disabled={index === detail.examples.length - 1}
-          className="rounded-xl border-2 border-slate-200 dark:border-white/10 px-4 py-2 text-xs font-black text-slate-600 dark:text-slate-400 disabled:opacity-30"
+          className="app-secondary"
         >
           Next
         </button>
@@ -201,13 +209,14 @@ function GuidedPracticeStage({ topic, encodedTopic, detail, onAdvance }: { topic
 
   return (
     <div>
-      <div className="mb-6 rounded-2xl bg-indigo-50 dark:bg-brand/10 p-4 text-sm font-bold text-indigo-700 dark:text-brand">
-        {attempted} attempted (need {GUIDED_MIN_ATTEMPTS}+) · {accuracy}% accuracy (need {Math.round(GUIDED_ACCURACY_THRESHOLD * 100)}%+)
+      <div className={STATUS_BAR}>
+        <span>{attempted} attempted (need {GUIDED_MIN_ATTEMPTS}+)</span>
+        <span>{accuracy}% accuracy (need {Math.round(GUIDED_ACCURACY_THRESHOLD * 100)}%+)</span>
       </div>
       {loading ? (
-        <Loader2 className="mx-auto my-16 h-8 w-8 animate-spin text-indigo-600 dark:text-brand" />
+        <RowsSkeleton rows={2} label="Loading the next question" />
       ) : !question ? (
-        <div className="rounded-3xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-16 text-center font-bold text-slate-600 dark:text-slate-400">No more questions available for this topic right now.</div>
+        <EmptyState icon={Target} title="No more questions available for this topic right now." />
       ) : (
         <LearningPathQuestionCard key={question.id} question={question} onAnswered={handleAnswered} />
       )}
@@ -275,14 +284,14 @@ function TimedQuizStage({ encodedTopic, onAdvance }: { encodedTopic: string; onA
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
 
-  if (error) return <div className="rounded-3xl border border-amber-200 dark:border-accent-warm/30 bg-amber-50 dark:bg-accent-warm/10 p-8 text-center font-bold text-amber-800 dark:text-accent-warm">{error}</div>;
-  if (!questions) return <Loader2 className="mx-auto my-16 h-8 w-8 animate-spin text-indigo-600 dark:text-brand" />;
+  if (error) return <p role="alert" className="rounded-3xl border border-amber-200 bg-amber-50 p-6 font-bold text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">{error}</p>;
+  if (!questions) return <RowsSkeleton rows={2} label="Starting the quiz" />;
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between rounded-2xl bg-indigo-50 dark:bg-brand/10 p-4 text-sm font-black text-indigo-700 dark:text-brand">
+      <div className={STATUS_BAR}>
         <span>Question {index + 1} of {questions.length}</span>
-        <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{formatTime(secondsLeft)}</span>
+        <span className="flex items-center gap-1 tabular-nums" role="timer" aria-label="Time left"><Clock className="h-4 w-4" aria-hidden="true" />{formatTime(secondsLeft)}</span>
       </div>
       <LearningPathQuestionCard key={questions[index].id} question={questions[index]} onAnswered={handleAnswered} autoAdvanceMs={900} />
     </div>
@@ -311,14 +320,14 @@ function RecoveryStage({ topic, encodedTopic, detail, onAdvance }: { topic: stri
   };
 
   return (
-    <div className="rounded-3xl border dark:border-white/10 bg-white dark:bg-surface p-8 text-center">
-      <RotateCcw className="mx-auto mb-4 h-10 w-10 text-amber-500 dark:text-accent-warm" />
-      <p className="mb-2 text-lg font-black text-slate-900 dark:text-white">{detail.recoveryQuestionIds.length} question{detail.recoveryQuestionIds.length === 1 ? '' : 's'} to correct</p>
-      <p className="mb-6 text-sm text-slate-600 dark:text-slate-400">Review the quiz questions you missed. Once you answer them correctly, this path completes automatically.</p>
-      <div className="flex items-center justify-center gap-3">
+    <section className={`${PANEL} p-6 sm:p-8`}>
+      <RotateCcw className="mb-4 h-8 w-8 text-amber-600 dark:text-amber-300" aria-hidden="true" />
+      <h2 className="mb-2 font-display text-2xl font-semibold text-foreground">{detail.recoveryQuestionIds.length} question{detail.recoveryQuestionIds.length === 1 ? '' : 's'} to correct</h2>
+      <p className="mb-6 text-muted-ink">Review the quiz questions you missed. Once you answer them correctly, this path completes automatically.</p>
+      <div className="flex flex-wrap items-center gap-3">
         <Link
           href={`/student/practice?mode=mistakes&topic=${encodeURIComponent(topic)}`}
-          className="rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet px-6 py-3 text-sm font-black text-white"
+          className="app-primary"
         >
           Review now
         </Link>
@@ -326,30 +335,30 @@ function RecoveryStage({ topic, encodedTopic, detail, onAdvance }: { topic: stri
           type="button"
           onClick={checkStatus}
           disabled={checking}
-          className="rounded-2xl border-2 border-slate-200 dark:border-white/10 px-6 py-3 text-sm font-black text-slate-600 dark:text-slate-400 disabled:opacity-50"
+          className="app-secondary"
         >
-          {checking ? <Loader2 className="h-4 w-4 animate-spin" /> : "I've reviewed — check again"}
+          {checking ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-label="Checking" /> : "I've reviewed — check again"}
         </button>
       </div>
-    </div>
+    </section>
   );
 }
 
 function CompletedStage({ topic, detail }: { topic: string; detail: PathDetail }) {
   return (
-    <div className="rounded-3xl border dark:border-white/10 bg-white dark:bg-surface p-10 text-center">
-      <Trophy className="mx-auto mb-4 h-12 w-12 text-amber-500 dark:text-accent-warm" />
-      <p className="mb-2 text-2xl font-black text-slate-900 dark:text-white">Path complete!</p>
-      <p className="mb-6 text-slate-600 dark:text-slate-400">You've worked through examples, guided practice, and the quiz for {topic}.</p>
-      {detail.quizScore !== null && <p className="mb-6 text-sm font-black text-indigo-700 dark:text-brand">Quiz score: {detail.quizScore}%</p>}
-      <div className="flex items-center justify-center gap-3">
-        <Link href="/student/mastery" className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet px-6 py-3 text-sm font-black text-white">
-          <Target className="h-4 w-4" />View mastery
+    <section className={`${PANEL} p-6 sm:p-8`}>
+      <Trophy className="mb-4 h-8 w-8 text-amber-600 dark:text-amber-300" aria-hidden="true" />
+      <h2 className="mb-2 font-display text-2xl font-semibold text-foreground">Path complete!</h2>
+      <p className="mb-4 text-muted-ink">You&apos;ve worked through examples, guided practice, and the quiz for {topic}.</p>
+      {detail.quizScore !== null && <p className="mb-6 font-bold text-foreground">Quiz score: {detail.quizScore}%</p>}
+      <div className="flex flex-wrap items-center gap-3">
+        <Link href="/student/mastery" className="app-primary">
+          <Target className="h-4 w-4" aria-hidden="true" />View mastery
         </Link>
-        <Link href="/student/learning-paths" className="rounded-2xl border-2 border-slate-200 dark:border-white/10 px-6 py-3 text-sm font-black text-slate-600 dark:text-slate-400">
+        <Link href="/student/learning-paths" className="app-secondary">
           More paths
         </Link>
       </div>
-    </div>
+    </section>
   );
 }

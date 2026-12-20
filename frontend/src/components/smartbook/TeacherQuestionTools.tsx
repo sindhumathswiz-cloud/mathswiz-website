@@ -85,41 +85,41 @@ export default function TeacherQuestionTools({ questionId, bookmarked, onBookmar
 
   return (
     <div className="relative flex flex-wrap items-center gap-x-5 gap-y-2">
-      <button type="button" onClick={toggleBookmark} disabled={saving} aria-pressed={bookmarked} data-testid={`teacher-bookmark-${questionId}`} className={`flex items-center gap-2 text-xs font-black uppercase tracking-widest disabled:opacity-40 ${bookmarked ? 'text-indigo-600 dark:text-brand' : 'text-slate-500 hover:text-indigo-600 dark:text-slate-400'}`}>
-        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : bookmarked ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+      <button type="button" onClick={toggleBookmark} disabled={saving} aria-pressed={bookmarked} data-testid={`teacher-bookmark-${questionId}`} className={`inline-flex min-h-10 items-center gap-2 rounded-md text-sm font-bold transition-colors duration-[var(--dur-micro)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${bookmarked ? 'text-brand' : 'text-muted-ink hover:text-foreground'}`}>
+        {saving ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> : bookmarked ? <BookmarkCheck className="h-4 w-4" aria-hidden /> : <Bookmark className="h-4 w-4" aria-hidden />}
         {bookmarked ? 'Bookmarked' : 'Bookmark'}
       </button>
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} data-testid={`add-to-test-${questionId}`} className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-500 hover:text-indigo-600 dark:text-slate-400">
-        <ListPlus className="h-4 w-4" /> Add to test
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} data-testid={`add-to-test-${questionId}`} className="inline-flex min-h-10 items-center gap-2 rounded-md text-sm font-bold transition-colors duration-[var(--dur-micro)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus text-muted-ink hover:text-foreground">
+        <ListPlus className="h-4 w-4" aria-hidden /> Add to test
       </button>
       {lastAdded && (
-        <Link href={`/teacher/tests/${lastAdded.id}/assign`} className="text-xs font-bold text-indigo-700 underline underline-offset-2 dark:text-brand">Open &ldquo;{lastAdded.title}&rdquo;</Link>
+        <Link href={`/teacher/tests/${lastAdded.id}/assign`} className="inline-flex min-h-10 items-center rounded-md text-sm font-bold text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Open &ldquo;{lastAdded.title}&rdquo;</Link>
       )}
 
       {open && (
-        <div ref={panel} role="dialog" aria-label="Add to a test" className="absolute bottom-full left-0 z-20 mb-2 w-80 max-w-[85vw] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl dark:border-white/10 dark:bg-surface">
-          <p className="px-1 pb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">Your unpublished tests</p>
+        <div ref={panel} role="dialog" aria-label="Add to a test" className="absolute bottom-full left-0 z-20 mb-2 w-80 max-w-[85vw] rounded-2xl border border-border-subtle bg-surface p-3 shadow-[var(--shadow-card)]">
+          <p className="px-1 pb-2 text-sm font-bold text-muted-ink">Your unpublished tests</p>
           {tests === null ? (
-            <p className="flex items-center gap-2 px-1 py-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>
+            <p className="flex items-center gap-2 px-1 py-2 text-sm text-muted-ink"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden /> Loading…</p>
           ) : tests.length === 0 ? (
-            <p className="px-1 py-2 text-sm text-slate-500">None yet. Start one below.</p>
+            <p className="px-1 py-2 text-sm text-muted-ink">None yet. Start one below.</p>
           ) : (
             <ul className="max-h-48 space-y-1 overflow-y-auto">
               {tests.map((t) => (
                 <li key={t.id}>
-                  <button type="button" onClick={() => add({ testId: t.id })} disabled={adding !== null} className="flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-slate-50 disabled:opacity-50 dark:hover:bg-white/5">
-                    <span className="min-w-0 truncate font-bold text-slate-800 dark:text-slate-200">{t.title}</span>
-                    <span className="shrink-0 text-xs tabular-nums text-slate-500">{adding === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : `${t.questionCount} q`}</span>
+                  <button type="button" onClick={() => add({ testId: t.id })} disabled={adding !== null} className="flex min-h-10 w-full items-center justify-between gap-3 rounded-lg px-2 text-left text-sm transition-colors duration-[var(--dur-micro)] hover:bg-surface-muted active:bg-border-subtle disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                    <span className="min-w-0 truncate font-bold text-foreground">{t.title}</span>
+                    <span className="shrink-0 text-sm tabular-nums text-muted-ink">{adding === t.id ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-label="Adding" /> : `${t.questionCount} q`}</span>
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          <form onSubmit={(e) => { e.preventDefault(); if (title.trim()) add({ newTitle: title.trim() }); }} className="mt-3 border-t border-slate-100 pt-3 dark:border-white/10">
-            <label htmlFor={`new-test-${questionId}`} className="px-1 text-[10px] font-black uppercase tracking-widest text-slate-400">Or start a new test</label>
+          <form onSubmit={(e) => { e.preventDefault(); if (title.trim()) add({ newTitle: title.trim() }); }} className="mt-3 border-t border-border-subtle pt-3">
+            <label htmlFor={`new-test-${questionId}`} className="px-1 text-sm font-bold text-muted-ink">Or start a new test</label>
             <div className="mt-1.5 flex gap-2">
-              <input id={`new-test-${questionId}`} value={title} onChange={(e) => setTitle(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm dark:border-white/15 dark:bg-white/5 dark:text-white" />
-              <button type="submit" disabled={adding !== null || !title.trim()} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50 dark:bg-brand">{adding === 'new' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Start'}</button>
+              <input id={`new-test-${questionId}`} value={title} onChange={(e) => setTitle(e.target.value)} className="app-field min-w-0 flex-1" />
+              <button type="submit" disabled={adding !== null || !title.trim()} className="app-secondary px-4">{adding === 'new' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-label="Starting" /> : 'Start'}</button>
             </div>
           </form>
         </div>

@@ -1,5 +1,83 @@
 'use client';
+
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, HeartHandshake, Loader2 } from 'lucide-react';
-export default function StudentInterventionsClient() { const [items, setItems] = useState<any[]>([]); const [loading, setLoading] = useState(true); const load = () => fetch('/api/student/interventions').then(r => r.json()).then(data => setItems(data.interventions || [])).finally(() => setLoading(false)); useEffect(() => { void load(); }, []); const start = async (id: string) => { await fetch(`/api/student/interventions/${id}`, { method: 'PATCH' }); await load(); }; return <main className="min-h-screen bg-slate-50 dark:bg-background p-6 md:p-10"><div className="mx-auto max-w-4xl"><Link href="/student/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-indigo-700 dark:text-brand"><ArrowLeft className="h-4 w-4" />Student dashboard</Link><div className="mb-8 flex gap-3"><HeartHandshake className="h-9 w-9 text-indigo-600 dark:text-brand"/><div><h1 className="font-display text-3xl font-black text-slate-900 dark:text-white">My support plans</h1><p className="text-slate-600 dark:text-slate-400">Focused actions assigned by your teacher.</p></div></div>{loading ? <Loader2 className="mx-auto my-16 h-8 w-8 animate-spin text-indigo-600 dark:text-brand"/> : items.length === 0 ? <div className="rounded-3xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-16 text-center font-bold text-slate-600 dark:text-slate-400">No active support plans.</div> : <div className="space-y-5">{items.map(item => <article key={item.id} className="rounded-3xl border dark:border-white/10 bg-white dark:bg-surface p-6"><div className="flex flex-wrap justify-between gap-2"><div><p className="text-xs font-black uppercase text-indigo-600 dark:text-brand">{item.type} · {item.topic}</p><h2 className="font-display text-xl font-black text-slate-900 dark:text-white">{item.title}</h2></div><span className="rounded-full bg-indigo-50 dark:bg-brand/10 px-3 py-1 text-xs font-black text-indigo-700 dark:text-brand">{item.status}</span></div><p className="my-4 text-slate-700 dark:text-slate-300">{item.description}</p><div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500 dark:text-slate-400"><span>{item.batch?.name || 'Individual support'}{item.dueDate ? ` · Due ${new Date(item.dueDate).toLocaleDateString('en-IN')}` : ''}</span>{item.testAssignment?.test?.id ? <Link href={`/student/tests/${item.testAssignment.test.id}/take`} onClick={() => { if (item.status === 'ASSIGNED') start(item.id); }} className="rounded-xl bg-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400 px-4 py-2 font-bold text-white">Start practice</Link> : item.status === 'ASSIGNED' && <button onClick={() => start(item.id)} className="rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet px-4 py-2 font-bold text-white">Start support plan</button>}</div>{item.outcomeNotes && <p className="mt-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 p-3 text-sm text-emerald-800 dark:text-emerald-400"><strong>Outcome:</strong> {item.outcomeNotes}</p>}</article>)}</div>}</div></main>; }
+import { HeartHandshake } from 'lucide-react';
+import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader, TAG } from '../_components/screen';
+
+/** "IN_PROGRESS" → "In progress": the stored enum, read as words. */
+const words = (value?: string | null) => (value ? value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' ') : '');
+
+export default function StudentInterventionsClient() {
+  const [items, setItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = () =>
+    fetch('/api/student/interventions')
+      .then((r) => r.json())
+      .then((data) => setItems(data.interventions || []))
+      .finally(() => setLoading(false));
+
+  useEffect(() => { void load(); }, []);
+
+  const start = async (id: string) => {
+    await fetch(`/api/student/interventions/${id}`, { method: 'PATCH' });
+    await load();
+  };
+
+  return (
+    <Screen width="max-w-4xl">
+      <ScreenHeader
+        title="My support plans"
+        description="Focused actions assigned by your teacher."
+        back={{ href: '/student/dashboard', label: 'Student dashboard' }}
+      />
+
+      {loading ? (
+        <RowsSkeleton rows={2} label="Loading support plans" />
+      ) : items.length === 0 ? (
+        <EmptyState icon={HeartHandshake} title="No active support plans." />
+      ) : (
+        <ul className={`${PANEL} divide-y divide-border-subtle`}>
+          {items.map((item) => (
+            <li key={item.id} className="px-5 py-5 sm:px-6">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h2 className="font-display text-2xl font-semibold text-foreground">{item.title}</h2>
+                <span className={TAG}>{words(item.status)}</span>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {item.type && <span className={TAG}>{words(item.type)}</span>}
+                {item.topic && <span className={TAG}>{item.topic}</span>}
+              </div>
+              {item.description && <p className="mt-3 text-foreground">{item.description}</p>}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-muted-ink">
+                  {item.batch?.name || 'Individual support'}
+                  {item.dueDate ? `, due ${new Date(item.dueDate).toLocaleDateString('en-IN')}` : ''}
+                </p>
+                {item.testAssignment?.test?.id ? (
+                  <Link
+                    href={`/student/tests/${item.testAssignment.test.id}/take`}
+                    onClick={() => { if (item.status === 'ASSIGNED') start(item.id); }}
+                    className="app-primary"
+                  >
+                    Start practice
+                  </Link>
+                ) : item.status === 'ASSIGNED' && (
+                  <button type="button" onClick={() => start(item.id)} className="app-primary">
+                    Start support plan
+                  </button>
+                )}
+              </div>
+              {item.outcomeNotes && (
+                <p className="mt-4 rounded-2xl bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-300">
+                  <strong>Outcome:</strong> {item.outcomeNotes}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Screen>
+  );
+}

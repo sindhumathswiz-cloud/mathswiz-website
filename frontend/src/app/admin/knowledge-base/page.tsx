@@ -19,7 +19,9 @@ import {
     X,
     FileCode,
     FileType,
-    Edit3
+    Edit3,
+    Layers,
+    ScrollText,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -152,7 +154,7 @@ export default function KnowledgeBasePage() {
     };
 
     const handleDeleteFolder = async (folderId: string, topicName: string) => {
-        if (!confirm(`Delete "${topicName}"? This removes every source, flashcard, and RAG chunk in it — this cannot be undone.`)) return;
+        if (!confirm(`Delete "${topicName}"? This removes every source, flashcard, and RAG chunk in it. This cannot be undone.`)) return;
 
         try {
             const res = await fetch(`/api/admin/knowledge-folders/${folderId}`, { method: 'DELETE' });
@@ -293,7 +295,7 @@ export default function KnowledgeBasePage() {
             
             const data = await res.json();
             if (data.success) {
-                toast.success(`Generated ${data.generated} questions — ${data.extracted} pulled directly from your source material, ${data.generated - data.extracted} newly written by AI.`, { id: loadingToast });
+                toast.success(`Generated ${data.generated} questions: ${data.extracted} pulled directly from your source material, ${data.generated - data.extracted} newly written by AI.`, { id: loadingToast });
                 setIsGenModalOpen(false);
             } else {
                 toast.error(data.error || "Generation failed", { id: loadingToast });
@@ -381,8 +383,8 @@ export default function KnowledgeBasePage() {
     if (isLoading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-                <Loader2 className="w-10 h-10 text-indigo-600 animate-spin dark:text-brand" />
-                <p className="text-slate-400 font-bold animate-pulse dark:text-slate-500">Initializing Topic Lab...</p>
+                <Loader2 className="w-10 h-10 text-indigo-600 animate-spin dark:text-brand motion-reduce:animate-none" />
+                <p className="text-slate-400 font-bold animate-pulse dark:text-slate-500 motion-reduce:animate-none">Initializing Topic Lab...</p>
             </div>
         );
     }
@@ -394,7 +396,7 @@ export default function KnowledgeBasePage() {
                 {!activeFolder && (
                     <button 
                         onClick={() => setIsCreatingFolder(true)}
-                        className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white font-black px-6 py-4 rounded-3xl shadow-xl shadow-indigo-100 dark:shadow-none flex items-center gap-2 transition-all hover:scale-[1.02]"
+                        className="app-primary"
                     >
                         <Plus className="w-5 h-5" />
                         New Topic Folder
@@ -415,17 +417,17 @@ export default function KnowledgeBasePage() {
                                 key={folder.id}
                                 whileHover={{ scale: 1.02 }}
                                 onClick={() => { setActiveFolder(folder); fetchFolderDetail(folder.id); }}
-                                className="group relative bg-white dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 p-8 rounded-[2.5rem] cursor-pointer hover:border-indigo-200 dark:hover:border-indigo-500 hover:shadow-2xl hover:shadow-indigo-50 dark:hover:shadow-indigo-900/20 transition-all dark:bg-surface dark:border-white/10 hover:dark:border-brand/20"
+                                className="group relative bg-white dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 p-8 rounded-[2.5rem] cursor-pointer hover:border-indigo-200 dark:hover:border-indigo-500 hover:shadow-2xl transition dark:bg-surface dark:border-white/10 hover:dark:border-brand/20"
                             >
                                 <div className="w-16 h-16 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-900/30 transition-colors dark:bg-surface-muted group-hover:dark:bg-brand/10">
                                     <Folder className="w-8 h-8 text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 dark:text-slate-500 group-hover:dark:text-brand" />
                                 </div>
                                 <h3 className="font-display text-xl font-black text-gray-900 dark:text-gray-100 mb-2 truncate dark:text-white">{folder.topicName}</h3>
                                 <div className="flex items-center gap-3">
-                                    <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest bg-slate-50 dark:bg-slate-800 px-3 py-1 rounded-full group-hover:bg-indigo-50 dark:group-hover:bg-indigo-900/30 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-all dark:bg-surface-muted dark:text-slate-400 group-hover:dark:text-brand group-hover:dark:bg-brand/10">
+                                    <span className="text-xs font-black text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-800 px-3 py-1 rounded-full group-hover:bg-indigo-50 dark:group-hover:bg-indigo-900/30 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition dark:bg-surface-muted dark:text-slate-400 group-hover:dark:text-brand group-hover:dark:bg-brand/10">
                                         {folder._count?.documents || 0} Documents
                                     </span>
-                                    <span className="text-[10px] font-black text-emerald-500 uppercase tracking-widest bg-emerald-50 px-3 py-1 rounded-full dark:bg-emerald-500/10">
+                                    <span className="text-xs font-black text-emerald-500 bg-emerald-50 px-3 py-1 rounded-full dark:bg-emerald-500/10">
                                         Active
                                     </span>
                                 </div>
@@ -433,14 +435,14 @@ export default function KnowledgeBasePage() {
                                 <div className="absolute top-6 right-6 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <button
                                         onClick={(e) => { e.stopPropagation(); handleRenameFolder(folder.id, folder.topicName); }}
-                                        className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-brand/10 dark:hover:text-brand rounded-xl transition-all"
+                                        className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-brand/10 dark:hover:text-brand rounded-xl transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                         title="Rename Folder"
                                     >
                                         <Edit3 className="w-4 h-4" />
                                     </button>
                                     <button
                                         onClick={(e) => { e.stopPropagation(); handleDeleteFolder(folder.id, folder.topicName); }}
-                                        className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-all"
+                                        className="p-2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                         title="Delete Folder"
                                     >
                                         <Trash2 className="w-4 h-4" />
@@ -474,7 +476,7 @@ export default function KnowledgeBasePage() {
                             <div className="flex items-center justify-between mb-6">
                                 <button
                                     onClick={() => setActiveFolder(null)}
-                                    className="flex items-center gap-2 text-indigo-400 font-black text-xs uppercase tracking-widest hover:text-white transition-colors"
+                                    className="flex items-center gap-2 text-indigo-400 font-black text-xs hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                 >
                                     <ChevronLeft className="w-4 h-4" />
                                     Back to Lab
@@ -482,14 +484,14 @@ export default function KnowledgeBasePage() {
                                 <div className="flex items-center gap-1">
                                     <button
                                         onClick={() => handleRenameFolder(activeFolder.id, activeFolder.topicName)}
-                                        className="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+                                        className="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-xl transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                         title="Rename Folder"
                                     >
                                         <Edit3 className="w-4 h-4" />
                                     </button>
                                     <button
                                         onClick={() => handleDeleteFolder(activeFolder.id, activeFolder.topicName)}
-                                        className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition-all"
+                                        className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                         title="Delete Folder"
                                     >
                                         <Trash2 className="w-4 h-4" />
@@ -499,7 +501,7 @@ export default function KnowledgeBasePage() {
 
                             <div className="relative z-10 flex items-end justify-between gap-8">
                                 <div>
-                                    <span className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.3em] block mb-2">Topic Folder</span>
+                                    <span className="text-xs font-black text-indigo-400 block mb-2">Topic Folder</span>
                                     <h2 className="font-display text-5xl font-black tracking-tight">{activeFolder.topicName}</h2>
                                     <div className="flex items-center gap-4 mt-6">
                                         <div className="flex items-center gap-2 text-slate-400 font-bold text-sm dark:text-slate-500">
@@ -512,15 +514,15 @@ export default function KnowledgeBasePage() {
                                  <button 
                                      onClick={handleProcessForRAG}
                                      disabled={isProcessingRAG}
-                                     className="bg-emerald-600 hover:bg-white hover:text-emerald-600 text-white font-black px-8 py-5 rounded-[2rem] flex items-center gap-3 transition-all transform hover:scale-105 shadow-2xl shrink-0 hover:dark:bg-surface hover:dark:text-emerald-400"
+                                     className="bg-emerald-600 hover:bg-white hover:text-emerald-600 text-white font-black px-8 py-5 rounded-[2rem] flex items-center gap-3 transition transform hover:scale-105 shadow-2xl shrink-0 hover:dark:bg-surface hover:dark:text-emerald-400 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
                                  >
-                                     {isProcessingRAG ? <Loader2 className="w-5 h-5 animate-spin" /> : <Zap className="w-5 h-5" />}
+                                     {isProcessingRAG ? <Loader2 className="w-5 h-5 animate-spin motion-reduce:animate-none" /> : <Zap className="w-5 h-5" />}
                                      {isProcessingRAG ? 'Processing...' : 'Process for RAG'}
                                  </button>
                                  
                                  <button 
                                      onClick={() => setIsGenModalOpen(true)}
-                                     className="bg-indigo-600 hover:bg-white hover:text-indigo-600 text-white font-black px-10 py-5 rounded-[2rem] flex items-center gap-3 transition-all transform hover:scale-105 shadow-2xl shrink-0 hover:dark:bg-surface hover:dark:text-brand"
+                                     className="app-primary shrink-0"
                                  >
                                      <Sparkles className="w-5 h-5" />
                                      Generate Questions
@@ -529,9 +531,9 @@ export default function KnowledgeBasePage() {
                                  <button 
                                      onClick={handleGenerateFlashcards}
                                      disabled={isGeneratingFlashcards}
-                                     className="bg-fuchsia-600 hover:bg-white hover:text-fuchsia-600 text-white font-black px-10 py-5 rounded-[2rem] flex items-center gap-3 transition-all transform hover:scale-105 shadow-2xl shrink-0 hover:dark:bg-surface"
+                                     className="bg-fuchsia-600 hover:bg-white hover:text-fuchsia-600 text-white font-black px-10 py-5 rounded-[2rem] flex items-center gap-3 transition transform hover:scale-105 shadow-2xl shrink-0 hover:dark:bg-surface motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
                                  >
-                                     {isGeneratingFlashcards ? <Loader2 className="w-5 h-5 animate-spin" /> : <span className="text-xl">🃏</span>}
+                                     {isGeneratingFlashcards ? <Loader2 className="w-5 h-5 animate-spin motion-reduce:animate-none" /> : <Layers className="w-5 h-5" aria-hidden="true" />}
                                      Generate Flashcards
                                  </button>
                             </div>
@@ -548,7 +550,7 @@ export default function KnowledgeBasePage() {
                                     </div>
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <label className="group relative border-2 border-dashed border-slate-100 dark:border-slate-800 p-8 rounded-3xl hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/30 dark:hover:bg-indigo-900/20 transition-all cursor-pointer flex flex-col items-center text-center dark:border-white/10 dark:bg-brand/10">
+                                        <label className="group relative border-2 border-dashed border-slate-100 dark:border-slate-800 p-8 rounded-3xl hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/30 dark:hover:bg-indigo-900/20 transition cursor-pointer flex flex-col items-center text-center dark:border-white/10 dark:bg-brand/10">
                                             <input 
                                                 type="file" 
                                                 multiple 
@@ -560,7 +562,7 @@ export default function KnowledgeBasePage() {
                                                 <Upload className="w-6 h-6 text-slate-400 dark:text-slate-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 dark:text-slate-400 group-hover:dark:text-brand" />
                                             </div>
                                             <p className="text-sm font-black text-gray-900 dark:text-gray-100 mb-1 leading-none dark:text-white">Drop Files Here</p>
-                                            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-tighter mt-1 dark:text-slate-400">PDF, DOCX, or IMAGES</p>
+                                            <p className="text-xs font-bold text-slate-400 dark:text-slate-500 tracking-tighter mt-1 dark:text-slate-400">PDF, DOCX, or IMAGES</p>
                                         </label>
 
                                         <div className="space-y-4">
@@ -574,7 +576,7 @@ export default function KnowledgeBasePage() {
                                                 />
                                                 <button 
                                                     onClick={() => handleUrlTrain('URL')}
-                                                    className="absolute right-2 top-2 p-2 bg-white rounded-lg text-indigo-600 shadow-sm hover:scale-105 active:scale-95 transition dark:bg-surface dark:text-brand"
+                                                    className="absolute right-2 top-2 p-2 bg-white rounded-lg text-indigo-600 shadow-sm hover:scale-105 active:scale-95 transition dark:bg-surface dark:text-brand motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                                 >
                                                     <Zap className="w-4 h-4" />
                                                 </button>
@@ -589,7 +591,7 @@ export default function KnowledgeBasePage() {
                                                 />
                                                 <button 
                                                     onClick={() => handleUrlTrain('YOUTUBE')}
-                                                    className="absolute right-2 top-2 p-2 bg-white dark:bg-slate-800 rounded-lg text-rose-600 dark:text-rose-400 shadow-sm hover:scale-105 active:scale-95 transition dark:bg-surface"
+                                                    className="absolute right-2 top-2 p-2 bg-white dark:bg-slate-800 rounded-lg text-rose-600 dark:text-rose-400 shadow-sm hover:scale-105 active:scale-95 transition dark:bg-surface motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                                                 >
                                                     <Zap className="w-4 h-4" />
                                                 </button>
@@ -599,17 +601,17 @@ export default function KnowledgeBasePage() {
                                     
                                     {isUploading && (
                                         <div className="mt-8 p-4 bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center gap-4 dark:bg-brand/10">
-                                            <Loader2 className="w-5 h-5 text-indigo-600 animate-spin dark:text-brand" />
+                                            <Loader2 className="w-5 h-5 text-indigo-600 animate-spin dark:text-brand motion-reduce:animate-none" />
                                             <p className="text-indigo-900 font-bold text-sm">AI is extracting your mathematical context. Please wait...</p>
                                         </div>
                                     )}
                                 </section>
 
                                 <div className="space-y-4">
-                                    <h3 className="font-display text-xl font-black text-gray-900 dark:text-gray-100 tracking-tight dark:text-white">📜 Training Sources ({activeFolder.documents?.length || 0})</h3>
+                                    <h3 className="font-display text-xl font-black text-gray-900 dark:text-gray-100 tracking-tight dark:text-white"><ScrollText className="inline w-5 h-5 mr-2 align-[-3px]" aria-hidden="true" />Training Sources ({activeFolder.documents?.length || 0})</h3>
                                     <div className="grid grid-cols-1 gap-3">
                                         {activeFolder.documents?.map((doc) => (
-                                            <div key={doc.id} className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-5 rounded-2xl flex items-center justify-between group hover:shadow-lg transition-all dark:bg-surface dark:border-white/10">
+                                            <div key={doc.id} className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-5 rounded-2xl flex items-center justify-between group hover:shadow-lg transition dark:bg-surface dark:border-white/10">
                                                 <div className="flex items-center gap-4">
                                                     <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl text-slate-400 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-900/30 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors dark:bg-surface-muted dark:text-slate-500 group-hover:dark:text-brand group-hover:dark:bg-brand/10">
                                                         {doc.sourceType === 'PDF' && <FileText className="w-5 h-5" />}
@@ -620,7 +622,7 @@ export default function KnowledgeBasePage() {
                                                     </div>
                                                     <div>
                                                         <h4 className="font-display font-black text-gray-900 dark:text-gray-100 text-sm truncate max-w-md dark:text-white">{doc.title}</h4>
-                                                        <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest dark:text-slate-400">
+                                                        <span className="text-xs font-bold text-slate-400 dark:text-slate-500 dark:text-slate-400">
                                                             Trained on {new Date(doc.createdAt).toLocaleDateString()}
                                                         </span>
                                                     </div>
@@ -628,7 +630,7 @@ export default function KnowledgeBasePage() {
                                                 <div className="flex items-center gap-1 opacity-100 transition-opacity">
                                                     <button 
                                                         onClick={() => setEditingDoc(doc)}
-                                                        className="p-3 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all dark:text-slate-500 hover:dark:text-brand hover:dark:bg-brand/10"
+                                                        className="p-3 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition dark:text-slate-500 hover:dark:text-brand hover:dark:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                                         title="Edit Source Text"
                                                     >
                                                         <Edit3 className="w-5 h-5" />
@@ -639,7 +641,7 @@ export default function KnowledgeBasePage() {
                                                             await fetch(`/api/admin/knowledge-documents/${doc.id}`, { method: 'DELETE' });
                                                             fetchFolderDetail(activeFolder.id);
                                                         }}
-                                                        className="p-3 text-slate-200 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all hover:dark:bg-rose-500/10"
+                                                        className="p-3 text-slate-200 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition hover:dark:bg-rose-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                                         title="Delete Source"
                                                     >
                                                         <Trash2 className="w-5 h-5" />
@@ -652,14 +654,14 @@ export default function KnowledgeBasePage() {
                             </div>
 
                             <div className="space-y-6">
-                                <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-8 rounded-[3rem] text-white shadow-xl">
+                                <div className="rounded-3xl border border-border-subtle bg-surface-muted p-6 text-foreground">
                                      <h4 className="font-display text-xl font-black mb-6">Folder IQ</h4>
                                      <ul className="space-y-4 text-sm font-bold opacity-90">
                                          <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-indigo-200" /> Deep context alignment.</li>
                                          <li className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 text-indigo-200" /> Multi-format anti-repetition.</li>
                                      </ul>
                                      <div className="mt-6 pt-6 border-t border-white/20">
-                                         <div className="text-[10px] font-black uppercase tracking-widest text-indigo-200 mb-2">RAG Status</div>
+                                         <div className="text-xs font-black text-indigo-200 mb-2">RAG Status</div>
                                          {ragChunkCount === null ? (
                                              <p className="text-sm font-bold text-indigo-200">Not processed yet</p>
                                          ) : (
@@ -682,8 +684,8 @@ export default function KnowledgeBasePage() {
                             <p className="text-slate-400 dark:text-slate-500 font-bold mb-8 dark:text-slate-400">Group your school notes and URLs into a specialized AI training library.</p>
                             <input autoFocus type="text" placeholder="e.g. Calculus: Limits" value={newTopicName} onChange={e => setNewTopicName(e.target.value)} className="w-full bg-slate-50 dark:bg-slate-800 border-2 border-slate-50 dark:border-slate-700 rounded-3xl p-6 font-bold text-gray-900 dark:text-gray-100 focus:outline-none focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-900 mb-8 dark:bg-surface-muted dark:text-white focus:dark:bg-surface" />
                             <div className="flex gap-4">
-                                <button onClick={() => setIsCreatingFolder(false)} className="flex-1 py-5 text-slate-400 font-black dark:text-slate-500">Cancel</button>
-                                <button disabled={!newTopicName.trim()} onClick={createFolder} className="flex-1 py-5 bg-slate-900 text-white rounded-3xl font-black shadow-xl disabled:opacity-30">Create</button>
+                                <button onClick={() => setIsCreatingFolder(false)} className="flex-1 py-5 text-slate-400 font-black dark:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Cancel</button>
+                                <button disabled={!newTopicName.trim()} onClick={createFolder} className="flex-1 py-5 bg-slate-900 text-white rounded-3xl font-black shadow-xl disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">Create</button>
                             </div>
                         </motion.div>
                     </div>
@@ -695,36 +697,36 @@ export default function KnowledgeBasePage() {
                 {isGenModalOpen && activeFolder && (
                     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xl z-[60] flex items-center justify-center p-4">
                         <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-white dark:bg-slate-900 p-16 rounded-[4rem] w-full max-w-2xl shadow-2xl relative border border-white/10 dark:bg-surface">
-                            <button onClick={() => setIsGenModalOpen(false)} className="absolute top-10 right-10 p-3 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-2xl transition hover:dark:bg-surface-muted"><X className="w-6 h-6 text-slate-400 dark:text-slate-500" /></button>
+                            <button onClick={() => setIsGenModalOpen(false)} className="absolute top-10 right-10 p-3 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-2xl transition hover:dark:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"><X className="w-6 h-6 text-slate-400 dark:text-slate-500" /></button>
                             <h2 className="font-display text-4xl font-black text-gray-900 dark:text-gray-100 tracking-tight mb-8 dark:text-white">Mass Quiz Builder</h2>
                             <div className="grid grid-cols-2 gap-10">
                                 <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-4 dark:text-slate-500">How many?</label>
+                                    <label className="block text-xs font-black text-slate-400 mb-3 ml-4 dark:text-slate-500">How many?</label>
                                     <div className="flex items-center gap-4">
-                                        <button onClick={() => setGenConfig({...genConfig, count: Math.max(1, genConfig.count - 1)})} className="w-12 h-12 bg-slate-50 dark:bg-slate-800 rounded-xl font-black text-xl text-gray-900 dark:text-gray-100 hover:bg-indigo-50 dark:bg-surface-muted dark:text-white hover:dark:bg-brand/10">-</button>
+                                        <button onClick={() => setGenConfig({...genConfig, count: Math.max(1, genConfig.count - 1)})} className="w-12 h-12 bg-slate-50 dark:bg-slate-800 rounded-xl font-black text-xl text-gray-900 dark:text-gray-100 hover:bg-indigo-50 dark:bg-surface-muted dark:text-white hover:dark:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">-</button>
                                         <span className="text-3xl font-black w-10 text-center text-gray-900 dark:text-gray-100 dark:text-white">{genConfig.count}</span>
-                                        <button onClick={() => setGenConfig({...genConfig, count: Math.min(20, genConfig.count + 1)})} className="w-12 h-12 bg-slate-50 dark:bg-slate-800 rounded-xl font-black text-xl text-gray-900 dark:text-gray-100 hover:bg-indigo-50 dark:bg-surface-muted dark:text-white hover:dark:bg-brand/10">+</button>
+                                        <button onClick={() => setGenConfig({...genConfig, count: Math.min(20, genConfig.count + 1)})} className="w-12 h-12 bg-slate-50 dark:bg-slate-800 rounded-xl font-black text-xl text-gray-900 dark:text-gray-100 hover:bg-indigo-50 dark:bg-surface-muted dark:text-white hover:dark:bg-brand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">+</button>
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-4 dark:text-slate-500">Difficulty</label>
+                                    <label className="block text-xs font-black text-slate-400 mb-3 ml-4 dark:text-slate-500">Difficulty</label>
                                     <div className="flex flex-wrap gap-2">
                                         {['EASY', 'MEDIUM', 'HARD'].map(d => (
-                                            <button key={d} onClick={() => setGenConfig({...genConfig, difficulties: [d]})} className={`px-6 py-3 rounded-2xl text-[10px] font-black transition-all ${genConfig.difficulties.includes(d) ? 'bg-slate-900 dark:bg-brand text-white' : 'bg-slate-50 dark:bg-white/5 text-slate-400 dark:text-slate-500'}`}>{d}</button>
+                                            <button key={d} onClick={() => setGenConfig({...genConfig, difficulties: [d]})} className={`px-6 py-3 rounded-2xl text-xs font-black transition ${genConfig.difficulties.includes(d) ? 'bg-foreground text-background' : 'bg-slate-50 dark:bg-white/5 text-slate-400 dark:text-slate-500'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>{d}</button>
                                         ))}
                                     </div>
                                 </div>
                                 <div className="col-span-2">
-                                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 ml-4 dark:text-slate-500">Question Type</label>
+                                    <label className="block text-xs font-black text-slate-400 mb-3 ml-4 dark:text-slate-500">Question Type</label>
                                     <div className="flex flex-wrap gap-2">
                                         {(['SCQ', 'MCQ'] as const).map(t => (
-                                            <button key={t} onClick={() => setGenConfig({...genConfig, types: [t]})} className={`px-6 py-3 rounded-2xl text-[10px] font-black transition-all ${genConfig.types.includes(t) ? 'bg-slate-900 dark:bg-brand text-white' : 'bg-slate-50 dark:bg-white/5 text-slate-400 dark:text-slate-500'}`}>{t === 'SCQ' ? 'Single Correct' : 'Multiple Correct'}</button>
+                                            <button key={t} onClick={() => setGenConfig({...genConfig, types: [t]})} className={`px-6 py-3 rounded-2xl text-xs font-black transition ${genConfig.types.includes(t) ? 'bg-foreground text-background' : 'bg-slate-50 dark:bg-white/5 text-slate-400 dark:text-slate-500'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>{t === 'SCQ' ? 'Single Correct' : 'Multiple Correct'}</button>
                                         ))}
                                     </div>
                                 </div>
                             </div>
-                            <button onClick={handleGenerateQuestions} disabled={isGenerating} className="w-full mt-12 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white font-black py-6 rounded-[2rem] shadow-2xl flex items-center justify-center gap-3 transition-all disabled:opacity-50">
-                                {isGenerating ? <><Loader2 className="w-5 h-5 animate-spin" /> Training...</> : <><Sparkles className="w-5 h-5" /> Execute Generation</>}
+                            <button onClick={handleGenerateQuestions} disabled={isGenerating} className="app-primary mt-8 w-full">
+                                {isGenerating ? <><Loader2 className="w-5 h-5 animate-spin motion-reduce:animate-none" /> Training...</> : <><Sparkles className="w-5 h-5" /> Execute Generation</>}
                             </button>
                         </motion.div>
                     </div>
@@ -737,43 +739,38 @@ export default function KnowledgeBasePage() {
                         <motion.div 
                             initial={{ scale: 0.95, opacity: 0, y: 30 }} 
                             animate={{ scale: 1, opacity: 1, y: 0 }} 
-                            className="bg-[#0d1117] border border-slate-700/50 rounded-[3rem] w-full max-w-5xl h-[80vh] flex flex-col overflow-hidden shadow-2xl"
+                            className="bg-slate-950 border border-slate-700/50 rounded-[3rem] w-full max-w-5xl h-[80vh] flex flex-col overflow-hidden shadow-2xl"
                         >
-                            <div className="px-10 py-6 border-b border-slate-700/50 bg-[#161b22] flex items-center justify-between">
+                            <div className="px-10 py-6 border-b border-slate-700/50 bg-slate-900 flex items-center justify-between">
                                 <div className="space-y-1">
                                     <div className="flex items-center gap-3">
-                                        <div className="flex gap-2">
-                                            <div className="w-3 h-3 rounded-full bg-rose-500" />
-                                            <div className="w-3 h-3 rounded-full bg-amber-500" />
-                                            <div className="w-3 h-3 rounded-full bg-emerald-500" />
-                                        </div>
-                                        <h3 className="font-display text-indigo-400 font-mono text-sm font-black uppercase tracking-widest">Source Editor</h3>
+                                                                                <h3 className="font-display text-base font-semibold text-slate-100">Source Editor</h3>
                                     </div>
                                     <input 
                                         value={editingDoc.title}
                                         onChange={e => setEditingDoc({...editingDoc, title: e.target.value})}
-                                        className="bg-transparent text-white text-xl font-black focus:outline-none border-b border-transparent focus:border-indigo-500 transition-all w-[400px]"
+                                        className="bg-transparent text-white text-xl font-black focus:outline-none border-b border-transparent focus:border-indigo-500 transition w-[400px]"
                                     />
                                 </div>
                                 <div className="flex items-center gap-4">
                                     <button 
                                         onClick={() => setEditingDoc(null)}
-                                        className="px-6 py-3 text-slate-400 font-black text-sm uppercase tracking-widest hover:text-white dark:text-slate-500"
+                                        className="px-6 py-3 text-slate-400 font-black text-sm hover:text-white dark:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                     >
                                         Discard
                                     </button>
                                     <button 
                                         onClick={handleUpdateDocument}
                                         disabled={isSavingDoc}
-                                        className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white font-black px-8 py-3 rounded-2xl shadow-xl transition-all flex items-center gap-2"
+                                        className="app-primary"
                                     >
-                                        {isSavingDoc ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                                        {isSavingDoc ? <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" /> : <CheckCircle2 className="w-4 h-4" />}
                                         Save Changes
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="flex-grow relative bg-[#0d1117]">
+                            <div className="flex-grow relative bg-slate-950">
                                 <textarea 
                                     autoFocus
                                     value={editingDoc.content}

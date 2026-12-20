@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, BookOpen, CheckCircle2, Compass, Loader2, RotateCcw, Target } from 'lucide-react';
+import { BookOpen, CheckCircle2, Compass, RotateCcw, Target } from 'lucide-react';
+import { EmptyState, PANEL, RowsSkeleton, Screen, ScreenHeader } from '../_components/screen';
 
 type Path = {
   topic: string;
@@ -23,11 +24,11 @@ const STAGE_LABELS: Record<Path['stage'], string> = {
 function StageTracker({ stage }: { stage: Path['stage'] }) {
   const currentIndex = STAGES.indexOf(stage);
   return (
-    <div className="flex items-center gap-1">
+    <span className="flex items-center gap-1" aria-hidden="true">
       {STAGES.map((s, i) => (
-        <div key={s} className={`h-1.5 flex-1 rounded-full ${i <= currentIndex ? (stage === 'COMPLETED' ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-indigo-500 dark:bg-brand') : 'bg-slate-100 dark:bg-white/10'}`} />
+        <span key={s} className={`h-1.5 flex-1 rounded-full ${i <= currentIndex ? (stage === 'COMPLETED' ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-foreground') : 'bg-surface-muted'}`} />
       ))}
-    </div>
+    </span>
   );
 }
 
@@ -43,45 +44,37 @@ export default function LearningPathsClient() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-50 dark:bg-background p-6 md:p-10">
-      <div className="mx-auto max-w-5xl">
-        <Link href="/student/dashboard" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-indigo-700 dark:text-brand">
-          <ArrowLeft className="h-4 w-4" />Student dashboard
-        </Link>
-        <div className="mb-8 flex items-center gap-3">
-          <Compass className="h-9 w-9 text-indigo-600 dark:text-brand" />
-          <div>
-            <h1 className="font-display text-3xl font-black text-slate-900 dark:text-white">Learning Paths</h1>
-            <p className="text-slate-600 dark:text-slate-400">Examples → guided practice → timed quiz → recovery, one topic at a time.</p>
-          </div>
-        </div>
+    <Screen>
+      <ScreenHeader
+        title="Learning Paths"
+        description="Worked examples, then guided practice, a timed quiz and recovery, one topic at a time."
+        back={{ href: '/student/dashboard', label: 'Student dashboard' }}
+      />
 
         {loading ? (
-          <Loader2 className="mx-auto my-20 h-8 w-8 animate-spin text-indigo-600 dark:text-brand" />
+          <RowsSkeleton rows={3} label="Loading learning paths" />
         ) : paths.length === 0 ? (
-          <div className="rounded-3xl border border-dashed dark:border-white/10 bg-white dark:bg-surface p-16 text-center font-bold text-slate-600 dark:text-slate-400">
-            No topics available for a learning path yet.
-          </div>
+          <EmptyState icon={Compass} title="No topics available for a learning path yet." />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {paths.map((path) => (
+              <li key={path.topic}>
               <Link
-                key={path.topic}
                 href={`/student/learning-paths/${encodeURIComponent(path.topic)}`}
-                className="rounded-2xl border dark:border-white/10 bg-white dark:bg-surface p-5 hover:border-indigo-300 dark:hover:border-brand/40 hover:shadow-md transition-all"
+                className={`${PANEL} flex h-full flex-col p-5 transition-[border-color,background-color] duration-[var(--dur-micro)] hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-surface-muted`}
               >
-                <div className="mb-3 flex items-center justify-between">
-                  <p className="text-lg font-black text-slate-900 dark:text-white">{path.topic}</p>
-                  {path.stage === 'COMPLETED' ? <CheckCircle2 className="h-5 w-5 text-emerald-500 dark:text-emerald-400" /> : path.stage === 'RECOVERY_PRACTICE' ? <RotateCcw className="h-5 w-5 text-amber-500 dark:text-accent-warm" /> : path.stage === 'EXAMPLES' ? <BookOpen className="h-5 w-5 text-slate-400 dark:text-slate-500" /> : <Target className="h-5 w-5 text-indigo-500 dark:text-brand" />}
-                </div>
+                <span className="mb-3 flex items-start justify-between gap-2">
+                  <span className="text-lg font-bold text-foreground">{path.topic}</span>
+                  {path.stage === 'COMPLETED' ? <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" /> : path.stage === 'RECOVERY_PRACTICE' ? <RotateCcw className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" /> : path.stage === 'EXAMPLES' ? <BookOpen className="h-5 w-5 shrink-0 text-muted-ink" aria-hidden="true" /> : <Target className="h-5 w-5 shrink-0 text-muted-ink" aria-hidden="true" />}
+                </span>
                 <StageTracker stage={path.stage} />
-                <p className="mt-2 text-xs font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">{STAGE_LABELS[path.stage]}</p>
-                {path.quizScore !== null && <p className="mt-1 text-xs font-bold text-slate-400 dark:text-slate-500">Quiz score: {path.quizScore}%</p>}
+                <span className="mt-2 text-sm font-bold text-muted-ink">{STAGE_LABELS[path.stage]}</span>
+                {path.quizScore !== null && <span className="mt-1 text-sm text-muted-ink">Quiz score: {path.quizScore}%</span>}
               </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
-    </main>
+    </Screen>
   );
 }

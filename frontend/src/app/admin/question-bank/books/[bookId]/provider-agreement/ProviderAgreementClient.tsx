@@ -145,25 +145,25 @@ export default function ProviderAgreementClient({ bookId }: { bookId: string }) 
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
-      <Link href="/admin/question-bank/books" className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-brand">
+      <Link href="/admin/question-bank/books" className="mb-3 inline-flex items-center gap-2 text-sm font-bold text-indigo-600 dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
         <ArrowLeft className="h-4 w-4" /> Book Ingestion Library
       </Link>
 
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-black text-slate-900 dark:text-white">Provider Agreement</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{book ? <>{book.title} · {book.className}</> : 'Loading…'}</p>
+          <h1 className="font-display text-3xl font-semibold text-foreground">Provider Agreement</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{book ? <>{book.title}, {book.className}</> : 'Loading…'}</p>
           <p className="mt-1 max-w-2xl text-xs font-bold text-slate-400 dark:text-slate-500">
             Compares what Mathpix and Gemini each read from the same page. A formula they disagree on holds its question for a human. Comparing is free and uses only readings that already exist.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => void load()} disabled={loading || busy !== null} className={secondaryButton}>
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCcw className="h-4 w-4" />} Refresh
+            {loading ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <RefreshCcw className="h-4 w-4" />} Refresh
           </button>
           <button onClick={() => void compare()} disabled={busy !== null || loading || !coverage || coverage.ready === 0}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-black text-white hover:opacity-90 disabled:opacity-50 dark:from-brand dark:to-brand-violet">
-            {busy === 'compare:all' ? <Loader2 className="h-4 w-4 animate-spin" /> : <GitCompareArrows className="h-4 w-4" />} Compare ready pages
+            className="app-primary">
+            {busy === 'compare:all' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <GitCompareArrows className="h-4 w-4" />} Compare ready pages
           </button>
         </div>
       </header>
@@ -177,24 +177,24 @@ export default function ProviderAgreementClient({ bookId }: { bookId: string }) 
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>
+        <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> Loading…</div>
       ) : !runId ? (
         <div className={`${card} text-sm text-slate-600 dark:text-slate-300`}>This book has no ingestion run yet. Upload and render its pages first.</div>
       ) : (
         <>
           {coverage && (
             <section className="mb-5">
-              <h2 className="mb-2 text-xs font-black uppercase tracking-wide text-slate-400 dark:text-slate-500">What exists today</h2>
+              <h2 className="mb-2 text-xs font-black text-slate-400 dark:text-slate-500">What exists today</h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {([
                   ['Pages', coverage.totalPages, 'text-slate-900 dark:text-white'],
-                  ['Both readings — ready', coverage.ready, 'text-emerald-600 dark:text-emerald-400'],
+                  ['Both readings, ready', coverage.ready, 'text-emerald-600 dark:text-emerald-400'],
                   ['Mathpix only', coverage.mathpixOnly, 'text-slate-900 dark:text-white'],
                   ['Gemini only', coverage.geminiOnly, 'text-slate-900 dark:text-white'],
                   ['No reading', coverage.noReading, 'text-slate-400 dark:text-slate-500'],
                 ] as const).map(([label, value, tone]) => (
                   <div key={label} className={card}>
-                    <div className="text-[11px] font-black uppercase tracking-wide text-slate-400 dark:text-slate-500">{label}</div>
+                    <div className="text-xs font-black text-slate-400 dark:text-slate-500">{label}</div>
                     <div className={`text-lg font-black ${tone}`}>{value}</div>
                   </div>
                 ))}
@@ -217,18 +217,18 @@ export default function ProviderAgreementClient({ bookId }: { bookId: string }) 
               <input id="benchmark-page" inputMode="numeric" value={pageInput} onChange={(event) => setPageInput(event.target.value.replace(/\D/g, ''))} placeholder="e.g. 42"
                 className="w-24 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 dark:bg-surface dark:border-white/10 dark:text-white" />
               <button onClick={() => void runBenchmark(['GEMINI_VISION'])} disabled={busy !== null || !requestedPage()}
-                className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-black text-violet-700 disabled:opacity-60 dark:text-brand-violet dark:bg-brand-violet/10">
-                {busy === 'bench:GEMINI_VISION' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Benchmark Gemini
+                className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-black text-violet-700 disabled:opacity-60 dark:text-brand-violet dark:bg-brand-violet/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+                {busy === 'bench:GEMINI_VISION' && <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />}Benchmark Gemini
               </button>
               <button onClick={() => void runBenchmark(['MATHPIX_OCR'])} disabled={busy !== null || !requestedPage()}
-                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 disabled:opacity-60 dark:text-emerald-400 dark:bg-emerald-500/10 dark:border-emerald-500/20">
-                {busy === 'bench:MATHPIX_OCR' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Benchmark Mathpix
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 disabled:opacity-60 dark:text-emerald-400 dark:bg-emerald-500/10 dark:border-emerald-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+                {busy === 'bench:MATHPIX_OCR' && <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />}Benchmark Mathpix
               </button>
-              <button onClick={() => void runBenchmark(['GEMINI_VISION', 'MATHPIX_OCR'])} disabled={busy !== null || !requestedPage()} className={`${secondaryButton} !px-3 !py-2 !text-xs`}>
-                {busy === 'bench:GEMINI_VISION+MATHPIX_OCR' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Benchmark both
+              <button onClick={() => void runBenchmark(['GEMINI_VISION', 'MATHPIX_OCR'])} disabled={busy !== null || !requestedPage()} className={`${secondaryButton} !px-3 !py-2 !text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50`}>
+                {busy === 'bench:GEMINI_VISION+MATHPIX_OCR' && <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />}Benchmark both
               </button>
-              <button onClick={() => { const n = requestedPage(); if (n) void compare(n); }} disabled={busy !== null || !requestedPage()} className={`${secondaryButton} !px-3 !py-2 !text-xs`}>
-                {busy === `compare:${requestedPage()}` && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Compare this page
+              <button onClick={() => { const n = requestedPage(); if (n) void compare(n); }} disabled={busy !== null || !requestedPage()} className={`${secondaryButton} !px-3 !py-2 !text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50`}>
+                {busy === `compare:${requestedPage()}` && <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />}Compare this page
               </button>
             </div>
           </section>
@@ -243,7 +243,7 @@ export default function ProviderAgreementClient({ bookId }: { bookId: string }) 
                 ['Formulas disputed', summary.heldBlocks],
               ] as const).map(([label, value]) => (
                 <div key={label} className={card}>
-                  <div className="text-[11px] font-black uppercase tracking-wide text-slate-400 dark:text-slate-500">{label}</div>
+                  <div className="text-xs font-black text-slate-400 dark:text-slate-500">{label}</div>
                   <div className={`text-lg font-black ${label === 'Disagree' && value > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>{value}</div>
                 </div>
               ))}
@@ -253,7 +253,7 @@ export default function ProviderAgreementClient({ bookId }: { bookId: string }) 
           <div className="mb-3 flex gap-2">
             {(['HAS_HOLDS', 'REVIEWED'] as const).map((tab) => (
               <button key={tab} onClick={() => setView(tab)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-black ${view === tab ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'border border-slate-300 text-slate-600 dark:border-white/10 dark:text-slate-300'}`}>
+                className={`rounded-xl px-3 py-1.5 text-xs font-black ${view === tab ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'border border-slate-300 text-slate-600 dark:border-white/10 dark:text-slate-300'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}>
                 {tab === 'HAS_HOLDS' ? `Needs review (${pages.filter((p) => p.status === 'HAS_HOLDS').length})` : `Reviewed (${pages.filter((p) => p.status === 'REVIEWED').length})`}
               </button>
             ))}
@@ -269,7 +269,7 @@ export default function ProviderAgreementClient({ bookId }: { bookId: string }) 
                 const open = expanded === page.pageNumber;
                 return (
                   <li key={page.pageNumber} className="rounded-xl border border-slate-200 bg-white dark:bg-surface dark:border-white/10">
-                    <button onClick={() => setExpanded(open ? null : page.pageNumber)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
+                    <button onClick={() => setExpanded(open ? null : page.pageNumber)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                         <span className="text-sm font-black text-slate-900 dark:text-white">Page {page.pageNumber}</span>
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400"><AlertTriangle className="h-3.5 w-3.5" /> {page.heldBlocks} disputed formula{page.heldBlocks === 1 ? '' : 's'}</span>
@@ -290,7 +290,7 @@ export default function ProviderAgreementClient({ bookId }: { bookId: string }) 
                               <li key={block.blockIndex} className="rounded-lg border border-rose-100 bg-rose-50/60 px-3 py-2 text-xs dark:border-rose-500/20 dark:bg-rose-500/10">
                                 <div className="mb-1 font-mono text-[12px] text-slate-800 dark:text-slate-100">{block.preview}</div>
                                 <div className="text-slate-500 dark:text-slate-400">
-                                  Similarity {Math.round(block.similarity * 100)}%{block.critical ? ' · an operator or exponent differs' : ''}
+                                  Similarity {Math.round(block.similarity * 100)}%{block.critical ? ', an operator or exponent differs' : ''}
                                 </div>
                                 {block.blockOnlyTokens.length > 0 && <div className="text-slate-500 dark:text-slate-400">Only in Mathpix: <span className="font-mono">{block.blockOnlyTokens.join(' ')}</span></div>}
                                 {block.candidateOnlyTokens.length > 0 && <div className="text-slate-500 dark:text-slate-400">Only in Gemini: <span className="font-mono">{block.candidateOnlyTokens.join(' ')}</span></div>}
@@ -303,19 +303,19 @@ export default function ProviderAgreementClient({ bookId }: { bookId: string }) 
                                 <input aria-label={`Review note for page ${page.pageNumber}`} value={notes[page.pageNumber] ?? ''} onChange={(event) => setNotes((prev) => ({ ...prev, [page.pageNumber]: event.target.value }))}
                                   placeholder="Note (optional)" className="min-w-40 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:bg-surface dark:border-white/10 dark:text-white" />
                                 <button onClick={() => void review(page.pageNumber, 'MARK_REVIEWED')} disabled={busy !== null}
-                                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white hover:bg-emerald-700 disabled:opacity-50">
-                                  {busy === `review:${page.pageNumber}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />} I checked the page — mark reviewed
+                                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white hover:bg-emerald-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
+                                  {busy === `review:${page.pageNumber}` ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <CheckCircle2 className="h-3.5 w-3.5" />} I checked the page: mark reviewed
                                 </button>
                               </>
                             ) : (
                               <>
                                 {page.resolution?.note && <span className="text-xs text-slate-500 dark:text-slate-400">Note: {page.resolution.note}</span>}
-                                <button onClick={() => void review(page.pageNumber, 'REOPEN')} disabled={busy !== null} className={`${secondaryButton} !px-3 !py-2 !text-xs`}>
+                                <button onClick={() => void review(page.pageNumber, 'REOPEN')} disabled={busy !== null} className={`${secondaryButton} !px-3 !py-2 !text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50`}>
                                   <Undo2 className="h-3.5 w-3.5" /> Reopen
                                 </button>
                               </>
                             )}
-                            <button onClick={() => void compare(page.pageNumber)} disabled={busy !== null} className={`${secondaryButton} !px-3 !py-2 !text-xs`}>
+                            <button onClick={() => void compare(page.pageNumber)} disabled={busy !== null} className={`${secondaryButton} !px-3 !py-2 !text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80 disabled:cursor-not-allowed disabled:opacity-50`}>
                               <RefreshCcw className="h-3.5 w-3.5" /> Re-compare
                             </button>
                           </div>

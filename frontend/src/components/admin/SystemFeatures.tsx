@@ -161,11 +161,11 @@ export const SystemFeatures = ({ coupons: initialCoupons, banners: initialBanner
                         <button 
                             key={tab}
                             onClick={() => setActiveSubTab(tab)}
-                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
                                 activeSubTab === tab 
                                 ? 'bg-white text-indigo-600 shadow-sm' 
                                 : 'text-gray-500 hover:text-gray-700'
-                            }`}
+                            } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                         >
                             {tab}
                         </button>
@@ -174,14 +174,14 @@ export const SystemFeatures = ({ coupons: initialCoupons, banners: initialBanner
             </div>
 
             {activeSubTab === 'Coupons' && (
-                <div className="animate-in fade-in duration-300 space-y-6">
+                <div className="animate-in fade-in duration-300 space-y-6 motion-reduce:animate-none">
                     <div className="flex justify-between items-center">
                         <h3 className="font-display text-lg font-black text-gray-900 flex items-center gap-2 dark:text-white">
                             <Tag className="w-5 h-5 text-indigo-600 dark:text-brand" /> Active Promotions
                         </h3>
                         <button 
                             onClick={() => setIsAddCouponOpen(true)}
-                            className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2"
+                            className="app-primary"
                         >
                             <Plus className="w-4 h-4" /> Create Coupon
                         </button>
@@ -191,11 +191,11 @@ export const SystemFeatures = ({ coupons: initialCoupons, banners: initialBanner
                         {coupons.map((coupon) => (
                             <div key={coupon.id} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden group dark:bg-surface dark:border-white/10">
                                 <div className="absolute top-0 right-0 p-4">
-                                    <div className={`w-3 h-3 rounded-full ${coupon.isActive ? 'bg-emerald-500 animate-pulse' : 'bg-gray-300'}`}></div>
+                                    <div className={`w-3 h-3 rounded-full ${coupon.isActive ? 'bg-emerald-500 animate-pulse motion-reduce:animate-none' : 'bg-gray-300'}`}></div>
                                 </div>
                                 <div className="flex flex-col gap-4">
                                     <div>
-                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 dark:text-slate-500">Promo Code</p>
+                                        <p className="text-xs font-black text-gray-400 mb-1 dark:text-slate-500">Promo Code</p>
                                         <h4 className="font-display text-xl font-black text-indigo-600 tracking-tighter dark:text-brand">{coupon.code}</h4>
                                     </div>
                                     <div className="flex items-center justify-between">
@@ -203,13 +203,13 @@ export const SystemFeatures = ({ coupons: initialCoupons, banners: initialBanner
                                         <div className="flex gap-2">
                                             <button 
                                                 onClick={() => handleToggleCoupon(coupon.id, !coupon.isActive)}
-                                                className={`p-2 rounded-lg border transition-all ${coupon.isActive ? 'bg-rose-50 border-rose-100 text-rose-600 hover:bg-rose-100' : 'bg-emerald-50 border-emerald-100 text-emerald-600 hover:bg-emerald-100'}`}
+                                                className={`p-2 rounded-lg border transition ${coupon.isActive ? 'bg-rose-50 border-rose-100 text-rose-600 hover:bg-rose-100' : 'bg-emerald-50 border-emerald-100 text-emerald-600 hover:bg-emerald-100'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80`}
                                             >
                                                 {coupon.isActive ? <Settings className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
                                             </button>
                                             <button 
                                                 onClick={() => handleDeleteCoupon(coupon.id)}
-                                                className="p-2 bg-gray-50 border border-gray-100 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all dark:border-white/10 dark:text-slate-500 dark:bg-surface-muted hover:dark:text-rose-400 hover:dark:bg-rose-500/10"
+                                                className="p-2 bg-gray-50 border border-gray-100 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition dark:border-white/10 dark:text-slate-500 dark:bg-surface-muted hover:dark:text-rose-400 hover:dark:bg-rose-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
@@ -223,12 +223,12 @@ export const SystemFeatures = ({ coupons: initialCoupons, banners: initialBanner
             )}
 
             {activeSubTab === 'Banners' && (
-                <div className="animate-in fade-in duration-300 space-y-6">
+                <div className="animate-in fade-in duration-300 space-y-6 motion-reduce:animate-none">
                     <div className="flex justify-between items-center">
                         <h3 className="font-display text-lg font-black text-gray-900 flex items-center gap-2 dark:text-white">
                             <Monitor className="w-5 h-5 text-indigo-600 dark:text-brand" /> Platform Banners
                         </h3>
-                        <button onClick={() => setIsAddBannerOpen((open) => !open)} className="bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2">
+                        <button onClick={() => setIsAddBannerOpen((open) => !open)} className="app-secondary">
                             <Plus className="w-4 h-4" /> Add Banner
                         </button>
                     </div>
@@ -238,18 +238,18 @@ export const SystemFeatures = ({ coupons: initialCoupons, banners: initialBanner
                             <input required value={newBanner.title} onChange={(e) => setNewBanner({ ...newBanner, title: e.target.value })} placeholder="Banner title" className="border border-gray-200 rounded-xl px-4 py-2 text-sm dark:border-white/10" />
                             <input required type="url" value={newBanner.imageUrl} onChange={(e) => setNewBanner({ ...newBanner, imageUrl: e.target.value })} placeholder="https://…/banner.jpg" className="border border-gray-200 rounded-xl px-4 py-2 text-sm dark:border-white/10" />
                             <input type="url" value={newBanner.linkUrl} onChange={(e) => setNewBanner({ ...newBanner, linkUrl: e.target.value })} placeholder="Optional destination URL" className="border border-gray-200 rounded-xl px-4 py-2 text-sm dark:border-white/10" />
-                            <button type="submit" className="md:col-span-3 bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet hover:opacity-90 text-white rounded-xl px-4 py-2 text-sm font-bold">Save Banner</button>
+                            <button type="submit" className="app-primary md:col-span-3">Save Banner</button>
                         </form>
                     )}
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         {banners.map(banner => (
                             <div key={banner.id} className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden group dark:bg-surface dark:border-white/10">
-                                <div className="h-40 bg-gray-100 bg-cover bg-center relative group-hover:scale-[1.02] transition-transform duration-500 dark:bg-white/5" style={{ backgroundImage: `url(${banner.imageUrl})` }}>
+                                <div className="h-40 bg-gray-100 bg-cover bg-center relative group-hover:scale-[1.02] transition-transform duration-500 dark:bg-white/5 motion-reduce:transition-none" style={{ backgroundImage: `url(${banner.imageUrl})` }}>
                                     <div className="absolute inset-0 flex items-center justify-center text-gray-300">
                                         <ImageIcon className="w-12 h-12" />
                                     </div>
-                                    <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full border border-gray-100 text-[10px] font-black text-indigo-600 uppercase tracking-widest shadow-sm dark:bg-surface dark:border-white/10 dark:text-brand">
+                                    <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full border border-gray-100 text-xs font-black text-indigo-600 shadow-sm dark:bg-surface dark:border-white/10 dark:text-brand">
                                         {banner.isActive ? 'Live' : 'Draft'}
                                     </div>
                                 </div>
@@ -261,13 +261,13 @@ export const SystemFeatures = ({ coupons: initialCoupons, banners: initialBanner
                                     <div className="flex gap-2">
                                         <button 
                                             onClick={() => handleToggleBanner(banner.id, !banner.isActive)}
-                                            className="p-2.5 bg-gray-50 border border-gray-100 text-gray-600 hover:bg-white hover:text-indigo-600 rounded-xl transition-all shadow-sm dark:border-white/10 dark:text-slate-400 dark:bg-surface-muted hover:dark:bg-surface hover:dark:text-brand"
+                                            className="p-2.5 bg-gray-50 border border-gray-100 text-gray-600 hover:bg-white hover:text-indigo-600 rounded-xl transition shadow-sm dark:border-white/10 dark:text-slate-400 dark:bg-surface-muted hover:dark:bg-surface hover:dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                         >
                                             <ImageIcon className="w-4 h-4" />
                                         </button>
                                         <button 
                                             onClick={() => handleDeleteBanner(banner.id)}
-                                            className="p-2.5 bg-gray-50 border border-gray-100 text-gray-600 hover:bg-white hover:text-rose-600 rounded-xl transition-all shadow-sm dark:border-white/10 dark:text-slate-400 dark:bg-surface-muted hover:dark:bg-surface hover:dark:text-rose-400"
+                                            className="p-2.5 bg-gray-50 border border-gray-100 text-gray-600 hover:bg-white hover:text-rose-600 rounded-xl transition shadow-sm dark:border-white/10 dark:text-slate-400 dark:bg-surface-muted hover:dark:bg-surface hover:dark:text-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
                                         >
                                             <Trash2 className="w-4 h-4" />
                                         </button>

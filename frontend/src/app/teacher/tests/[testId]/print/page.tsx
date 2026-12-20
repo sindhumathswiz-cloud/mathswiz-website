@@ -73,7 +73,7 @@ export default async function PrintPaperPage({ params, searchParams }: { params:
         </header>
 
         <section className="keep-together mb-8 text-sm">
-          <h2 className="mb-2 font-black uppercase tracking-wider">General instructions</h2>
+          <h2 className="mb-2 font-black">General instructions</h2>
           <ul className="list-disc space-y-1 pl-5">
             {rows.map((row) => (
               <li key={row.title}>
@@ -100,7 +100,7 @@ export default async function PrintPaperPage({ params, searchParams }: { params:
                   const printed = numbering[index];
                   return (
                     <li key={question.id} className="keep-together">
-                      {printed.orBefore && <p className="mb-4 text-center text-sm font-black tracking-[0.3em]">OR</p>}
+                      {printed.orBefore && <p className="mb-4 text-center text-sm font-black">OR</p>}
                       <div className="flex gap-3">
                       <span className="w-8 shrink-0 text-sm font-black">{printed.orBefore ? '' : printed.number}</span>
                       <div className="min-w-0 flex-1">
@@ -133,7 +133,7 @@ export default async function PrintPaperPage({ params, searchParams }: { params:
           <section className="page-break">
             <h2 className="mb-3 font-display text-lg font-black">Answer key</h2>
             <table className="w-full text-sm">
-              <thead><tr className="border-b border-slate-400 text-left text-xs uppercase tracking-wider"><th className="py-1">Section</th><th>Question</th><th>Answer</th></tr></thead>
+              <thead><tr className="border-b border-slate-400 text-left text-xs"><th className="py-1">Section</th><th>Question</th><th>Answer</th></tr></thead>
               <tbody>
                 {keyLines.map((line, i) => (
                   <tr key={i} className="border-b border-slate-200"><td className="py-1">{line.section}</td><td>{line.number}</td><td className="font-bold">{line.answer}</td></tr>

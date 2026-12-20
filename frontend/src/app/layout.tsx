@@ -39,7 +39,7 @@ const plexSans = IBM_Plex_Sans({
 
 // The public website (navbar, footer and marketing pages, inside .hm): Fredoka for heads, Nunito for text.
 const hmDisplay = Fredoka({ variable: "--font-hm-display", subsets: ["latin"], weight: ["600"] });
-const hmBody = Nunito({ variable: "--font-hm-body", subsets: ["latin"], weight: ["500", "700"] });
+const hmBody = Nunito({ variable: "--font-hm-body", subsets: ["latin"], weight: ["500", "700", "800"] });
 
 // Titles, descriptions and link previews: lib/site-meta. Each public page sets its own title and description; the
 // share image is app/opengraph-image.tsx.

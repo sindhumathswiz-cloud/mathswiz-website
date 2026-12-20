@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Loader2, Award, Star, Flame, Target, Trophy, BookOpen, Zap, Heart, Shield, Crown, Gem, Footprints, Sword, MessageCircle } from 'lucide-react';
+import { Award, Star, Flame, Target, Trophy, BookOpen, Zap, Heart, Shield, Crown, Gem, Footprints, Sword, MessageCircle, Check } from 'lucide-react';
 
 interface Badge {
   id: string;
@@ -55,10 +55,10 @@ export default function BadgeCollection() {
   // 'achievement' | 'milestone' | 'special'.
   const getCategoryColor = (category: string) => {
     switch (category) {
-      case 'achievement': return 'from-amber-400 to-yellow-500';
-      case 'milestone': return 'from-orange-400 to-red-500';
-      case 'special': return 'from-pink-400 to-rose-500';
-      default: return 'from-slate-400 to-slate-500';
+      case 'achievement': return 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300';
+      case 'milestone': return 'bg-orange-100 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300';
+      case 'special': return 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300';
+      default: return 'bg-surface-muted text-foreground';
     }
   };
 
@@ -72,97 +72,70 @@ export default function BadgeCollection() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
+      <div className="space-y-3" role="status" aria-label="Loading badges">
+        {[0, 1].map((i) => <div key={i} className="h-16 rounded-3xl bg-surface-muted motion-safe:animate-pulse" />)}
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      {/* Stats */}
-      <div className="bg-gradient-to-r from-indigo-500 to-purple-600 dark:from-brand dark:to-brand-violet p-4 rounded-xl text-white">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="text-2xl font-bold font-display">{earnedCount}/{badges.length}</div>
-            <div className="text-sm opacity-90">Badges Earned</div>
-          </div>
-          <Award className="w-12 h-12 opacity-50" />
-        </div>
-      </div>
+      <p className="flex items-baseline gap-2">
+        <span className="font-display text-3xl font-semibold text-foreground tabular-nums">{earnedCount}/{badges.length}</span>
+        <span className="text-muted-ink">Badges Earned</span>
+      </p>
 
-      {/* Filter Tabs */}
-      <div className="flex gap-2">
+      <div className="dashboard-tabs" role="group" aria-label="Show badges">
         {(['all', 'earned', 'available'] as const).map((f) => (
           <button
             key={f}
+            type="button"
             onClick={() => setFilter(f)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              filter === f
-                ? 'bg-gradient-to-br from-indigo-600 to-violet-600 dark:from-brand dark:to-brand-violet text-white'
-                : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10'
-            }`}
+            aria-pressed={filter === f}
+            className={`dashboard-tab ${filter === f ? 'dashboard-tab-active' : ''}`}
           >
             {f.charAt(0).toUpperCase() + f.slice(1)}
           </button>
         ))}
       </div>
 
-      {/* Badges Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {filteredBadges.map((badge) => (
-          <div
+          <li
             key={badge.id}
-            className={`relative p-4 rounded-xl border transition-all ${
+            className={`relative rounded-3xl border p-4 text-center ${
               badge.isEarned
-                ? 'border-indigo-300 dark:border-brand/30 bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-brand/10 dark:to-brand-violet/10 shadow-sm'
-                : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 opacity-75'
+                ? 'border-border-subtle bg-surface shadow-[var(--shadow-card)]'
+                : 'border-dashed border-border-subtle bg-surface-muted/50'
             }`}
           >
-            {/* Badge Icon */}
             <div
-              className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-2 ${
-                badge.isEarned
-                  ? `bg-gradient-to-br ${getCategoryColor(badge.category)} text-white shadow-md`
-                  : 'bg-slate-200 dark:bg-white/10 text-slate-400 dark:text-slate-500'
+              className={`mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full ${
+                badge.isEarned ? getCategoryColor(badge.category) : 'bg-surface-muted text-muted-ink'
               }`}
+              aria-hidden="true"
             >
               {getIcon(badge.icon)}
             </div>
-
-            {/* Badge Info */}
-            <div className="text-center">
-              <h4 className="font-display font-medium text-sm text-slate-800 dark:text-white truncate">{badge.name}</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">{badge.description}</p>
-              {badge.isEarned && badge.earnedAt && (
-                <div className="text-xs text-indigo-600 dark:text-brand mt-2">
-                  Earned {new Date(badge.earnedAt).toLocaleDateString()}
-                </div>
-              )}
-              {!badge.isEarned && (
-                <div className="text-xs text-slate-400 dark:text-slate-500 mt-2 flex items-center justify-center gap-1">
-                  <Star className="w-3 h-3" /> {badge.points} pts
-                </div>
-              )}
-            </div>
-
-            {/* Earned Badge */}
-            {badge.isEarned && (
-              <div className="absolute top-2 right-2">
-                <div className="w-4 h-4 bg-emerald-500 dark:bg-emerald-400 rounded-full flex items-center justify-center">
-                  <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-              </div>
+            <h4 className="truncate text-sm font-bold text-foreground">{badge.name}</h4>
+            <p className="mt-1 line-clamp-2 text-sm text-muted-ink">{badge.description}</p>
+            {badge.isEarned && badge.earnedAt && (
+              <p className="mt-2 flex items-center justify-center gap-1 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />Earned {new Date(badge.earnedAt).toLocaleDateString()}
+              </p>
             )}
-          </div>
+            {!badge.isEarned && (
+              <p className="mt-2 flex items-center justify-center gap-1 text-sm text-muted-ink">
+                <Star className="h-3.5 w-3.5" aria-hidden="true" /> {badge.points} pts
+              </p>
+            )}
+          </li>
         ))}
-      </div>
+      </ul>
 
       {filteredBadges.length === 0 && (
-        <div className="text-center p-8 text-slate-500 dark:text-slate-400">
-          <Award className="w-12 h-12 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
+        <div className="dashboard-empty">
+          <Award className="mx-auto mb-2 h-8 w-8 text-muted-ink" aria-hidden="true" />
           <p>No badges to display</p>
         </div>
       )}
