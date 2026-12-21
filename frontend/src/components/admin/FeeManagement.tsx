@@ -135,7 +135,7 @@ export const FeeManagement = ({ payments: initialPayments }: FeeManagementProps)
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h2 className="font-display text-2xl font-black text-gray-900 tracking-tight dark:text-white">Fee Management Ledger</h2>
-                    <p className="text-gray-500 font-medium text-sm dark:text-slate-400">Monitor student financial vectors and generate verified tax receipts.</p>
+                    <p className="text-gray-500 font-medium text-sm dark:text-slate-400">Fees and their status for every student. Print a receipt from any row.</p>
                 </div>
             </div>
 

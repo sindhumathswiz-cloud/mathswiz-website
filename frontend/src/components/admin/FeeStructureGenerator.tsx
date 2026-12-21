@@ -1,17 +1,10 @@
 'use client';
+/* Hallmark · redesign: restyle · shape: app panel · theme: Hum (locked in design.md) · scope: app · fee plan builder */
+// Builds a fee plan (a name and its installments, each due some days after joining) and saves it to
+// /api/admin/fee-structures. Used on the admin and teacher dashboards, above the fee ledger.
 
-import React, { useState } from 'react';
-import { 
-    Plus, 
-    Trash2, 
-    DollarSign, 
-    Calendar, 
-    Save, 
-    Calculator,
-    ChevronRight,
-    Info,
-    CheckCircle2
-} from 'lucide-react';
+import React, { useId, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface Installment {
@@ -20,12 +13,15 @@ interface Installment {
     dueOffsetDays: number;
 }
 
+const FIRST: Installment = { amount: 0, description: 'First Installment (Admission)', dueOffsetDays: 0 };
+const rupees = (n: number) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+
 export const FeeStructureGenerator = () => {
+    const uid = useId();
     const [name, setName] = useState('');
-    const [totalAmount, setTotalAmount] = useState<number>(0);
-    const [installments, setInstallments] = useState<Installment[]>([
-        { amount: 0, description: 'First Installment (Admission)', dueOffsetDays: 0 }
-    ]);
+    const [installments, setInstallments] = useState<Installment[]>([FIRST]);
+    const [saving, setSaving] = useState(false);
+    const totalAmount = installments.reduce((sum, inst) => sum + Number(inst.amount || 0), 0);
 
     const addInstallment = () => {
         setInstallments([...installments, { amount: 0, description: `Installment ${installments.length + 1}`, dueOffsetDays: 30 * installments.length }]);
@@ -35,192 +31,139 @@ export const FeeStructureGenerator = () => {
         setInstallments(installments.filter((_, i) => i !== index));
     };
 
-    const updateInstallment = (index: number, field: keyof Installment, value: any) => {
-        const newInstallments = [...installments];
-        newInstallments[index] = { ...newInstallments[index], [field]: value };
-        setInstallments(newInstallments);
-        
-        // Update total if amounts changed
-        if (field === 'amount') {
-            const newTotal = newInstallments.reduce((sum, inst) => sum + Number(inst.amount), 0);
-            setTotalAmount(newTotal);
-        }
+    const updateInstallment = (index: number, field: keyof Installment, value: string | number) => {
+        setInstallments(installments.map((inst, i) => (i === index ? { ...inst, [field]: value } : inst)));
     };
 
     const handleSave = async () => {
-        if (!name) return toast.error("Please enter a name for this fee structure");
-        if (totalAmount <= 0) return toast.error("Total amount must be greater than zero");
-        
-        const sum = installments.reduce((acc, curr) => acc + Number(curr.amount), 0);
-        if (Math.abs(sum - totalAmount) > 0.01) {
-            return toast.error(`Installment sum (₹${sum}) does not match Total Amount (₹${totalAmount})`);
-        }
+        if (!name.trim()) return toast.error('Give the fee plan a name first.');
+        if (totalAmount <= 0) return toast.error('Add an amount to at least one installment.');
 
+        setSaving(true);
         try {
             const res = await fetch('/api/admin/fee-structures', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, totalAmount, installments })
+                body: JSON.stringify({ name: name.trim(), totalAmount, installments }),
             });
-            if (res.ok) {
-                toast.success("Fee Structure saved successfully!");
-                setName('');
-                setTotalAmount(0);
-                setInstallments([{ amount: 0, description: 'First Installment (Admission)', dueOffsetDays: 0 }]);
-            }
-        } catch (error) {
-            toast.error("Failed to save fee structure");
+            if (!res.ok) throw new Error(String(res.status));
+            toast.success(`Saved the fee plan "${name.trim()}".`);
+            setName('');
+            setInstallments([FIRST]);
+        } catch {
+            toast.error('The fee plan could not be saved. Check your connection and try again.');
+        } finally {
+            setSaving(false);
         }
     };
 
     return (
-        <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm overflow-hidden dark:bg-surface dark:border-white/10">
-            <div className="p-8 border-b border-gray-50 bg-gray-50/50 flex flex-col md:flex-row md:items-center justify-between gap-4 dark:bg-surface-muted">
+        <section className="today-panel" aria-labelledby={`${uid}-title`}>
+            <div className="flex flex-col gap-4 border-b border-border-subtle pb-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h3 className="font-display text-xl font-black text-gray-900 tracking-tight dark:text-white">Smart Fee Architect</h3>
-                    <p className="text-xs text-gray-500 font-bold mt-1 dark:text-slate-400">Design Custom Installment Blueprints</p>
+                    <h3 id={`${uid}-title`} className="font-display text-xl font-semibold tracking-tight text-foreground">Fee plans</h3>
+                    <p className="mt-1 text-sm text-muted-ink">Split a course fee into installments, each due a set number of days after a student joins.</p>
                 </div>
-                <div className="flex bg-white rounded-2xl p-2 border border-gray-200 items-center gap-4 dark:bg-surface dark:border-white/10">
-                    <div className="pl-4">
-                        <p className="text-xs font-black text-gray-400 dark:text-slate-500">Total Valuation</p>
-                        <p className="text-lg font-black text-indigo-600 dark:text-brand">₹{totalAmount.toLocaleString()}</p>
-                    </div>
-                    <button 
-                        onClick={handleSave}
-                        className="bg-gray-900 text-white px-6 py-2.5 rounded-xl font-bold flex items-center gap-2 hover:bg-indigo-600 transition shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
-                    >
-                        <Save className="w-4 h-4" /> Deploy Blueprint
-                    </button>
-                </div>
+                <button type="button" onClick={handleSave} disabled={saving} className="app-primary shrink-0">
+                    {saving ? 'Saving…' : 'Save fee plan'}
+                </button>
             </div>
 
-            <div className="p-8 grid grid-cols-1 lg:grid-cols-2 gap-12">
-                {/* Configuration */}
-                <div className="space-y-8">
-                    <div className="space-y-2">
-                        <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Blueprint Name</label>
-                        <input 
-                            type="text" 
-                            placeholder="e.g. JEE Intensive 2026 - Standard Plan"
+            <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                <div className="space-y-6">
+                    <div>
+                        <label htmlFor={`${uid}-name`} className="mb-1.5 block text-sm font-bold text-foreground">Plan name</label>
+                        <input
+                            id={`${uid}-name`}
+                            type="text"
+                            placeholder="For example, JEE 2026 standard plan"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            className="w-full px-6 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold transition text-gray-900 shadow-inner dark:border-white/10 dark:text-white dark:bg-surface-muted"
+                            className="app-field"
                         />
                     </div>
 
-                    <div className="space-y-4">
-                        <div className="flex items-center justify-between mb-4">
-                            <label className="text-xs font-black text-gray-400 ml-1 dark:text-slate-500">Installment Sequence</label>
-                            <button 
-                                onClick={addInstallment}
-                                className="text-xs font-extrabold text-indigo-600 flex items-center gap-1 hover:underline dark:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
-                            >
-                                <Plus className="w-3 h-3" /> Append Slab
-                            </button>
-                        </div>
-
-                        <div className="space-y-4">
+                    <fieldset>
+                        <legend className="mb-3 text-sm font-bold text-foreground">Installments</legend>
+                        <ol className="space-y-3">
                             {installments.map((inst, idx) => (
-                                <div key={idx} className="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm flex flex-col gap-4 relative group dark:bg-surface dark:border-white/10">
-                                    <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-white border-2 border-indigo-600 rounded-full flex items-center justify-center text-xs font-black text-indigo-600 z-10 shadow-sm dark:bg-surface dark:text-brand">
-                                        {idx + 1}
-                                    </div>
-                                    
-                                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                        <div className="md:col-span-2">
-                                            <input 
-                                                type="text" 
-                                                placeholder="Slab Name (e.g. Registration)"
+                                <li key={idx} className="rounded-2xl border border-border-subtle bg-surface-muted p-4">
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+                                        <div>
+                                            <label htmlFor={`${uid}-d${idx}`} className="mb-1 block text-sm text-muted-ink">Installment {idx + 1}</label>
+                                            <input
+                                                id={`${uid}-d${idx}`}
+                                                type="text"
+                                                placeholder="For example, Registration"
                                                 value={inst.description}
                                                 onChange={(e) => updateInstallment(idx, 'description', e.target.value)}
-                                                className="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-xs dark:border-white/10 dark:bg-surface-muted"
+                                                className="app-field"
                                             />
                                         </div>
                                         <div>
-                                            <input 
-                                                type="number" 
-                                                placeholder="Amount"
+                                            <label htmlFor={`${uid}-a${idx}`} className="mb-1 block text-sm text-muted-ink">Amount (₹)</label>
+                                            <input
+                                                id={`${uid}-a${idx}`}
+                                                type="number"
+                                                inputMode="numeric"
+                                                min={0}
+                                                placeholder="0"
                                                 value={inst.amount || ''}
                                                 onChange={(e) => updateInstallment(idx, 'amount', Number(e.target.value))}
-                                                className="w-full px-4 py-2 bg-indigo-50/30 border border-indigo-100 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-black text-indigo-700 text-xs dark:text-brand dark:bg-brand/10"
+                                                className="app-field tabular-nums"
                                             />
                                         </div>
-                                        <div className="flex items-center gap-2">
-                                            <input 
-                                                type="number" 
-                                                placeholder="Days"
+                                        <div>
+                                            <label htmlFor={`${uid}-o${idx}`} className="mb-1 block text-sm text-muted-ink">Due after (days)</label>
+                                            <input
+                                                id={`${uid}-o${idx}`}
+                                                type="number"
+                                                inputMode="numeric"
+                                                min={0}
                                                 value={inst.dueOffsetDays}
                                                 onChange={(e) => updateInstallment(idx, 'dueOffsetDays', Number(e.target.value))}
-                                                className="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-xs dark:border-white/10 dark:bg-surface-muted"
+                                                className="app-field tabular-nums"
                                             />
-                                            <button 
-                                                onClick={() => removeInstallment(idx)}
-                                                disabled={installments.length === 1}
-                                                className="p-2 text-rose-300 hover:text-rose-600 transition disabled:opacity-0 hover:dark:text-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80"
-                                            >
-                                                <Trash2 className="w-4 h-4" />
-                                            </button>
                                         </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeInstallment(idx)}
+                                            disabled={installments.length === 1}
+                                            aria-label={`Remove installment ${idx + 1}`}
+                                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-control)] text-muted-ink transition-[background-color,color] duration-[var(--dur-micro)] hover:bg-surface hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-border-subtle disabled:pointer-events-none disabled:opacity-40 dark:hover:text-red-300"
+                                        >
+                                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                        </button>
                                     </div>
-                                </div>
+                                </li>
                             ))}
-                        </div>
-                    </div>
+                        </ol>
+                        <button type="button" onClick={addInstallment} className="app-secondary mt-3">
+                            <Plus className="h-4 w-4" aria-hidden="true" /> Add installment
+                        </button>
+                    </fieldset>
                 </div>
 
-                {/* Preview / Intelligence */}
-                <div className="bg-indigo-900 rounded-[32px] p-10 text-white relative overflow-hidden shadow-2xl">
-                    <div className="relative z-10 h-full flex flex-col">
-                        <div className="flex items-center gap-2 text-indigo-300 mb-8">
-                            <Calculator className="w-5 h-5" />
-                            <span className="text-xs font-black">Projection Vectors</span>
-                        </div>
-
-                        <div className="flex-1 space-y-12">
-                            <div>
-                                <h4 className="font-display text-4xl font-black mb-2 leading-tight">Financial Timeline Projection</h4>
-                                <p className="text-indigo-200/70 text-sm font-medium">Automatic due-date triggering model for {name || 'New Blueprint'}.</p>
-                            </div>
-
-                            <div className="space-y-6 relative ml-4">
-                                <div className="absolute left-0 top-0 bottom-0 w-px bg-white/10 ml-2"></div>
-                                {installments.map((inst, idx) => (
-                                    <div key={idx} className="flex gap-6 relative">
-                                        <div className="w-5 h-5 rounded-full bg-white flex items-center justify-center shrink-0 z-10 border-4 border-indigo-900 mt-1"></div>
-                                        <div className="space-y-1">
-                                            <p className="text-sm font-black flex items-center gap-2">
-                                                {inst.description || `Slab ${idx + 1}`}
-                                                <span className="text-xs bg-white/10 px-2 py-0.5 rounded-full text-indigo-300 font-black">+{inst.dueOffsetDays}d</span>
-                                            </p>
-                                            <p className="text-2xl font-black text-emerald-400">₹{Number(inst.amount).toLocaleString()}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="mt-12 pt-8 border-t border-white/10 flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center">
-                                    <CheckCircle2 className="w-6 h-6 text-emerald-400" />
+                <div className="self-start rounded-2xl border border-border-subtle bg-surface-muted p-5">
+                    <h4 className="font-display text-lg font-semibold text-foreground">Schedule</h4>
+                    <p className="mt-1 text-sm text-muted-ink">{name.trim() || 'This plan'}, counted from the day a student joins.</p>
+                    <ol className="mt-4">
+                        {installments.map((inst, idx) => (
+                            <li key={idx} className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-3 first:border-t-0">
+                                <div className="min-w-0">
+                                    <p className="truncate text-sm font-bold text-foreground">{inst.description || `Installment ${idx + 1}`}</p>
+                                    <p className="text-sm text-muted-ink">{Number(inst.dueOffsetDays) === 0 ? 'Due on joining' : `Due on day ${inst.dueOffsetDays}`}</p>
                                 </div>
-                                <div>
-                                    <p className="text-xs font-black text-indigo-300">Status</p>
-                                    <p className="text-sm font-bold">Verified Blueprint</p>
-                                </div>
-                            </div>
-                            <div className="text-right">
-                                <p className="text-xs font-black text-indigo-300">Yield Velocity</p>
-                                <p className="text-xl font-black">HIGH</p>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    {/* Abstract Shapes */}
-                    <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-indigo-500 rounded-full blur-[120px] opacity-20"></div>
-                    <div className="absolute -top-20 -left-20 w-64 h-64 bg-purple-500 rounded-full blur-[100px] opacity-10"></div>
+                                <p className="shrink-0 text-base font-bold tabular-nums text-foreground">{rupees(inst.amount)}</p>
+                            </li>
+                        ))}
+                    </ol>
+                    <dl className="mt-2 flex items-baseline justify-between gap-4 border-t-2 border-foreground/80 pt-3">
+                        <dt className="text-sm font-bold text-foreground">Total</dt>
+                        <dd className="font-display text-2xl font-semibold tabular-nums text-foreground">{rupees(totalAmount)}</dd>
+                    </dl>
                 </div>
             </div>
-        </div>
+        </section>
     );
 };
