@@ -8,6 +8,7 @@ import { getEnv } from "@/lib/env";
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site-meta";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { pageText } from "@/lib/site-text-server";
 import AuthProvider from "@/components/AuthProvider";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "react-hot-toast";
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -72,7 +73,7 @@ export default function RootLayout({
               <main className="flex-grow">
                 {children}
               </main>
-              <Footer />
+              <Footer text={await pageText("footer")} />
             </AuthProvider>
           </ErrorBoundaryWrapper>
         </ThemeProvider>

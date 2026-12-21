@@ -2,6 +2,8 @@ import React from 'react';
 import prisma from '@/lib/prisma';
 import HomePageClient, { type HomeFacts } from '@/components/home/HomePageClient';
 import { organizationJsonLd, pageMetadata } from '@/lib/site-meta';
+import { siteContact } from '@/lib/site-contact';
+import { pageText } from '@/lib/site-text-server';
 
 export const metadata = pageMetadata('/');
 
@@ -53,9 +55,11 @@ async function loadHomeFacts(): Promise<HomeFacts | undefined> {
 }
 
 export default async function Home() {
-  const [homePage, facts] = await Promise.all([
+  const [homePage, facts, text, footer] = await Promise.all([
     prisma.sitePage.findUnique({ where: { slug: 'home' } }).catch(() => null),
     loadHomeFacts(),
+    pageText('home'),
+    pageText('footer'),
   ]);
 
   // Text set in the admin's website editor overrides the homepage's own defaults. Testimonials appear only when
@@ -64,12 +68,12 @@ export default async function Home() {
   const globalSettings = (homePage as any)?.globalSettings || {};
 
   // Who teaches, where and how to reach her, for Google's business panel: the contact details the footer shows.
-  const jsonLd = organizationJsonLd(dbContent.content?.footer?.contact ?? dbContent.footer?.contact);
+  const jsonLd = organizationJsonLd(footer);
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <HomePageClient content={dbContent} globalSettings={globalSettings} facts={facts} />
+      <HomePageClient content={dbContent} globalSettings={globalSettings} facts={facts} text={text} contact={siteContact(footer)} />
     </>
   );
 }

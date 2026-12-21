@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { pageText } from '@/lib/site-text-server';
 
 /**
  * The parts the public inner pages (exams, resources, fees, privacy) share: a banner head, and a close that offers
@@ -18,7 +19,9 @@ export function PageBanner({ title, lead, children }: { title: string; lead: str
   );
 }
 
-export function JoinClose({ title = 'Ready to start maths with Sindhu?', lead = 'Create your account, then join your batch with the code Sindhu gives you.' }: { title?: string; lead?: string }) {
+/** Its heading and sentence are set in the website editor, under Footer and contact. */
+export async function JoinClose() {
+  const { closeTitle: title, closeLead: lead } = await pageText('footer');
   return (
     <section className="hm-pear" aria-labelledby="join-close">
       <div className="hm-pear__paper">

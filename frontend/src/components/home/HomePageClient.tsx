@@ -6,7 +6,8 @@ import {
   ArrowRight, BookOpen, ClipboardCheck, HeartHandshake, LineChart, MessageCircleQuestion, NotebookPen, Plus,
 } from 'lucide-react';
 import EnquirySection from '@/components/home/EnquirySection';
-import { siteContact } from '@/lib/site-contact';
+import { siteContact, type SiteContact } from '@/lib/site-contact';
+import { lines, mergeText, pairItems, paragraphs, type PageText } from '@/lib/site-text';
 import { CLASSPLUS_TESTIMONIALS } from '@/lib/testimonials';
 
 /**
@@ -21,33 +22,17 @@ import { CLASSPLUS_TESTIMONIALS } from '@/lib/testimonials';
 
 interface OpenBatch { name: string; classLabel: string | null; year: string | null }
 export interface HomeFacts { approvedQuestions: number; publishedBooks: number; openBatches: OpenBatch[] }
-interface HomePageClientProps { content?: any; globalSettings?: any; isPreview?: boolean; facts?: HomeFacts }
+interface HomePageClientProps { content?: any; globalSettings?: any; isPreview?: boolean; facts?: HomeFacts; text?: PageText<'home'>; contact?: SiteContact }
 
 const EXAMS = ['CBSE boards', 'JEE Main & Advanced', 'NDA', 'CUET'];
 
-const defaultFeatures = [
-  { Icon: BookOpen, title: 'Real past papers', description: 'Board and entrance papers by year and chapter, solved.' },
-  { Icon: ClipboardCheck, title: 'Practice and mock tests', description: 'Chapter practice and full mocks, marked instantly.' },
-  { Icon: MessageCircleQuestion, title: 'Doubts, any time', description: 'Ask the doubt helper, or Sindhu.' },
-  { Icon: NotebookPen, title: 'A notebook of your mistakes', description: 'Every wrong answer, saved for revision.' },
-  { Icon: LineChart, title: 'Progress you can see', description: 'Mastery by topic, test by test.' },
-  { Icon: HeartHandshake, title: 'Parents stay in the loop', description: 'Progress and fees on their own dashboard.' },
-];
+const FEATURE_ICONS = [BookOpen, ClipboardCheck, MessageCircleQuestion, NotebookPen, LineChart, HeartHandshake];
 
-const reasons = [
-  { title: 'One teacher, from the first class to the exam', description: 'Sindhu teaches every class in your batch, and her dashboard shows her which topics each student is stuck on.' },
-  { title: 'Practice for the exam you are sitting', description: 'Boards, JEE, NDA and CUET ask in different ways. Practice and tests follow the paper you are preparing for.' },
-  { title: 'Nothing lost between class and home', description: 'Practice, tests, recorded classes and doubts are all in the app, so you carry on exactly where class left off.' },
-];
-
-const faqs = [
-  { q: 'How do I join a batch?', a: 'Create an account with your mobile number, then enter the batch code Sindhu gives you. Your place is confirmed once she accepts the request.' },
-  { q: 'Which exams do you prepare for?', a: 'Class 11 and 12 mathematics for the CBSE boards, JEE Main and Advanced, NDA and CUET.' },
-  { q: 'How much are the fees?', a: '₹999 a month, or ₹9,999 for the year. The fees page has what each plan includes.', href: '/pricing', more: 'See the fees' },
-  { q: 'How are fees paid?', a: 'By UPI. Pay from the app, enter your UPI reference, and the fee shows as paid once Sindhu confirms it.' },
-  { q: 'Can parents follow progress?', a: 'Yes. A parent account shows the student’s tests, progress and fees.' },
-  { q: 'Can I see the app before joining?', a: 'Yes. The free preview opens the first chapter of Class 11 or 12, with no account needed.', href: '/free-preview', more: 'Open the free preview' },
-];
+// Questions that end in a link, matched by their wording: an edited question keeps its link only while unchanged.
+const FAQ_LINKS: Record<string, { href: string; more: string }> = {
+  "How much are the fees?": { href: "/pricing", more: "See the fees" },
+  "Can I see the app before joining?": { href: "/free-preview", more: "Open the free preview" },
+};
 
 /** Whether dark ink reads better than light on the editor's brand colour (a hex value), by WCAG relative luminance. */
 export function brandIsLight(colour: string): boolean {
@@ -63,7 +48,9 @@ export function brandIsLight(colour: string): boolean {
   return (luminance + 0.05) / 0.05 > 1.05 / (luminance + 0.05);
 }
 
-export default function HomePageClient({ content = {}, globalSettings = {}, facts }: HomePageClientProps) {
+export default function HomePageClient({ content = {}, globalSettings = {}, facts, text: edited, contact: siteWideContact }: HomePageClientProps) {
+  // The wording set in the website editor (lib/site-text.ts); older per-page content below still overrides it.
+  const t = edited ?? mergeText('home', null);
   const hero = content.hero ?? {};
   const teacher = content.teacher ?? {};
   // The admin's chosen brand colour, when set, replaces the pear yellow on the main buttons.
@@ -72,10 +59,10 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
     ? ({ '--hm-cta': brand, '--hm-cta-ink': brandIsLight(brand) ? 'var(--color-ink)' : 'var(--color-on-ink)', '--hm-cta-edge': `color-mix(in oklab, ${brand} 70%, var(--color-ink))` } as CSSProperties)
     : undefined;
 
-  const title = hero.title || 'Class 11 & 12 maths, taught by Sindhu.';
-  const subtitle = hero.subtitle || 'Small batches for the CBSE boards, JEE, NDA and CUET, with past papers, practice, tests and progress together in one app.';
-  const badge = String(hero.badgeText || hero.badge || 'Class 11, Class 12, Maths').replace(/\s*·\s*/g, ', ');
-  const ctaText = hero.ctaText || hero.primaryButton?.text || 'Join a batch';
+  const title = hero.title || t.heroTitle;
+  const subtitle = hero.subtitle || t.heroSubtitle;
+  const badge = String(hero.badgeText || hero.badge || t.heroBadge).replace(/\s*·\s*/g, ', ');
+  const ctaText = hero.ctaText || hero.primaryButton?.text || t.heroButton;
   const requestedCtaLink = hero.ctaLink || hero.primaryButton?.link || '/register';
   // Older homepage records used /signup; registration lives at /register.
   const ctaLink = requestedCtaLink === '/signup' ? '/register' : requestedCtaLink;
@@ -98,13 +85,12 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
 
   const bio: string[] = typeof teacher.bio === 'string' && teacher.bio.trim()
     ? teacher.bio.split(/\n\s*\n/)
-    : [
-        'I teach mathematics to Class 11 and 12 students preparing for their CBSE boards, JEE Main and Advanced, NDA and CUET.',
-        'Each batch learns together with me. Practice, tests, recorded classes and doubts are all in this app, so you can pick up exactly where class left off.',
-      ];
-  const teacherName: string = teacher.name || 'Sindhu Nair';
+    : paragraphs(t.teacherBio);
+  const teacherName: string = teacher.name || t.teacherName;
+  const reasons = pairItems(t.reasons);
+  const faqs = pairItems(t.faqs);
   // The same contact details the site footer shows (it reads them from content.content.footer).
-  const contact = siteContact(content.content?.footer?.contact ?? content.footer?.contact);
+  const contact = siteWideContact ?? siteContact(content.content?.footer?.contact ?? content.footer?.contact);
 
   return (
     <div data-theme="hum" className="hm">
@@ -147,7 +133,7 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
                   </ol>
                 </div>
                 <figcaption className="hm-desk__strip">
-                  <p>Boards, JEE, NDA and CUET each ask it differently. Sindhu teaches all four.</p>
+                  <p>{t.heroStrip}</p>
                   <ul aria-label="Exams">
                     {EXAMS.map((exam) => <li key={exam} className="hm-pill">{exam}</li>)}
                   </ul>
@@ -178,7 +164,7 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
           ) : (
             <ol className="hm-reasons" aria-label="Why learn with Sindhu">
               {reasons.map((reason) => (
-                <li key={reason.title}><div><h3>{reason.title}</h3><p>{reason.description}</p></div></li>
+                <li key={reason.title}><div><h3>{reason.title}</h3><p>{reason.text}</p></div></li>
               ))}
             </ol>
           )}
@@ -186,7 +172,7 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
         {teacher.photoUrl && (
           <div className="hm-container hm-after">
             <ol className="hm-steps" aria-label="Why learn with Sindhu">
-              {reasons.map((reason) => <li key={reason.title}><h3>{reason.title}</h3><p>{reason.description}</p></li>)}
+              {reasons.map((reason) => <li key={reason.title}><h3>{reason.title}</h3><p>{reason.text}</p></li>)}
             </ol>
           </div>
         )}
@@ -197,8 +183,8 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
         <section id="batches" className="hm-section">
           <div className="hm-container">
             <div className="hm-head hm-head--split">
-              <h2>Batches for this year</h2>
-              <p className="lead">Join the batch for your class. Every batch is taught by Sindhu and works in the same app.</p>
+              <h2>{t.batchesTitle}</h2>
+              <p className="lead">{t.batchesLead}</p>
             </div>
             <ul className="hm-batches">
               {facts.openBatches.map((batch) => (
@@ -209,11 +195,7 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
                   </div>
                   <div>
                     <h3>{batch.name}</h3>
-                    <ul>
-                      <li>Taught by Sindhu</li>
-                      <li>Past papers, practice and tests in the app</li>
-                      <li>Progress parents can see</li>
-                    </ul>
+                    <ul>{lines(t.batchPoints).map((point) => <li key={point}>{point}</li>)}</ul>
                   </div>
                   <Link href={ctaLink} style={ctaStyle} className="hm-btn hm-btn--primary">Join this batch<ArrowRight aria-hidden /></Link>
                 </li>
@@ -240,21 +222,22 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
       <section id="app" className="hm-section">
         <div className="hm-container">
           <div className="hm-head hm-head--split">
-            <h2>Everything for the course, in one app</h2>
-            <p className="lead">What you study in class carries on at home, on your phone or laptop. <Link href="/free-preview" className="hm-link">Open the free preview</Link> to try it.</p>
+            <h2>{t.appTitle}</h2>
+            <p className="lead">{t.appLead} <Link href="/free-preview" className="hm-link">Open the free preview</Link> to try it.</p>
           </div>
           <figure className="hm-shot__wrap">
             <div className="hm-shot" data-slot="app" data-kind="product" data-alt="The student dashboard in the free preview">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/home/app-free-preview.webp" width={2000} height={723} alt="The Mathswiz student dashboard: Class 11 and 12, practice, flashcards and a chapter mock, with today's next step." loading="lazy" />
             </div>
-            <figcaption>The free preview, open to anyone. Students see every chapter once they join.</figcaption>
+            <figcaption>{t.appCaption}</figcaption>
           </figure>
           <ul className="hm-features">
-            {defaultFeatures.map(({ Icon, title: featureTitle, description }, i) => {
+            {pairItems(t.features).map(({ title: featureTitle, text: description }, i) => {
               const custom = customFeatures?.[i] ?? {};
+              const Icon = FEATURE_ICONS[i % FEATURE_ICONS.length];
               return (
-                <li key={featureTitle}>
+                <li key={`${featureTitle}-${i}`}>
                   <Icon aria-hidden />
                   <div><h3>{custom.title || featureTitle}</h3><p>{custom.description || description}</p></div>
                 </li>
@@ -293,25 +276,28 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
       <section id="questions" className="hm-section">
         <div className="hm-container hm-rowsplit">
           <div className="hm-head">
-            <h2>Before you join</h2>
+            <h2>{t.faqTitle}</h2>
             <p className="lead">Anything else? <a href="#enquire" className="hm-link">Ask Sindhu</a> and she will reply.</p>
           </div>
           <div className="hm-rows">
-            {faqs.map((faq) => (
-              <details key={faq.q} className="hm-faq">
-                <summary>{faq.q}<Plus aria-hidden /></summary>
-                <p>
-                  {faq.a}
-                  {faq.href && <> <Link href={faq.href} className="hm-link">{faq.more}</Link></>}
-                </p>
-              </details>
-            ))}
+            {faqs.map((faq) => {
+              const link = FAQ_LINKS[faq.title];
+              return (
+                <details key={faq.title} className="hm-faq">
+                  <summary>{faq.title}<Plus aria-hidden /></summary>
+                  <p>
+                    {faq.text}
+                    {link && <> <Link href={link.href} className="hm-link">{link.more}</Link></>}
+                  </p>
+                </details>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* The close: ask Sindhu a question (saved to the Lead CRM), call, WhatsApp, email, or join now. */}
-      <EnquirySection contact={contact} brandStyle={ctaStyle} joinHref={ctaLink} joinText={ctaText} />
+      <EnquirySection text={t} contact={contact} brandStyle={ctaStyle} joinHref={ctaLink} joinText={ctaText} />
     </div>
   );
 }

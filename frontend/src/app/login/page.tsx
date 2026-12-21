@@ -5,9 +5,11 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Lock, Phone } from "lucide-react";
+import { useSiteText } from "@/components/site/SiteTextContext";
 
 /** Sign in: the welcome on the left, the sheet on the right. Styles: app/public-site.css (.hm-auth). */
 export default function Login() {
+    const text = useSiteText("login");
     const router = useRouter();
 
     const [mobile, setMobile] = useState("");
@@ -61,8 +63,8 @@ export default function Login() {
             <section className="hm-auth">
                 <div className="hm-container hm-auth__grid">
                     <div className="hm-auth__intro">
-                        <h1>Sign In</h1>
-                        <p className="lead">Welcome back to Sindhu&apos;s Mathswiz Classes</p>
+                        <h1>{text.title}</h1>
+                        <p className="lead">{text.lead}</p>
                     </div>
 
                     <div className="hm-auth__sheet">

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Loader2, Mail, MessageCircle, Phone, Send } from 'lucide-react';
 import { ENQUIRY_CLASSES, ENQUIRY_EXAMS, ENQUIRY_ROLES, ENQUIRY_WANTS } from '@/lib/enquiry';
 import type { SiteContact } from '@/lib/site-contact';
+import { mergeText, type PageText } from '@/lib/site-text';
 
 /**
  * "Ask about joining": a visitor leaves a name and number and Sindhu calls back. Saved as a lead in the Lead CRM
@@ -17,9 +18,9 @@ const WHATSAPP_HELLO = "Hello Sindhu, I'd like to know about your Class 11 / 12 
 type Fields = Record<string, string>;
 const EMPTY: Fields = { name: '', phone: '', email: '', role: 'Student', studentClass: '', exam: '', wants: 'Joining a batch', message: '', website: '' };
 
-interface EnquiryProps { contact: SiteContact; brandStyle?: React.CSSProperties; joinHref?: string; joinText?: string }
+interface EnquiryProps { text?: PageText<'home'>; contact: SiteContact; brandStyle?: React.CSSProperties; joinHref?: string; joinText?: string }
 
-export default function EnquirySection({ contact, brandStyle, joinHref = '/register', joinText = 'Join a batch' }: EnquiryProps) {
+export default function EnquirySection({ text = mergeText('home', null), contact, brandStyle, joinHref = '/register', joinText = 'Join a batch' }: EnquiryProps) {
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Fields>({});
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
@@ -61,8 +62,8 @@ export default function EnquirySection({ contact, brandStyle, joinHref = '/regis
         <div className="hm-container hm-enquire">
           {/* Reach Sindhu now, or join. */}
           <div className="hm-enquire__intro">
-            <h2 id="enquire-title">Talk to Sindhu before you join</h2>
-            <p className="lead">Ask about batches, timings, fees or a demo class. Leave your number and she will call or message you back, or reach her now.</p>
+            <h2 id="enquire-title">{text.enquiryTitle}</h2>
+            <p className="lead">{text.enquiryLead}</p>
             <ul className="hm-contacts">
               {contact.whatsapp && (
                 <li>
@@ -104,8 +105,8 @@ export default function EnquirySection({ contact, brandStyle, joinHref = '/regis
           ) : (
             <form onSubmit={submit} noValidate className="hm-form">
               <div className="hm-form__wide hm-form__head">
-                <h3>Leave your number</h3>
-                <p>Only Sindhu sees it. No spam, and you are not signed up for anything.</p>
+                <h3>{text.enquiryFormTitle}</h3>
+                <p>{text.enquiryFormNote}</p>
               </div>
 
               <div className="hm-field">

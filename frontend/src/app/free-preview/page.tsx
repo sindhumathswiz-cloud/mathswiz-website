@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { BarChart3, BookOpenCheck, BrainCircuit, ClipboardCheck, CreditCard, Loader2, LockKeyhole } from 'lucide-react';
 import MathRenderer from '@/components/MathRenderer';
+import { useSiteText } from '@/components/site/SiteTextContext';
 
 type Question = { id: string; content: string; options: string[]; difficulty: string; topic: string; isInteractive: boolean; explanation: string | null };
 type Chapter = { classLevel: 'Class 11' | 'Class 12'; chapterName: string; questions: Question[] };
@@ -12,6 +13,7 @@ type Tab = 'dashboard' | 'practice' | 'flashcards' | 'mock';
 
 /** The free preview: the student app's first chapter, on a sheet. Styles: app/public-site.css (.hm-pv). */
 export default function FreePreviewPage() {
+  const text = useSiteText('free-preview');
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [loading, setLoading] = useState(true);
   const [classLevel, setClassLevel] = useState<'Class 11' | 'Class 12'>('Class 11');
@@ -47,7 +49,7 @@ export default function FreePreviewPage() {
     <div data-theme="hum" className="hm">
       <div className="hm-container hm-pv__state">
         <div className="grid justify-items-center gap-6">
-          <h1>Free preview is being prepared.</h1>
+          <h1>{text.preparing}</h1>
           <Link href="/pricing" className="hm-btn">View plans</Link>
         </div>
       </div>
@@ -59,8 +61,8 @@ export default function FreePreviewPage() {
     <div data-theme="hum" className="hm">
       <section className="hm-banner">
         <div className="hm-container hm-banner__inner">
-          <h1>See the learning flow before you enrol.</h1>
-          <p className="lead">Real verified first-chapter content, with premium areas clearly protected.</p>
+          <h1>{text.title}</h1>
+          <p className="lead">{text.lead}</p>
           <Link href="/pricing" className="hm-btn"><CreditCard aria-hidden />View plans</Link>
         </div>
       </section>
@@ -93,12 +95,12 @@ export default function FreePreviewPage() {
                 </ul>
                 <div className="hm-pv__lock">
                   <LockKeyhole aria-hidden />
-                  <b>Full dashboard after enrolment.</b>
-                  <p>All chapters, saved mistakes and progress trends come with a plan.</p>
+                  <b>{text.lockTitle}</b>
+                  <p>{text.lockText}</p>
                 </div>
               </nav>
               <div className="hm-pv__main">
-                {tab === 'dashboard' && <Dashboard chapter={chapter} attempted={Object.keys(results).length} score={score} onPractice={() => setTab('practice')} />}
+                {tab === 'dashboard' && <Dashboard title={text.taskTitle} note={text.taskText} chapter={chapter} attempted={Object.keys(results).length} score={score} onPractice={() => setTab('practice')} />}
                 {tab === 'practice' && <Practice question={current} answer={current ? answers[current.id] : undefined} result={current ? results[current.id] : undefined} onAnswer={answer} onNext={() => setQuestionIndex(index => index + 1)} />}
                 {tab === 'flashcards' && <Flashcards questions={questions} flippedId={cardId} onFlip={setCardId} />}
                 {tab === 'mock' && <Mock questions={scoreable.slice(0, 5)} answers={answers} results={results} onAnswer={answer} />}
@@ -111,7 +113,7 @@ export default function FreePreviewPage() {
   );
 }
 
-function Dashboard({ chapter, attempted, score, onPractice }: { chapter: Chapter; attempted: number; score: number; onPractice: () => void }) {
+function Dashboard({ title, note, chapter, attempted, score, onPractice }: { title: string; note: string; chapter: Chapter; attempted: number; score: number; onPractice: () => void }) {
   const figures: Array<[string, string]> = [['Free chapter', chapter.chapterName], ['Questions attempted', `${attempted}/${chapter.questions.length}`], ['Preview score', attempted ? `${Math.round((score / attempted) * 100)}%` : '—']];
   return (
     <>
@@ -119,8 +121,8 @@ function Dashboard({ chapter, attempted, score, onPractice }: { chapter: Chapter
         {figures.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
       <div className="hm-pv__task">
-        <h2>Explore the free first chapter.</h2>
-        <p>This is a restricted version of the student learning experience. Flashcards include every verified question; only questions with a complete answer key appear in scored practice.</p>
+        <h2>{title}</h2>
+        <p>{note}</p>
         <button type="button" onClick={onPractice} className="hm-btn hm-btn--primary">Open practice</button>
       </div>
     </>

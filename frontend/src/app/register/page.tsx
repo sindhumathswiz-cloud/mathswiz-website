@@ -4,25 +4,27 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
+import { useSiteText } from '@/components/site/SiteTextContext';
 import { User, Phone, Loader2, ArrowRight, BookOpen, Users, GraduationCap, ChevronLeft, Lock, CheckCircle2 } from 'lucide-react';
 
 type Role = 'STUDENT' | 'PARENT' | 'TEACHER' | null;
 
-const ROLES = [
-    { role: 'STUDENT', Icon: GraduationCap, title: 'I am a Student', detail: 'Access study materials and join batches.' },
-    { role: 'PARENT', Icon: Users, title: 'I am a Parent', detail: "Track your child's performance and fees." },
-    { role: 'TEACHER', Icon: BookOpen, title: 'I am a Teacher', detail: 'Manage batches and upload resources.' },
-] as const;
-
-const PLANS = [
-    { value: 'FREE', title: 'Free preview', price: '', detail: 'Explore sample lessons and features' },
-    { value: 'MONTHLY', title: 'Monthly', price: '₹999', detail: 'Full access for one month' },
-    { value: 'YEARLY', title: 'Yearly', price: '₹9,999', detail: 'Full access for one year' },
-] as const;
 
 /** Register: who is joining, then their details. Styles: app/public-site.css (.hm-auth, .hm-roles, .hm-picks). */
 export default function RegisterPage() {
     const router = useRouter();
+    // The wording is set in the website editor (lib/site-text.ts).
+    const text = useSiteText('register');
+    const ROLES = [
+        { role: 'STUDENT', Icon: GraduationCap, title: text.studentTitle, detail: text.studentDetail },
+        { role: 'PARENT', Icon: Users, title: text.parentTitle, detail: text.parentDetail },
+        { role: 'TEACHER', Icon: BookOpen, title: text.teacherTitle, detail: text.teacherDetail },
+    ] as const;
+    const PLANS = [
+        { value: 'FREE', title: text.freeTitle, price: '', detail: text.freeDetail },
+        { value: 'MONTHLY', title: text.monthlyTitle, price: text.monthlyPrice, detail: text.monthlyDetail },
+        { value: 'YEARLY', title: text.yearlyTitle, price: text.yearlyPrice, detail: text.yearlyDetail },
+    ] as const;
     const [step, setStep] = useState<1 | 2>(1);
     const [selectedRole, setSelectedRole] = useState<Role>(null);
 
@@ -96,7 +98,7 @@ export default function RegisterPage() {
             <section className="hm-auth">
                 <div className="hm-container hm-auth__grid">
                     <div className="hm-auth__intro">
-                        <h1>{step === 1 ? 'Choose your account type' : 'Complete your profile'}</h1>
+                        <h1>{step === 1 ? text.chooseTitle : text.profileTitle}</h1>
                         <p>
                             Already have an account?{' '}
                             <Link href="/login" className="hm-link">Sign in here</Link>
@@ -107,7 +109,7 @@ export default function RegisterPage() {
                         {success ? (
                             <div className="hm-form hm-form--done" role="status">
                                 <CheckCircle2 className="hm-done-icon" aria-hidden />
-                                <h2 className="hm-form__head">Registration Successful!</h2>
+                                <h2 className="hm-form__head">{text.successTitle}</h2>
                                 <p className="muted">{selectedPlan === 'FREE' ? 'Redirecting to login...' : 'Your plan request is recorded. Payment is confirmed before full access is activated.'}</p>
                             </div>
                         ) : step === 1 ? (
@@ -144,7 +146,7 @@ export default function RegisterPage() {
                                     </svg>
                                     <span className="hm-btn__two">
                                         Sign up with Microsoft
-                                        <small>Creates a student account and fills in your profile</small>
+                                        <small>{text.microsoftNote}</small>
                                     </span>
                                 </button>
                             </>
@@ -202,8 +204,8 @@ export default function RegisterPage() {
                                         </div>
                                         <fieldset className="hm-picks hm-form__wide">
                                             <legend className="hm-form__head">
-                                                <b className="block text-lg">Choose your access</b>
-                                                <p>Free preview access is available to everyone. Full plans are for Class 11 or Class 12 Maths.</p>
+                                                <b className="block text-lg">{text.accessTitle}</b>
+                                                <p>{text.accessNote}</p>
                                             </legend>
                                             {PLANS.map(({ value, title, price, detail }) => (
                                                 <label key={value} className="hm-pick">
@@ -221,7 +223,7 @@ export default function RegisterPage() {
                                                         <button type="button" key={value} onClick={() => setPaymentMethod(value)} aria-pressed={paymentMethod === value} className="hm-toggle">{label}</button>
                                                     ))}
                                                 </div>
-                                                <p className="hm-aside mt-3"><CheckCircle2 aria-hidden />You will receive the payment instructions after registration. Full access activates after payment confirmation.</p>
+                                                <p className="hm-aside mt-3"><CheckCircle2 aria-hidden />{text.paymentNote}</p>
                                             </div>
                                         )}
                                     </>

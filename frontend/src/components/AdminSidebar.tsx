@@ -93,7 +93,7 @@ export default function AdminSidebar() {
         { href: '/admin/percentile-tables', icon: <Percent size={18} />, label: 'Percentile Tables' },
         { href: '/admin/curriculum', icon: <Library size={18} />, label: 'Curriculum Manager' },
         { href: '/admin/knowledge-base', icon: <Library size={18} />, label: 'Knowledge Base' },
-        { href: '/admin/manage-website', icon: <Globe size={18} />, label: 'Manage Website' },
+        { href: '/admin/manage-website', icon: <Globe size={18} />, label: 'Website Text' },
     ];
     // Exactly one current item: the page whose address is the longest match for where we are, so the book
     // pages under /admin/question-bank/books mark Question Bank and the finder marks only Find Questions.
