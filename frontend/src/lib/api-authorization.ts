@@ -13,7 +13,8 @@ type ApiRule = {
 // /api/cron/ has no session by design; each cron route authenticates itself with CRON_SECRET.
 const PUBLIC_API_PREFIXES = ["/api/auth/", "/api/site-page/", "/api/health/", "/api/free-preview", "/api/cron/"] as const;
 // /api/enquiries is the home page's "Ask about joining" form, for visitors who have not signed up.
-const PUBLIC_API_EXACT_PATHS = ["/api/register", "/api/auth/register", "/api/health", "/api/enquiries"] as const;
+// /api/visits counts views of the public pages (components/VisitTracker); it stores nothing that identifies anyone.
+const PUBLIC_API_EXACT_PATHS = ["/api/register", "/api/auth/register", "/api/health", "/api/enquiries", "/api/visits"] as const;
 
 // Rules are evaluated in order. Narrow exceptions must precede namespace defaults.
 const ROLE_RULES: readonly ApiRule[] = [

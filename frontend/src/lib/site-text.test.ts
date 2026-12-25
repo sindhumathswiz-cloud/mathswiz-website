@@ -15,7 +15,7 @@ describe('site text', () => {
   });
 
   it('reads lists, paragraphs and heading pairs back as the pages had them', () => {
-    expect(pairItems(SITE_TEXT.exams.fields.exams.value).map((e) => e.title)).toEqual(['CBSE boards, Class 11 and 12', 'JEE Main and Advanced', 'NDA', 'CUET']);
+    expect(pairItems(SITE_TEXT.exams.fields.exams.value).map((e) => e.title)).toEqual(['Class 11', 'Class 12', 'Why these two years matter']);
     expect(pairItems('Q one\nAnswer\nmore\n\n\nQ two\nA two')).toEqual([{ title: 'Q one', text: 'Answer more' }, { title: 'Q two', text: 'A two' }]);
     expect(lines(' a \n\n b ')).toEqual(['a', 'b']);
     expect(paragraphs(SITE_TEXT.home.fields.teacherBio.value)).toHaveLength(2);

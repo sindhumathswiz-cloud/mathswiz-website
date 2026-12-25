@@ -8,6 +8,7 @@ import { getEnv } from "@/lib/env";
 import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site-meta";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import VisitTracker from "@/components/VisitTracker";
 import { pageText } from "@/lib/site-text-server";
 import AuthProvider from "@/components/AuthProvider";
 import { ThemeProvider } from "next-themes";
@@ -74,6 +75,7 @@ export default async function RootLayout({
                 {children}
               </main>
               <Footer text={await pageText("footer")} />
+              <VisitTracker />
             </AuthProvider>
           </ErrorBoundaryWrapper>
         </ThemeProvider>

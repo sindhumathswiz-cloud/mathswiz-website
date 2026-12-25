@@ -2112,3 +2112,19 @@ model DoubtImage {
 
   @@index([userId])
 }
+
+/// One view of a public page, for the admin's Visitors screen. No address and no cookie: visitorHash is a one-way
+/// hash of the address, the browser and the day (India time), so a visitor counts once a day and cannot be followed
+/// from one day to the next. Stays on the site it was recorded on; publishing to live does not copy it.
+model PageVisit {
+  id          String   @id @default(cuid())
+  path        String
+  entry       Boolean  @default(false) // the first page of a visit: only these say where visitors came from
+  referrer    String? // the website the visitor came from, host only (entry pages)
+  country     String? // Cloudflare's two-letter country code
+  device      String // mobile | tablet | desktop
+  visitorHash String
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
