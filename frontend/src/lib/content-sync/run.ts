@@ -211,6 +211,8 @@ export async function runContentSync(options: SyncOptions): Promise<SyncReport> 
   const staging = connect(options.stagingUrl);
   const live = connect(options.liveUrl);
   await Promise.all([staging.connect(), live.connect()]);
+  // The page tables take longer to download than the databases' default 2-minute statement limit.
+  await Promise.all([staging, live].map((c) => c.query("set statement_timeout = '15min'")));
   let runId: string | null = null;
   try {
     const { rows: [{ locked }] } = await staging.query<{ locked: string }>('select pg_try_advisory_lock($1) as locked', [LOCK_KEY]);
