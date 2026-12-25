@@ -19,6 +19,12 @@ describe('contentReferencesFigure', () => {
     expect(contentReferencesFigure('In the diagram shown, find x.')).toBe(true);
     expect(contentReferencesFigure('For the given matrix A, find |A|.')).toBe(true);
     expect(contentReferencesFigure('What is 2 + 2?')).toBe(false);
+    expect(contentReferencesFigure(String.raw`The inverse of the matrix $\begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}$ is`)).toBe(false);
+    expect(contentReferencesFigure('Find the two numbers using the matrix method.')).toBe(false);
+    expect(contentReferencesFigure('The region is shown below.')).toBe(true);
+    expect(contentReferencesFigure(String.raw`The marks are shown below: $\begin{array}{|c|} 1 \end{array}$`)).toBe(false);
+    expect(contentReferencesFigure('Solve the following system: x + y = 3, x - y = 1.')).toBe(false);
+    expect(contentReferencesFigure(String.raw`For the matrix $\begin{bmatrix} 1 \end{bmatrix}$ in the figure`)).toBe(true);
     expect(contentReferencesFigure(null)).toBe(false);
     expect(contentReferencesFigure(undefined)).toBe(false);
   });

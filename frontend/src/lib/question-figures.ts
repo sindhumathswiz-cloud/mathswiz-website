@@ -22,10 +22,21 @@ import prisma from './prisma';
 // reader needs to see -- distinct from question-qa.ts's MISSING_DATA check,
 // which is about whether a matrix/array is typed out as inline LaTeX, not
 // about whether an image asset exists.
-const FIGURE_REFERENCE_PATTERN = /given matrix|following matrix|the matrix\b|following system|figure|diagram|graph shown|shown (above|below)|as shown/i;
+const FIGURE_REFERENCE_PATTERN = /figure|diagram|graph shown|as shown/i;
+// "The matrix" or "the following system" only points at a picture when the matrix or the equations are not typed out.
+const MATRIX_REFERENCE_PATTERN = /given matrix|following matrix|the matrix\b(?! method)|following system/i;
+const TYPED_MATRIX_PATTERN = /\\begin\s*\{(?:[bBpvV]?matrix|array|cases|aligned)\}|=/;
+// "Shown below" can point at a table typed into the question instead of a picture.
+const SHOWN_PATTERN = /shown (above|below)/i;
+const TYPED_TABLE_PATTERN = /\\begin\s*\{(?:array|tabular)\}/;
 
 export function contentReferencesFigure(text: string | null | undefined): boolean {
-  return FIGURE_REFERENCE_PATTERN.test(text || '');
+  const value = text || '';
+  return (
+    FIGURE_REFERENCE_PATTERN.test(value) ||
+    (MATRIX_REFERENCE_PATTERN.test(value) && !TYPED_MATRIX_PATTERN.test(value)) ||
+    (SHOWN_PATTERN.test(value) && !TYPED_TABLE_PATTERN.test(value))
+  );
 }
 
 export interface FigureApprovableQuestion {
