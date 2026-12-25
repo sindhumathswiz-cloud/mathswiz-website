@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { requireTeacherOrAdmin } from "@/lib/teacher-api-guard";
+import { openClassContent } from "@/lib/batch-access";
 
 export const dynamic = 'force-dynamic';
 
@@ -45,6 +46,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
                 where: { id },
                 data: updateData
             });
+            if (status === 'APPROVED') await openClassContent(tx, id);
 
             // If approving with a fee structure, generate payments
             if (status === 'APPROVED' && enrollment.feeStructureId) {

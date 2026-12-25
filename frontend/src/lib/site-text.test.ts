@@ -3,7 +3,7 @@ import { SITE_TEXT, cleanEdits, lines, mergeText, pairItems, paragraphs, sameEdi
 
 describe('site text', () => {
   it('stores only known fields that differ from the built-in wording', () => {
-    expect(cleanEdits('exams', { title: '  New heading  ', lead: SITE_TEXT.exams.fields.lead.value, nope: 'x', included: 3 })).toEqual({ title: 'New heading' });
+    expect(cleanEdits('exams', { title: '  New heading  ', lead: SITE_TEXT.exams.fields.lead.value, nope: 'x', exams: 3 })).toEqual({ title: 'New heading' });
     expect(cleanEdits('exams', null)).toEqual({});
   });
 

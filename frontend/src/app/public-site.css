@@ -151,6 +151,7 @@ html, body { overflow-x: clip; }
 .hm-inksheet__paper { background: var(--grain), var(--color-ink); clip-path: var(--torn-top); padding-top: var(--space-md); }
 .hm-inksheet .muted, .hm-inksheet .lead { color: var(--color-on-ink-muted); }
 .hm-inksheet .hm-link { color: var(--color-sugar); }
+.hm-inksheet .hm-btn { color: var(--color-ink); }
 
 /* ---------- Hero ---------- */
 .hm-hero { padding-block: var(--space-2xl) var(--space-3xl); min-height: calc(100svh - 86px); display: grid; align-items: center; }
@@ -223,7 +224,14 @@ html, body { overflow-x: clip; }
 .hm-batch__year { font-size: var(--text-sm); color: var(--color-muted); }
 .hm-batch h3 { font-size: clamp(1.5rem, 1.2vw + 1rem, 2rem); }
 .hm-batch ul { margin: var(--space-sm) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2xs); color: var(--color-ink-2); }
+.hm-batch li { padding-left: var(--space-md); text-indent: calc(-1 * var(--space-md)); }
 .hm-batch li::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-xs); border-radius: 2px; background: var(--color-mint-deep); vertical-align: 0.15em; }
+
+/* Under the batches: the website on its own, for those who do not want a class. */
+.hm-alone { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) auto; gap: var(--space-md) var(--gap-columns); align-items: center; margin-top: var(--space-2xl); padding-top: var(--space-xl); border-top: 2px solid var(--color-ink); }
+.hm-alone h3 { font-size: clamp(1.5rem, 1.2vw + 1rem, 2rem); }
+.hm-alone p { max-width: 52ch; color: var(--color-ink-2); }
+@media (max-width: 60rem) { .hm-alone { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
 
 /* ---------- Figures on the pear field ---------- */
 .hm-pear { position: relative; filter: var(--shadow-paper); }
@@ -237,17 +245,11 @@ html, body { overflow-x: clip; }
 @media (max-width: 60rem) { .hm-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-xl); } .hm-figures div:nth-child(3) { border-left: 0; padding-left: 0; } }
 
 /* ---------- The app: the real screen with what it does beside it ---------- */
-.hm-shot { position: relative; margin: 0 0 var(--space-2xl); border-radius: var(--radius-card); overflow: hidden; aspect-ratio: 2000 / 723; background: var(--color-paper-3); outline: 1px solid var(--color-hairline); outline-offset: -1px; box-shadow: var(--shadow-card); }
+.hm-shot { position: relative; margin: 0; border-radius: var(--radius-card); overflow: hidden; aspect-ratio: 2000 / 723; background: var(--color-paper-3); outline: 1px solid var(--color-hairline); outline-offset: -1px; box-shadow: var(--shadow-card); }
 .hm-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0% 0%; }
 .hm-shot__wrap { display: grid; gap: var(--space-sm); }
 .hm-shot__wrap figcaption { font-size: var(--text-sm); color: var(--color-muted); }
-.hm-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); margin: 0; padding: 0; list-style: none; }
-.hm-features li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--space-sm); padding-top: var(--space-md); border-top: 2px solid var(--color-ink); }
-.hm-features svg { width: 24px; height: 24px; margin-top: var(--space-3xs); color: var(--color-accent-2); }
-.hm-features h3 { font-size: 1.1875rem; }
-.hm-features p { margin-top: var(--space-2xs); color: var(--color-ink-2); }
-@media (max-width: 60rem) { .hm-features { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hm-shot { aspect-ratio: 4 / 3; } }
-@media (max-width: 40rem) { .hm-features { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 60rem) { .hm-shot { aspect-ratio: 4 / 3; } }
 
 /* ---------- Words from students ---------- */
 .hm-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--gap-columns); margin: 0; padding: 0; list-style: none; }
@@ -280,19 +282,43 @@ html, body { overflow-x: clip; }
 .hm-faq[open] summary svg { rotate: 45deg; }
 .hm-faq p { padding: 0 0 var(--space-lg); max-width: 60ch; color: var(--color-ink-2); font-size: 1.0625rem; }
 
-/* ---------- Plans ---------- */
-.hm-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); }
-.hm-plan { position: relative; display: grid; gap: var(--space-md); align-content: start; padding: var(--space-2xl) var(--space-xl) var(--space-xl); border-radius: var(--radius-card); background: var(--grain), var(--fibre), var(--color-card); filter: var(--shadow-paper); }
-.hm-plan--pear { background: var(--grain), var(--fibre), var(--color-accent); }
-.hm-plan__name { font-weight: 700; font-size: var(--text-lg); }
-.hm-plan__price { font-family: var(--font-display); font-weight: 600; font-size: var(--text-display-s); line-height: 1; letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
-.hm-plan__price small { font-family: var(--font-body); font-weight: 700; font-size: var(--text-lg); letter-spacing: 0; color: var(--color-ink-2); }
-.hm-plan .hm-btn { margin-top: var(--space-sm); }
-.hm-sticker { position: absolute; top: -18px; right: var(--space-xl); display: grid; place-items: center; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--grain), var(--color-accent-3); box-shadow: 0 4px 0 0 var(--color-coral-deep); font-weight: 700; rotate: 4deg; }
+/* ---------- The two ways to learn, side by side ---------- */
+.hm-compare { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; border-radius: var(--radius-card); background: var(--grain), var(--fibre), var(--color-card); filter: var(--shadow-paper); text-align: left; }
+.hm-compare th, .hm-compare td { padding: var(--space-md) var(--space-xl); vertical-align: middle; font-weight: 500; }
+.hm-compare tbody th, .hm-compare tbody td { border-top: 1px solid var(--color-rule); }
+.hm-compare tbody th { font-weight: 700; font-size: 1.0625rem; }
+.hm-compare tbody tr:last-child > * { padding-bottom: var(--space-lg); }
+.hm-compare thead th { padding-block: var(--space-xl); vertical-align: top; }
+.hm-compare .hm-compare__batch { background: var(--color-accent); }
+.hm-compare tbody .hm-compare__batch { border-top-color: var(--color-accent-deep); font-weight: 700; }
+.hm-compare thead .hm-compare__batch { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.hm-compare tbody tr:last-child .hm-compare__batch { border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.hm-compare thead span { display: block; }
+.hm-compare__name { font-weight: 700; font-size: var(--text-lg); }
+.hm-compare__price { margin-top: var(--space-sm); font-family: var(--font-display); font-weight: 600; font-size: var(--text-section); line-height: 1.05; letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; min-height: 2.1em; }
+.hm-compare__price small { font-family: var(--font-body); font-weight: 700; font-size: var(--text-lg); letter-spacing: 0; white-space: nowrap; }
+.hm-compare__per { margin-top: var(--space-xs); color: var(--color-ink-2); }
+.hm-compare .hm-btn { margin-top: var(--space-lg); }
+.hm-compare tbody td span { display: flex; align-items: center; gap: var(--space-xs); }
+.hm-compare tbody svg { flex: none; width: 22px; height: 22px; }
+/* On a phone each row's name sits above its two answers. */
+@media (max-width: 60rem) {
+  .hm-compare, .hm-compare thead, .hm-compare tbody { display: block; }
+  .hm-compare tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-compare__corner { display: none; }
+  .hm-compare th, .hm-compare td { padding: var(--space-sm) var(--space-md); }
+  .hm-compare thead th { padding-block: var(--space-lg); display: grid; align-content: start; }
+  .hm-compare thead .hm-btn { align-self: end; padding-inline: var(--space-sm); white-space: normal; text-align: center; }
+  .hm-compare thead .hm-compare__batch { border-radius: var(--radius-card) 0 0 0; }
+  .hm-compare tbody th { grid-column: 1 / -1; padding-top: var(--space-md); }
+  .hm-compare tbody td { border-top: 0; }
+  .hm-compare tbody tr:last-child .hm-compare__batch { border-radius: 0 0 0 var(--radius-card); }
+}
+
 .hm-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--gap-columns); margin: 0; padding: 0; list-style: none; }
 .hm-checks li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-sm); font-weight: 600; }
 .hm-checks svg { width: 24px; height: 24px; color: var(--color-mint-deep); }
-@media (max-width: 48rem) { .hm-plans, .hm-checks { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 48rem) { .hm-checks { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Steps (guides) ---------- */
 .hm-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: 0; padding: 0; list-style: none; counter-reset: step; }
@@ -340,6 +366,7 @@ html, body { overflow-x: clip; }
 .hm-form--done { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 420px; gap: var(--space-md); justify-items: start; }
 .hm-form__wide { grid-column: 1 / -1; }
 .hm-form__head h3 { font-size: 1.625rem; }
+.hm-form__head { margin-bottom: var(--space-sm); }
 .hm-form__head p { margin-top: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
 .hm-field label, .hm-field legend { display: block; margin-bottom: var(--space-xs); font-weight: 700; font-size: 0.9375rem; padding: 0; }
 .hm-field .opt { font-weight: 500; color: var(--color-muted); }
@@ -398,7 +425,7 @@ select.hm-input { cursor: pointer; }
 .hm-footer__addr { display: flex; gap: var(--space-xs); }
 .hm figure { margin: 0; }
 .hm-form .lead { color: var(--color-ink-2); }
-.hm-shot__wrap + .hm-features { margin-top: var(--space-2xl); }
+.hm-shot__wrap + .hm-who { margin-top: var(--space-2xl); }
 .hm-after { margin-top: var(--space-2xl); }
 .hm-quotes > li { display: contents; }
 .hm-close { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap-columns); align-items: end; }

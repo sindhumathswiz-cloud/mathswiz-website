@@ -4,6 +4,16 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { Role } from "@prisma/client";
 import { hash } from "bcryptjs";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { openClassContent } from "@/lib/batch-access";
+
+// A server action can be called from anywhere, not only the admin's screen, so each one checks who is asking.
+const NOT_ADMIN = { error: "Only an admin can do this." };
+async function isAdmin() {
+    const session = await getServerSession(authOptions);
+    return session?.user?.role === "ADMIN";
+}
 
 export async function updateUserDetailsAction(userId: string, data: {
     firstName?: string;
@@ -15,7 +25,7 @@ export async function updateUserDetailsAction(userId: string, data: {
     role?: string;
     password?: string;
 }) {
-
+    if (!(await isAdmin())) return NOT_ADMIN;
     try {
         const updateData: any = { ...data };
         if (data.role) updateData.role = data.role as Role;
@@ -35,6 +45,7 @@ export async function updateUserDetailsAction(userId: string, data: {
 }
 
 export async function deleteUserAction(userId: string) {
+    if (!(await isAdmin())) return NOT_ADMIN;
     try {
         // Note: Prisma cascade delete should handle enrollments and attempts if configured,
         // but it's safer to check relations.
@@ -50,6 +61,7 @@ export async function deleteUserAction(userId: string) {
 }
 
 export async function toggleUserBlockAction(userId: string, isBlocked: boolean) {
+    if (!(await isAdmin())) return NOT_ADMIN;
     try {
         await prisma.user.update({
             where: { id: userId },
@@ -64,10 +76,11 @@ export async function toggleUserBlockAction(userId: string, isBlocked: boolean) 
     }
 }
 export async function toggleEnrollmentStatusAction(enrollmentId: string, newStatus: string) {
+    if (!(await isAdmin())) return NOT_ADMIN;
     try {
-        await (prisma as any).batchEnrollment.update({
-            where: { id: enrollmentId },
-            data: { status: newStatus }
+        await prisma.$transaction(async (tx) => {
+            await tx.batchEnrollment.update({ where: { id: enrollmentId }, data: { status: newStatus } });
+            if (newStatus === 'APPROVED') await openClassContent(tx, enrollmentId);
         });
         revalidatePath('/admin/dashboard');
         return { success: true };

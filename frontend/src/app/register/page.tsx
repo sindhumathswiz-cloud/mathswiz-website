@@ -21,6 +21,7 @@ export default function RegisterPage() {
         { role: 'TEACHER', Icon: BookOpen, title: text.teacherTitle, detail: text.teacherDetail },
     ] as const;
     const PLANS = [
+        { value: 'BATCH', title: text.batchTitle, price: '', detail: text.batchDetail },
         { value: 'FREE', title: text.freeTitle, price: '', detail: text.freeDetail },
         { value: 'MONTHLY', title: text.monthlyTitle, price: text.monthlyPrice, detail: text.monthlyDetail },
         { value: 'YEARLY', title: text.yearlyTitle, price: text.yearlyPrice, detail: text.yearlyDetail },
@@ -37,7 +38,8 @@ export default function RegisterPage() {
     const [childName, setChildName] = useState('');
     const [childMobile, setChildMobile] = useState('');
     const [subjectExpertise, setSubjectExpertise] = useState('');
-    const [selectedPlan, setSelectedPlan] = useState<'FREE' | 'MONTHLY' | 'YEARLY'>('FREE');
+    const [selectedPlan, setSelectedPlan] = useState<'BATCH' | 'FREE' | 'MONTHLY' | 'YEARLY'>('BATCH');
+    const paidPlan = selectedPlan === 'MONTHLY' || selectedPlan === 'YEARLY';
     const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'CARD' | 'BANK_TRANSFER'>('UPI');
 
     const [isLoading, setIsLoading] = useState(false);
@@ -49,6 +51,8 @@ export default function RegisterPage() {
 
     const handleRoleSelect = (role: Role) => {
         setSelectedRole(role);
+        // The Fees page's website button asks for a website plan.
+        if (new URLSearchParams(window.location.search).get('for') === 'website') setSelectedPlan('MONTHLY');
         setStep(2);
     };
 
@@ -66,8 +70,8 @@ export default function RegisterPage() {
             childName,
             childMobile,
             subjectExpertise
-            , selectedPlan,
-            paymentMethod: selectedPlan === 'FREE' ? undefined : paymentMethod,
+            , selectedPlan: paidPlan ? selectedPlan : 'FREE', // a batch has nothing to pay here
+            paymentMethod: paidPlan ? paymentMethod : undefined,
         };
 
         try {
@@ -110,7 +114,7 @@ export default function RegisterPage() {
                             <div className="hm-form hm-form--done" role="status">
                                 <CheckCircle2 className="hm-done-icon" aria-hidden />
                                 <h2 className="hm-form__head">{text.successTitle}</h2>
-                                <p className="muted">{selectedPlan === 'FREE' ? 'Redirecting to login...' : 'Your plan request is recorded. Payment is confirmed before full access is activated.'}</p>
+                                <p className="muted">{!paidPlan ? 'Redirecting to login...' : 'Your plan request is recorded. Payment is confirmed before full access is activated.'}</p>
                             </div>
                         ) : step === 1 ? (
                             <>
@@ -212,7 +216,7 @@ export default function RegisterPage() {
                                                 </label>
                                             ))}
                                         </fieldset>
-                                        {selectedPlan !== 'FREE' && (
+                                        {paidPlan && (
                                             <div className="hm-field hm-form__wide">
                                                 <p id="reg-pay" className="mb-2 font-bold">Preferred payment method</p>
                                                 <div className="hm-toggles" role="group" aria-labelledby="reg-pay">
@@ -249,7 +253,7 @@ export default function RegisterPage() {
                                 <div className="hm-form__wide">
                                     <button type="submit" disabled={isLoading} className="hm-btn hm-btn--primary hm-btn--block">
                                         {isLoading ? <Loader2 className="hm-spin" aria-label="Creating your account" /> : (
-                                            <>{selectedRole === 'STUDENT' && selectedPlan !== 'FREE' ? 'Create account & continue to payment' : `Create ${selectedRole?.toLowerCase()} account`} <ArrowRight aria-hidden /></>
+                                            <>{selectedRole === 'STUDENT' && paidPlan ? 'Create account & continue to payment' : `Create ${selectedRole?.toLowerCase()} account`} <ArrowRight aria-hidden /></>
                                         )}
                                     </button>
                                 </div>

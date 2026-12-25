@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { recordAuditLog, requestAuditContext } from "@/lib/audit-log";
+import { openClassContent } from "@/lib/batch-access";
 
 export const dynamic = 'force-dynamic';
 
@@ -28,9 +29,12 @@ export async function PATCH(req: Request) {
             if (!enrollment || (role !== 'ADMIN' && enrollment.batch.teacherId !== userId)) {
                 return NextResponse.json({ error: "Access Denied" }, { status: 403 });
             }
-            await prisma.batchEnrollment.update({
-                where: { id: targetId },
-                data: { status: action } // 'APPROVED' or 'REJECTED'
+            await prisma.$transaction(async (tx) => {
+                await tx.batchEnrollment.update({
+                    where: { id: targetId },
+                    data: { status: action } // 'APPROVED' or 'REJECTED'
+                });
+                if (action === 'APPROVED') await openClassContent(tx, targetId);
             });
         }
         else if (type === 'PARENT') {

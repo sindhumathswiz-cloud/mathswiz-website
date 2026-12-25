@@ -2,9 +2,7 @@
 
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import {
-  ArrowRight, BookOpen, ClipboardCheck, HeartHandshake, LineChart, MessageCircleQuestion, NotebookPen, Plus,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Plus } from 'lucide-react';
 import EnquirySection from '@/components/home/EnquirySection';
 import { siteContact, type SiteContact } from '@/lib/site-contact';
 import { lines, mergeText, pairItems, paragraphs, type PageText } from '@/lib/site-text';
@@ -12,9 +10,10 @@ import { CLASSPLUS_TESTIMONIALS } from '@/lib/testimonials';
 
 /**
  * The public home page, built for one job: a Class 11 or 12 student, or their parent, deciding to join a batch.
- * In order: the promise and the two actions; Sindhu herself; this year's open batches; the numbers; the app at work
- * (a real capture of the free preview); students' own words; questions people ask; and the close, where they ask
- * Sindhu a question or join. Styles: app/public-site.css (the .hm cut-paper look).
+ * In order: the promise and the two actions; Sindhu herself; this year's open batches, with website-only access under
+ * them; how the course works; the numbers; the app at work (a real capture of the free preview) with what students and
+ * parents get; students' own words; questions people ask; and the close. Batch fees are given on request, so every
+ * "Join a batch" leads to asking Sindhu; the prices on /pricing are for the website only. Styles: app/public-site.css (the .hm cut-paper look).
  *
  * Everything shown is real: counts and batches come from the database (see app/page.tsx), the website editor can
  * override the text, and testimonials are only ever ones real students or parents gave.
@@ -24,11 +23,10 @@ interface OpenBatch { name: string; classLabel: string | null; year: string | nu
 export interface HomeFacts { approvedQuestions: number; publishedBooks: number; openBatches: OpenBatch[] }
 interface HomePageClientProps { content?: any; globalSettings?: any; isPreview?: boolean; facts?: HomeFacts; text?: PageText<'home'>; contact?: SiteContact }
 
-const FEATURE_ICONS = [BookOpen, ClipboardCheck, MessageCircleQuestion, NotebookPen, LineChart, HeartHandshake];
-
 // Questions that end in a link, matched by their wording: an edited question keeps its link only while unchanged.
 const FAQ_LINKS: Record<string, { href: string; more: string }> = {
-  "How much are the fees?": { href: "/pricing", more: "See the fees" },
+  "How much are the batch fees?": { href: "#enquire", more: "Ask Sindhu" },
+  "What do the fees on this website cover?": { href: "/pricing", more: "Compare the two" },
   "Can I see the app before joining?": { href: "/free-preview", more: "Open the free preview" },
 };
 
@@ -61,12 +59,11 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
   const subtitle = hero.subtitle || t.heroSubtitle;
   const badge = String(hero.badgeText || hero.badge || t.heroBadge).replace(/\s*·\s*/g, ', ');
   const ctaText = hero.ctaText || hero.primaryButton?.text || t.heroButton;
-  const requestedCtaLink = hero.ctaLink || hero.primaryButton?.link || '/register';
+  const requestedCtaLink = hero.ctaLink || hero.primaryButton?.link || '#enquire';
   // Older homepage records used /signup; registration lives at /register.
   const ctaLink = requestedCtaLink === '/signup' ? '/register' : requestedCtaLink;
   const heroImage: string | undefined = hero.heroImage && !/unsplash\.com/.test(hero.heroImage) ? hero.heroImage : undefined;
 
-  const customFeatures = Array.isArray(content.features?.items) && content.features.items.length ? content.features.items : null;
   const editorTestimonials = (Array.isArray(content.testimonials?.items) ? content.testimonials.items : [])
     .filter((t: any) => (t.comment || t.quote)?.trim() && t.name?.trim() && t.name !== 'New Student')
     .map((t: any) => ({ name: t.name, role: t.role, quote: t.comment || t.quote, photoUrl: t.image || t.photoUrl }));
@@ -103,7 +100,7 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
             </div>
             <div className="hm-hero__aside">
               <p>Already a student? <Link href="/login" className="hm-link">Sign in</Link></p>
-              <p>Not sure yet? <a href="#enquire" className="hm-link">Ask Sindhu a question</a></p>
+              <p>{t.websiteTitle} <Link href="/pricing" className="hm-link">{t.websiteButton}</Link></p>
             </div>
           </div>
 
@@ -191,13 +188,31 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
                     <h3>{batch.name}</h3>
                     <ul>{lines(t.batchPoints).map((point) => <li key={point}>{point}</li>)}</ul>
                   </div>
-                  <Link href={ctaLink} style={ctaStyle} className="hm-btn hm-btn--primary">Join this batch<ArrowRight aria-hidden /></Link>
+                  <Link href={ctaLink} style={ctaStyle} className="hm-btn hm-btn--primary">{t.batchButton}<ArrowRight aria-hidden /></Link>
                 </li>
               ))}
             </ul>
+            <div className="hm-alone">
+              <h3>{t.websiteTitle}</h3>
+              <p>{t.websiteText}</p>
+              <Link href="/pricing" className="hm-btn">{t.websiteButton}</Link>
+            </div>
           </div>
         </section>
       ) : null}
+
+      {/* How the course works: the same four steps for every chapter. */}
+      <section id="how" className="hm-section hm-section--band">
+        <div className="hm-container">
+          <div className="hm-head hm-head--split">
+            <h2>{t.howTitle}</h2>
+            <p className="lead">{t.howLead}</p>
+          </div>
+          <ol className="hm-steps hm-steps--4">
+            {pairItems(t.howSteps).map((step) => <li key={step.title}><h3>{step.title}</h3><p>{step.text}</p></li>)}
+          </ol>
+        </div>
+      </section>
 
       {/* The numbers, on one pear sheet. */}
       <section className="hm-pear" aria-label="Mathswiz in numbers">
@@ -212,7 +227,7 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
         </div>
       </section>
 
-      {/* The app at work: the real free preview, then what it does. */}
+      {/* The app at work: the real free preview, then what students and parents get from it. */}
       <section id="app" className="hm-section">
         <div className="hm-container">
           <div className="hm-head hm-head--split">
@@ -226,17 +241,13 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
             </div>
             <figcaption>{t.appCaption}</figcaption>
           </figure>
-          <ul className="hm-features">
-            {pairItems(t.features).map(({ title: featureTitle, text: description }, i) => {
-              const custom = customFeatures?.[i] ?? {};
-              const Icon = FEATURE_ICONS[i % FEATURE_ICONS.length];
-              return (
-                <li key={`${featureTitle}-${i}`}>
-                  <Icon aria-hidden />
-                  <div><h3>{custom.title || featureTitle}</h3><p>{custom.description || description}</p></div>
-                </li>
-              );
-            })}
+          <ul className="hm-who">
+            {[[t.studentsTitle, t.included], [t.parentsTitle, t.parents]].map(([heading, items]) => (
+              <li key={heading}>
+                <h3>{heading}</h3>
+                <ul className="hm-checks">{lines(items).map((item) => <li key={item}><CheckCircle2 aria-hidden />{item}</li>)}</ul>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
@@ -290,8 +301,8 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
         </div>
       </section>
 
-      {/* The close: ask Sindhu a question (saved to the Lead CRM), call, WhatsApp, email, or join now. */}
-      <EnquirySection text={t} contact={contact} brandStyle={ctaStyle} joinHref={ctaLink} joinText={ctaText} />
+      {/* The close: ask Sindhu a question (saved to the Lead CRM), call, WhatsApp, email, or use a batch code. */}
+      <EnquirySection text={t} contact={contact} brandStyle={ctaStyle} />
     </div>
   );
 }

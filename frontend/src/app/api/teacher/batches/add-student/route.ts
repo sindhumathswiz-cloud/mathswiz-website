@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { requireTeacherOrAdmin } from "@/lib/teacher-api-guard";
+import { openClassContent } from "@/lib/batch-access";
 
 export const dynamic = 'force-dynamic';
 
@@ -53,6 +54,7 @@ export async function POST(req: Request) {
                     status: 'APPROVED' // Auto approve if added by teacher
                 }
             });
+            await openClassContent(tx, enrollment.id);
 
             // If fee structure is assigned, generate payment records
             if (feeStructureId) {

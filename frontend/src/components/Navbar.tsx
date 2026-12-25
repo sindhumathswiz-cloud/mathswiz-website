@@ -80,7 +80,7 @@ export default function Navbar() {
                             {!session ? (
                                 <>
                                     <Link href="/login" className="hm-nav__link hm-nav__desk">Log in</Link>
-                                    <Link href="/register" className="hm-btn hm-btn--primary hm-btn--small hm-nav__desk">Join a batch</Link>
+                                    <Link href="/#enquire" className="hm-btn hm-btn--primary hm-btn--small hm-nav__desk">Join a batch</Link>
                                 </>
                             ) : (
                                 <>
@@ -111,7 +111,7 @@ export default function Navbar() {
                             {!session ? (
                                 <>
                                     <Link href="/login" className="hm-btn hm-btn--block" onClick={() => setIsOpen(false)}>Log in</Link>
-                                    <Link href="/register" className="hm-btn hm-btn--primary hm-btn--block" onClick={() => setIsOpen(false)}>Join a batch</Link>
+                                    <Link href="/#enquire" className="hm-btn hm-btn--primary hm-btn--block" onClick={() => setIsOpen(false)}>Join a batch</Link>
                                 </>
                             ) : (
                                 <>

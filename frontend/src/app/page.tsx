@@ -4,6 +4,7 @@ import HomePageClient, { type HomeFacts } from '@/components/home/HomePageClient
 import { organizationJsonLd, pageMetadata } from '@/lib/site-meta';
 import { siteContact } from '@/lib/site-contact';
 import { pageText } from '@/lib/site-text-server';
+import { classOfBatch } from '@/lib/batch-access';
 
 export const metadata = pageMetadata('/');
 
@@ -19,12 +20,6 @@ function academicYear(name: string): { start: number; label: string } | null {
   if (!match) return null;
   const start = 2000 + Number(match[2]);
   return { start, label: `${start}–${String(start + 1).slice(2)}` };
-}
-
-function classFromName(name: string): string | null {
-  if (/^\s*XII\b/i.test(name)) return 'Class 12';
-  if (/^\s*XI\b/i.test(name)) return 'Class 11';
-  return null;
 }
 
 async function loadHomeFacts(): Promise<HomeFacts | undefined> {
@@ -43,7 +38,7 @@ async function loadHomeFacts(): Promise<HomeFacts | undefined> {
       .map(({ batch, year }) => ({
         // "XII Excellence ( 2026-27 )" reads as "XII Excellence" on the card, with the year shown beside it.
         name: batch.name.replace(/\(?\s*(20)?\d{2}\s*[-–]\s*(20)?\d{2}\s*\)?/, '').trim(),
-        classLabel: batch.class || classFromName(batch.name),
+        classLabel: classOfBatch(batch),
         year: year?.label ?? null,
       }));
     return { approvedQuestions, publishedBooks, openBatches };

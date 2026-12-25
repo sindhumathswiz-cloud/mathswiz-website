@@ -32,8 +32,8 @@ export async function JoinClose() {
               <p className="lead">{lead}</p>
             </div>
             <div className="hm-close__actions">
-              <Link href="/register" className="hm-btn">Join a batch<ArrowRight aria-hidden /></Link>
-              <Link href="/#enquire" className="hm-link">Ask Sindhu a question first</Link>
+              <Link href="/#enquire" className="hm-btn">Ask about joining<ArrowRight aria-hidden /></Link>
+              <Link href="/register" className="hm-link">I have a batch code</Link>
             </div>
           </div>
         </div>

@@ -9,8 +9,8 @@ import { mergeText, type PageText } from '@/lib/site-text';
 
 /**
  * "Ask about joining": a visitor leaves a name and number and Sindhu calls back. Saved as a lead in the Lead CRM
- * (app/api/enquiries). Beside it, the ways to reach her straight away: a call, WhatsApp or email, and a way to join
- * at once. It closes the home page, on a torn ink sheet (styles: app/public-site.css).
+ * (app/api/enquiries). Beside it, the ways to reach her straight away: a call, WhatsApp or email, and an account
+ * for those who have a batch code. It closes the home page, on a torn ink sheet (styles: app/public-site.css).
  */
 
 const WHATSAPP_HELLO = "Hello Sindhu, I'd like to know about your Class 11 / 12 Mathematics classes.";
@@ -18,9 +18,9 @@ const WHATSAPP_HELLO = "Hello Sindhu, I'd like to know about your Class 11 / 12 
 type Fields = Record<string, string>;
 const EMPTY: Fields = { name: '', phone: '', email: '', role: 'Student', studentClass: '', wants: 'Joining a batch', message: '', website: '' };
 
-interface EnquiryProps { text?: PageText<'home'>; contact: SiteContact; brandStyle?: React.CSSProperties; joinHref?: string; joinText?: string }
+interface EnquiryProps { text?: PageText<'home'>; contact: SiteContact; brandStyle?: React.CSSProperties }
 
-export default function EnquirySection({ text = mergeText('home', null), contact, brandStyle, joinHref = '/register', joinText = 'Join a batch' }: EnquiryProps) {
+export default function EnquirySection({ text = mergeText('home', null), contact, brandStyle }: EnquiryProps) {
   const [fields, setFields] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Fields>({});
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
@@ -89,8 +89,8 @@ export default function EnquirySection({ text = mergeText('home', null), contact
               </li>
             </ul>
             <div className="hm-enquire__join">
-              <p>Ready already?</p>
-              <Link href={joinHref} style={brandStyle} className="hm-btn hm-btn--primary">{joinText}<ArrowRight aria-hidden /></Link>
+              <p>{text.codeTitle}</p>
+              <Link href="/register" className="hm-btn">{text.codeButton}<ArrowRight aria-hidden /></Link>
             </div>
           </div>
 

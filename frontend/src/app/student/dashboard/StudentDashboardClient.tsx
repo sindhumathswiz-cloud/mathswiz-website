@@ -230,7 +230,7 @@ export default function StudentDashboardClient({
                 <div className="space-y-6">
 
                     {activeTab === 'live-classes' && (!isPremium ? (
-                        <PremiumFeatureNotice title="Live classes are a premium feature" description="Your free account keeps this classroom view visible. Subscribe to join live lessons and access recordings." />
+                        <PremiumFeatureNotice batchOnly title="Live classes are for batch students" description="Live lessons and recordings with Sindhu come with a batch, not with website access." />
                     ) : (
                         <section className="space-y-4" aria-labelledby="live-heading">
                              {heading('live-heading', 'Upcoming Live Classes')}
@@ -353,7 +353,7 @@ export default function StudentDashboardClient({
                     )}
 
                     {activeTab === 'tests' && (!isPremium ? (
-                        <PremiumFeatureNotice title="Full tests and homework are locked" description="Premium students receive assigned tests, detailed reports, timed mocks, and homework from their teacher." freeAlternative={<Link href="/free-preview" className={TEXT_LINK}>Try the free first-chapter mock instead</Link>} />
+                        <PremiumFeatureNotice batchOnly title="Tests and homework from Sindhu" description="These are set for batch students. Website access opens chapter practice and past-paper tests instead." freeAlternative={<Link href="/free-preview" className={TEXT_LINK}>Try the free first-chapter mock instead</Link>} />
                     ) : (
                         <section className="space-y-4" aria-labelledby="tests-heading">
                             {heading('tests-heading', 'Tests & Homework')}

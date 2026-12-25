@@ -50,7 +50,7 @@ export default function FreePreviewPage() {
       <div className="hm-container hm-pv__state">
         <div className="grid justify-items-center gap-6">
           <h1>{text.preparing}</h1>
-          <Link href="/pricing" className="hm-btn">View plans</Link>
+          <Link href="/pricing" className="hm-btn">See the fees</Link>
         </div>
       </div>
     </div>
@@ -63,7 +63,7 @@ export default function FreePreviewPage() {
         <div className="hm-container hm-banner__inner">
           <h1>{text.title}</h1>
           <p className="lead">{text.lead}</p>
-          <Link href="/pricing" className="hm-btn"><CreditCard aria-hidden />View plans</Link>
+          <Link href="/pricing" className="hm-btn"><CreditCard aria-hidden />See the fees</Link>
         </div>
       </section>
 

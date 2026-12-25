@@ -49,7 +49,7 @@ export default function Footer({ text }: { text: PageText<'footer'> }) {
                         <div>
                             <h2>Students and parents</h2>
                             <ul>
-                                <li><Link href="/register">Join a batch</Link></li>
+                                <li><Link href="/register">Create an account</Link></li>
                                 <li><Link href="/login">Log in</Link></li>
                                 <li><Link href="/privacy">Privacy</Link></li>
                                 {social.facebook && <li><a href={social.facebook} rel="noopener noreferrer"><Facebook aria-hidden />Facebook</a></li>}
