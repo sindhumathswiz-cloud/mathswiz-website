@@ -17,6 +17,8 @@ import PointsSummaryCard from "@/components/PointsSummaryCard";
 import { TodayDashboard } from "@/components/dashboard/TodayDashboard";
 import { PremiumBanner, PremiumFeatureNotice } from '@/components/PremiumAccess';
 import { Screen, EmptyState, PANEL, ROW, LABEL, TAG, TEXT_LINK } from '../_components/screen';
+import WhereYouStand from './WhereYouStand';
+import type { Standing } from '@/lib/student-standing';
 import './receipt.css';
 interface Props {
     initialEnrollments: any[];
@@ -28,6 +30,7 @@ interface Props {
     initialGoal: { targetExam: string; targetScore: number } | null;
     initialNotices?: any[];
     initialProgress?: any[];
+    standing?: Standing | null;
     defaultTab?: 'batches' | 'tests' | 'materials' | 'performance' | 'profile' | 'payments' | 'achieve' | 'live-classes';
     isPremium?: boolean;
 }
@@ -44,6 +47,7 @@ export default function StudentDashboardClient({
     initialGoal,
     initialNotices: notices = EMPTY_ARRAY,
     initialProgress: progress = EMPTY_ARRAY,
+    standing,
     defaultTab,
     isPremium = false
 }: Props) {
@@ -220,6 +224,8 @@ export default function StudentDashboardClient({
                         ]}
                     />
                 )}
+
+                {!routed && isPremium && standing && <WhereYouStand standing={standing} />}
 
                 <div className="space-y-6">
 
@@ -532,7 +538,7 @@ export default function StudentDashboardClient({
                                     <p className="mb-5 mt-1 text-sm text-muted-ink">Define your target and let us chart your path to success.</p>
                                     <form onSubmit={handleSaveGoal} className="space-y-4">
                                         <div>
-                                            <label htmlFor="goal-exam" className="mb-1 block text-sm font-bold text-foreground">Target Exam</label>
+                                            <label htmlFor="goal-exam" className="mb-1 block text-sm font-bold text-foreground">Your class</label>
                                             <select
                                                 id="goal-exam"
                                                 value={goalFormExam}
@@ -540,12 +546,9 @@ export default function StudentDashboardClient({
                                                 className="app-field"
                                                 required
                                             >
-                                                <option value="">Select exam...</option>
-                                                <option value="NEET">NEET</option>
-                                                <option value="Boards (Class 12)">Boards (Class 12)</option>
-                                                <option value="Boards (Class 10)">Boards (Class 10)</option>
-                                                <option value="KVPY">KVPY</option>
-                                                <option value="Olympiad">Olympiad</option>
+                                                <option value="">Select class...</option>
+                                                <option value="Class 11">Class 11</option>
+                                                <option value="Class 12">Class 12</option>
                                             </select>
                                         </div>
                                         <div>

@@ -197,9 +197,6 @@ export default function RegisterPage() {
                                                 <option value="" disabled>Select a class</option>
                                                 <option value="Class 11">Class 11</option>
                                                 <option value="Class 12">Class 12</option>
-                                                <option value="NDA">NDA</option>
-                                                <option value="CUET">CUET</option>
-                                                <option value="Foundation">Foundation</option>
                                             </select>
                                         </div>
                                         <fieldset className="hm-picks hm-form__wide">

@@ -20,7 +20,7 @@ export async function seedSiteData() {
     const defaultHomeContent = {
         hero: {
             title: "Class 11 & 12 maths, taught by Sindhu.",
-            subtitle: "Small batches for the CBSE boards, JEE, NDA and CUET, with past papers, practice, tests and progress together in one app.",
+            subtitle: "Class 11 and 12 maths is the backbone of every competitive exam. Learn it properly in a small batch, with past papers, practice, tests and progress together in one app.",
             ctaText: "Join a batch",
             ctaLink: "/register",
             showBadge: true,

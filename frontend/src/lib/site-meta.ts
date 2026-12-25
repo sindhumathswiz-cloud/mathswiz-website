@@ -14,7 +14,7 @@ export function siteUrl(): string {
 
 export const SITE_NAME = "Sindhu's Mathswiz Classes";
 export const SITE_DESCRIPTION =
-  'Class 11 and 12 maths with Sindhu Nair, in Secunderabad and online: small batches for the CBSE boards, JEE Main and Advanced, NDA and CUET, with past papers, practice, tests and progress in one app.';
+  'Class 11 and 12 maths with Sindhu Nair, in Secunderabad and online: small batches that build the maths every competitive exam is built on, with past papers, practice, tests and progress in one app.';
 
 interface PublicPage {
   path: string;
@@ -26,12 +26,12 @@ interface PublicPage {
 
 /** The public pages worth finding in a search, most important first. */
 export const PUBLIC_PAGES: PublicPage[] = [
-  { path: '/', title: 'Class 11 & 12 Maths for CBSE, JEE, NDA and CUET', description: SITE_DESCRIPTION, changeFrequency: 'weekly', priority: 1 },
+  { path: '/', title: 'Class 11 & 12 Maths, the backbone of every exam', description: SITE_DESCRIPTION, changeFrequency: 'weekly', priority: 1 },
   { path: '/register', title: 'Join a batch', description: "Create your Mathswiz account with your mobile number, then join Sindhu's Class 11 or 12 maths batch with the code she gives you.", changeFrequency: 'monthly', priority: 0.9 },
   { path: '/pricing', title: 'Fees and plans', description: 'Class 11 and Class 12 maths plans: learning paths, chapter practice, timed tests and reports. Fees are paid by UPI.', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/free-preview', title: 'Free preview', description: 'Try a chapter of the Mathswiz app free: practice questions, flashcards and a chapter mock test, before you join.', changeFrequency: 'monthly', priority: 0.8 },
-  { path: '/exams', title: 'Exams we prepare for', description: 'Maths preparation for the CBSE Class 11 and 12 boards, JEE Main and Advanced, NDA and CUET, set out by the exam you are sitting.', changeFrequency: 'monthly', priority: 0.7 },
-  { path: '/resources', title: 'Study guides', description: 'How to get the most from a mock test and a past paper, for the CBSE boards, JEE, NDA and CUET.', changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/exams', title: 'Class 11 and 12 maths', description: 'What Class 11 and 12 maths covers, and why these two years are the backbone of every competitive exam.', changeFrequency: 'monthly', priority: 0.7 },
+  { path: '/resources', title: 'Study guides', description: 'How to get the most from a mock test and a past paper.', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/privacy', title: 'Privacy', description: 'How Mathswiz uses and protects student learning data.', changeFrequency: 'yearly', priority: 0.3 },
 ];
 
@@ -68,7 +68,7 @@ export function organizationJsonLd(saved?: { phone?: string; email?: string; add
       ? { '@type': 'PostalAddress', streetAddress: 'Greenwood Residency, Yapral', addressLocality: 'Secunderabad', addressRegion: 'Telangana', postalCode: '500087', addressCountry: 'IN' }
       : { '@type': 'PostalAddress', streetAddress: contact.address, addressCountry: 'IN' },
     founder: { '@type': 'Person', name: 'Sindhu Nair', jobTitle: 'Mathematics teacher' },
-    knowsAbout: ['Class 11 mathematics', 'Class 12 mathematics', 'CBSE board exams', 'JEE Main', 'JEE Advanced', 'NDA', 'CUET'],
+    knowsAbout: ['Class 11 mathematics', 'Class 12 mathematics', 'CBSE board exams'],
     areaServed: { '@type': 'Country', name: 'India' },
   };
 }

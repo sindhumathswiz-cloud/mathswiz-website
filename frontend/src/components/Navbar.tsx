@@ -14,7 +14,7 @@ import { useSession, signOut } from 'next-auth/react';
 
 export const PUBLIC_NAV = [
     { label: 'Batches', href: '/#batches' },
-    { label: 'Exams', href: '/exams' },
+    { label: 'Courses', href: '/exams' },
     { label: 'Fees', href: '/pricing' },
     { label: 'Free preview', href: '/free-preview' },
     { label: 'Resources', href: '/resources' },

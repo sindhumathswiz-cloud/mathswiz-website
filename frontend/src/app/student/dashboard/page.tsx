@@ -7,6 +7,9 @@ import StudentDashboardClient from "./StudentDashboardClient";
 import { unstable_noStore as noStore } from "next/cache";
 import { isPremiumSubscription } from '@/lib/subscription';
 import { withRevisionLinks } from '@/lib/student-revision';
+import { sweepStaleMastery } from '@/lib/mastery';
+import { mistakesFromCards, isDueForReview, type SpacedRepetitionCardLite } from '@/lib/mistake-queue';
+import { buildStanding } from '@/lib/student-standing';
 
 export default async function StudentDashboard() {
     noStore(); // CRITICAL: Disables all static caching for this route.
@@ -133,6 +136,19 @@ export default async function StudentDashboard() {
             where: { userId }
         }).catch(() => null) : null;
 
+        // "Where you stand" (Premium, like practice): the same mastery, weekly and due-mistake data that
+        // /api/student/mastery and /api/student/practice/mistakes use, so the card agrees with the practice screen.
+        const standing = isPremium ? await (async () => {
+            await sweepStaleMastery(prisma, [userId]);
+            const [topics, weekEvents, cards] = await Promise.all([
+                prisma.studentProgress.findMany({ where: { userId }, select: { topic: true, masteryScore: true } }),
+                prisma.masteryEvent.findMany({ where: { userId, createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } }, select: { isCorrect: true } }),
+                prisma.spacedRepetitionCard.findMany({ where: { userId, questionId: { not: null } }, select: { questionId: true, lapses: true, lastReviewedAt: true, createdAt: true, dueAt: true } }),
+            ]);
+            const due = mistakesFromCards(cards as SpacedRepetitionCardLite[]).filter((e) => isDueForReview(e)).length;
+            return buildStanding(topics, weekEvents, due);
+        })().catch(() => null) : null;
+
         // Fetch Notices for enrolled batches
         const batchIds = enrollments.map((e: any) => e.batchId);
         const notices = await (prisma as any).notice.findMany({
@@ -166,6 +182,7 @@ export default async function StudentDashboard() {
                     initialAttempts={pastAttempts}
                     initialGoal={goal}
                     initialNotices={notices}
+                    standing={standing}
                     isPremium={isPremium}
                 />
             </Suspense>

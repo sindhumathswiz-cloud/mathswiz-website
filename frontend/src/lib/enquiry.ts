@@ -8,7 +8,6 @@ import { z } from 'zod';
 export const ENQUIRY_SOURCE = 'Website enquiry';
 
 export const ENQUIRY_CLASSES = ['Class 11', 'Class 12', 'Other'] as const;
-export const ENQUIRY_EXAMS = ['CBSE boards', 'JEE Main & Advanced', 'NDA', 'CUET', 'Not sure yet'] as const;
 export const ENQUIRY_WANTS = ['Joining a batch', 'A demo class', 'Fees and timings', 'Something else'] as const;
 export const ENQUIRY_ROLES = ['Student', 'Parent'] as const;
 
@@ -22,7 +21,6 @@ export const enquirySchema = z.object({
     .transform((v) => v || undefined),
   role: z.enum(ENQUIRY_ROLES).default('Student'),
   studentClass: z.enum(ENQUIRY_CLASSES).optional(),
-  exam: z.enum(ENQUIRY_EXAMS).optional(),
   wants: z.enum(ENQUIRY_WANTS).default('Joining a batch'),
   message: optionalText(1000),
   /** A field people never see. Bots fill every field; a filled one is accepted silently and not saved. */
@@ -33,8 +31,7 @@ export type Enquiry = z.infer<typeof enquirySchema>;
 
 /** The lead the CRM shows for an enquiry. */
 export function enquiryToLead(e: Enquiry) {
-  const interest = [e.studentClass && e.studentClass !== 'Other' ? e.studentClass : null, e.exam && e.exam !== 'Not sure yet' ? e.exam : null]
-    .filter(Boolean).join(' · ');
+  const interest = e.studentClass && e.studentClass !== 'Other' ? e.studentClass : '';
   return {
     name: e.name,
     phone: e.phone,
@@ -51,7 +48,6 @@ export function enquiryNote(e: Enquiry): string {
     `Asked about: ${e.wants}.`,
     e.role === 'Parent' ? 'Sent by a parent.' : null,
     e.studentClass === 'Other' ? 'Class: other than 11 or 12.' : null,
-    e.exam === 'Not sure yet' ? 'Exam: not sure yet.' : null,
     e.message ? `Message: ${e.message}` : null,
   ];
   return lines.filter(Boolean).join('\n');

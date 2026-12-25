@@ -109,7 +109,6 @@ html, body { overflow-x: clip; }
 .hm-btn--small:hover { --edge: 5px; }
 .hm-btn--block { width: 100%; }
 
-.hm-pill { display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--space-md); border-radius: var(--radius-pill); background: var(--grain), var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule), 0 3px 0 0 var(--color-edge); font-weight: 700; font-size: var(--text-sm); }
 
 /* ---------- Navbar ---------- */
 .hm-nav { position: sticky; top: 0; z-index: 300; filter: var(--shadow-paper); background: none; }
@@ -187,7 +186,6 @@ html, body { overflow-x: clip; }
 }
 @keyframes hm-pop { from { translate: 0 10px; } to { translate: 0 0; } }
 .hm-desk__strip { background: var(--grain), var(--fibre), var(--color-kraft); clip-path: var(--torn-bottom); padding: var(--space-lg) var(--space-xl) calc(var(--space-lg) + var(--space-sm)); display: grid; gap: var(--space-sm); }
-.hm-desk__strip ul { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; }
 .hm-desk__strip p { color: var(--color-ink); font-weight: 700; }
 @media (max-width: 60rem) { .hm-desk { min-height: 0; padding: var(--space-lg) 0; } .hm-desk__sheet, .hm-desk__mat { rotate: 0deg; } .hm-desk__mat { inset: 4% -2% 6% 4%; } .hm-desk__card { padding: var(--space-lg); } .hm-desk__strip { padding-inline: var(--space-lg); } }
 @media (max-width: 30rem) { .hm-tile { min-width: 0; min-height: 72px; padding: 0 var(--space-sm); font-size: 1.75rem; } .hm-tiles { flex-wrap: wrap; gap: var(--space-xs); padding: var(--space-md) var(--space-sm); } }
@@ -301,7 +299,16 @@ html, body { overflow-x: clip; }
 .hm-steps li:nth-child(2) { --tone: var(--color-mint); --tone-edge: var(--color-mint-deep); }
 .hm-steps li:nth-child(3) { --tone: var(--color-sugar); --tone-edge: var(--color-sugar-deep); }
 .hm-steps p { color: var(--color-ink-2); }
+.hm-steps--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hm-steps li:nth-child(4) { --tone: var(--color-accent-3); --tone-edge: var(--color-coral-deep); }
+@media (max-width: 75rem) { .hm-steps--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 60rem) { .hm-steps { grid-template-columns: minmax(0, 1fr); } .hm-steps li { min-height: 0; } }
+/* Who the course is for: one card per reader (Courses page). */
+.hm-who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); margin: 0; padding: 0; list-style: none; }
+.hm-who > li { display: grid; gap: var(--space-lg); align-content: start; padding: var(--space-xl); border-radius: var(--radius-card); background: var(--grain), var(--fibre), var(--color-card); filter: var(--shadow-paper); }
+.hm-who > li > h3 { font-size: clamp(1.5rem, 1.2vw + 1rem, 2rem); }
+.hm-who .hm-checks { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 48rem) { .hm-who { grid-template-columns: minmax(0, 1fr); } }
 .hm-note { display: grid; gap: var(--space-sm); margin-top: var(--space-xl); padding: var(--space-xl); border-radius: var(--radius-card); background: var(--grain), var(--color-paper-3); }
 .hm-note ul { margin: 0; padding-left: 1.2em; display: grid; gap: var(--space-2xs); color: var(--color-ink-2); }
 

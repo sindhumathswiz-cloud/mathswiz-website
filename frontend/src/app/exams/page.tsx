@@ -28,14 +28,33 @@ export default async function ExamsPage() {
         </div>
       </section>
 
+      <section className="hm-section hm-section--tight">
+        <div className="hm-container">
+          <div className="hm-head hm-head--split">
+            <h2>{text.howTitle}</h2>
+            <p className="lead">{text.howLead}</p>
+          </div>
+          <ol className="hm-steps hm-steps--4">
+            {pairItems(text.howSteps).map((step) => <li key={step.title}><h3>{step.title}</h3><p>{step.text}</p></li>)}
+          </ol>
+        </div>
+      </section>
+
       <section className="hm-section hm-section--band">
-        <div className="hm-container hm-rowsplit">
-          <div className="hm-head">
+        <div className="hm-container">
+          <div className="hm-head hm-head--split">
             <h2>{text.includedTitle}</h2>
             <p className="lead">{text.includedLead}</p>
           </div>
-          <ul className="hm-checks">
-            {lines(text.included).map((item) => <li key={item}><CheckCircle2 aria-hidden />{item}</li>)}
+          <ul className="hm-who">
+            {[[text.studentsTitle, text.included], [text.parentsTitle, text.parents]].map(([title, items]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <ul className="hm-checks">
+                  {lines(items).map((item) => <li key={item}><CheckCircle2 aria-hidden />{item}</li>)}
+                </ul>
+              </li>
+            ))}
           </ul>
         </div>
       </section>

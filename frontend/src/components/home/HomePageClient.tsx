@@ -24,8 +24,6 @@ interface OpenBatch { name: string; classLabel: string | null; year: string | nu
 export interface HomeFacts { approvedQuestions: number; publishedBooks: number; openBatches: OpenBatch[] }
 interface HomePageClientProps { content?: any; globalSettings?: any; isPreview?: boolean; facts?: HomeFacts; text?: PageText<'home'>; contact?: SiteContact }
 
-const EXAMS = ['CBSE boards', 'JEE Main & Advanced', 'NDA', 'CUET'];
-
 const FEATURE_ICONS = [BookOpen, ClipboardCheck, MessageCircleQuestion, NotebookPen, LineChart, HeartHandshake];
 
 // Questions that end in a link, matched by their wording: an edited question keeps its link only while unchanged.
@@ -80,7 +78,6 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
         ...(facts?.approvedQuestions ? [{ value: facts.approvedQuestions.toLocaleString('en-IN'), label: 'Practice questions' }] : []),
         ...(facts?.publishedBooks ? [{ value: String(facts.publishedBooks), label: 'Textbooks in the app' }] : []),
         { value: '11 & 12', label: 'Classes taught' },
-        { value: String(EXAMS.length), label: 'Exams prepared for' },
       ];
 
   const bio: string[] = typeof teacher.bio === 'string' && teacher.bio.trim()
@@ -134,9 +131,6 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
                 </div>
                 <figcaption className="hm-desk__strip">
                   <p>{t.heroStrip}</p>
-                  <ul aria-label="Exams">
-                    {EXAMS.map((exam) => <li key={exam} className="hm-pill">{exam}</li>)}
-                  </ul>
                 </figcaption>
               </figure>
             </div>
@@ -151,7 +145,7 @@ export default function HomePageClient({ content = {}, globalSettings = {}, fact
             <h2>I&rsquo;m {teacherName}</h2>
             {bio.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
             <dl className="hm-facts">
-              {[['Classes', '11 and 12'], ['Subject', 'Mathematics'], ['Exams', 'Boards, JEE, NDA, CUET']].map(([term, detail]) => (
+              {[['Classes', '11 and 12'], ['Subject', 'Mathematics'], ['Builds towards', 'Boards and every competitive exam']].map(([term, detail]) => (
                 <div key={term}><dt>{term}</dt><dd>{detail}</dd></div>
               ))}
             </dl>

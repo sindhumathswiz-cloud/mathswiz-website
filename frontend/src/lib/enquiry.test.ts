@@ -23,22 +23,22 @@ describe('enquiry form', () => {
     expect(r.message).toBeUndefined();
   });
 
-  it('turns an enquiry into a CRM lead: class and exam as the interest, the rest in the notes', () => {
+  it('turns an enquiry into a CRM lead: the class as the interest, the rest in the notes', () => {
     const lead = enquiryToLead(enquirySchema.parse({
-      name: 'Ravi Kumar', phone: '9876543210', role: 'Parent', studentClass: 'Class 12', exam: 'JEE Main & Advanced',
+      name: 'Ravi Kumar', phone: '9876543210', role: 'Parent', studentClass: 'Class 12',
       wants: 'A demo class', message: 'Weekend batches?',
     }));
     expect(lead).toEqual({
       name: 'Ravi Kumar', phone: '9876543210', email: null, source: 'Website enquiry', status: 'NEW',
-      courseInterest: 'Class 12 · JEE Main & Advanced',
+      courseInterest: 'Class 12',
       notes: 'Asked about: A demo class.\nSent by a parent.\nMessage: Weekend batches?',
     });
   });
 
-  it('leaves the interest empty when the class is "other" and the exam not decided, and says so in the notes', () => {
-    const lead = enquiryToLead(enquirySchema.parse({ name: 'Asha', phone: '9876543210', studentClass: 'Other', exam: 'Not sure yet' }));
+  it('leaves the interest empty when the class is "other", and says so in the notes', () => {
+    const lead = enquiryToLead(enquirySchema.parse({ name: 'Asha', phone: '9876543210', studentClass: 'Other' }));
     expect(lead.courseInterest).toBeNull();
-    expect(lead.notes).toBe('Asked about: Joining a batch.\nClass: other than 11 or 12.\nExam: not sure yet.');
+    expect(lead.notes).toBe('Asked about: Joining a batch.\nClass: other than 11 or 12.');
   });
 });
 

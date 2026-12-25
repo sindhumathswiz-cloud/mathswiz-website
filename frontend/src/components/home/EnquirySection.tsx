@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Loader2, Mail, MessageCircle, Phone, Send } from 'lucide-react';
-import { ENQUIRY_CLASSES, ENQUIRY_EXAMS, ENQUIRY_ROLES, ENQUIRY_WANTS } from '@/lib/enquiry';
+import { ENQUIRY_CLASSES, ENQUIRY_ROLES, ENQUIRY_WANTS } from '@/lib/enquiry';
 import type { SiteContact } from '@/lib/site-contact';
 import { mergeText, type PageText } from '@/lib/site-text';
 
@@ -16,7 +16,7 @@ import { mergeText, type PageText } from '@/lib/site-text';
 const WHATSAPP_HELLO = "Hello Sindhu, I'd like to know about your Class 11 / 12 maths classes.";
 
 type Fields = Record<string, string>;
-const EMPTY: Fields = { name: '', phone: '', email: '', role: 'Student', studentClass: '', exam: '', wants: 'Joining a batch', message: '', website: '' };
+const EMPTY: Fields = { name: '', phone: '', email: '', role: 'Student', studentClass: '', wants: 'Joining a batch', message: '', website: '' };
 
 interface EnquiryProps { text?: PageText<'home'>; contact: SiteContact; brandStyle?: React.CSSProperties; joinHref?: string; joinText?: string }
 
@@ -139,13 +139,6 @@ export default function EnquirySection({ text = mergeText('home', null), contact
                 <select id="enquiry-class" name="studentClass" value={fields.studentClass} onChange={set('studentClass')} className="hm-input">
                   <option value="">Choose</option>
                   {ENQUIRY_CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-              <div className="hm-field">
-                <label htmlFor="enquiry-exam">Preparing for</label>
-                <select id="enquiry-exam" name="exam" value={fields.exam} onChange={set('exam')} className="hm-input">
-                  <option value="">Choose</option>
-                  {ENQUIRY_EXAMS.map((x) => <option key={x} value={x}>{x}</option>)}
                 </select>
               </div>
 

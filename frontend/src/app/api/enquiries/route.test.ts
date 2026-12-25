@@ -12,7 +12,7 @@ const send = async (body: unknown) => {
   return { status: res.status, json: await res.json() };
 };
 
-const valid = { name: 'Ravi Kumar', phone: '98765 43210', role: 'Parent', studentClass: 'Class 12', exam: 'NDA', wants: 'Fees and timings' };
+const valid = { name: 'Ravi Kumar', phone: '98765 43210', role: 'Parent', studentClass: 'Class 12', wants: 'Fees and timings' };
 
 describe('POST /api/enquiries', () => {
   beforeEach(() => {
@@ -29,13 +29,13 @@ describe('POST /api/enquiries', () => {
     expect(status).toBe(201);
     expect(json.ok).toBe(true);
     expect(lead.create).toHaveBeenCalledWith({ data: expect.objectContaining({
-      name: 'Ravi Kumar', phone: '9876543210', source: 'Website enquiry', status: 'NEW', courseInterest: 'Class 12 · NDA',
+      name: 'Ravi Kumar', phone: '9876543210', source: 'Website enquiry', status: 'NEW', courseInterest: 'Class 12',
     }) });
     expect(user.findMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { role: 'ADMIN', mobileNumber: { notIn: expect.arrayContaining(['9990000001']) } },
     }));
     expect(notification.createMany).toHaveBeenCalledWith({ data: [expect.objectContaining({
-      userId: 'admin-1', title: 'New enquiry from the website', message: expect.stringContaining('Ravi Kumar (9876543210, a parent) asked about fees and timings, Class 12 · NDA'),
+      userId: 'admin-1', title: 'New enquiry from the website', message: expect.stringContaining('Ravi Kumar (9876543210, a parent) asked about fees and timings, Class 12'),
     })] });
   });
 

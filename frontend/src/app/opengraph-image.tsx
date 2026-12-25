@@ -4,13 +4,11 @@ import { ImageResponse } from 'next/og';
 
 /**
  * The picture shown when a link to the site is shared on WhatsApp, Facebook or X: the home page's navy graph paper,
- * its headline and the exams. Every page uses it unless it sets its own.
+ * its headline and why these two years matter. Every page uses it unless it sets its own.
  */
-export const alt = "Sindhu's Mathswiz Classes: Class 11 and 12 maths for CBSE, JEE, NDA and CUET";
+export const alt = "Sindhu's Mathswiz Classes: Class 11 and 12 maths, the backbone of every competitive exam";
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-
-const EXAMS = ['CBSE boards', 'JEE Main & Advanced', 'NDA', 'CUET'];
 
 export default async function OpenGraphImage() {
   const logo = await readFile(path.join(process.cwd(), 'public', 'logo.png')).then((b) => `data:image/png;base64,${b.toString('base64')}`).catch(() => null);
@@ -41,11 +39,7 @@ export default async function OpenGraphImage() {
           <span style={{ fontSize: 76, lineHeight: 1.05, letterSpacing: -2, color: '#fcd34d' }}>taught by Sindhu.</span>
         </div>
 
-        <div style={{ display: 'flex', gap: 14 }}>
-          {EXAMS.map((exam) => (
-            <span key={exam} style={{ fontSize: 26, padding: '10px 24px', borderRadius: 999, border: '2px solid rgba(255,255,255,0.3)', backgroundColor: 'rgba(255,255,255,0.06)' }}>{exam}</span>
-          ))}
-        </div>
+        <span style={{ fontSize: 30, color: '#cbd5e1' }}>The backbone of every competitive exam.</span>
       </div>
     ),
     size,
