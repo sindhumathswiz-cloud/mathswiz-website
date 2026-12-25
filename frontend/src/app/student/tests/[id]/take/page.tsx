@@ -568,7 +568,7 @@ export default function TestTakingUI() {
                                             onChange={e => handleWrittenChange(currentQ.id, e.target.value)}
                                             rows={12}
                                             spellCheck={false}
-                                            placeholder="Write your working and answer here. Use $...$ for maths if you like."
+                                            placeholder="Write your working and answer here. Use $...$ for Mathematics if you like."
                                             className="app-field min-h-48 py-3 leading-relaxed"
                                         />
                                         <div className="mt-4">

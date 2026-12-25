@@ -180,7 +180,7 @@ function DoubtBuddyContent() {
                                 ) : (
                                     <>
                                         <UploadCloud className="h-12 w-12 text-muted-ink" aria-hidden="true" />
-                                        <h2 className="mt-4 font-display text-3xl font-semibold text-foreground">Drop your math doubt here</h2>
+                                        <h2 className="mt-4 font-display text-3xl font-semibold text-foreground">Drop your Mathematics doubt here</h2>
                                         <p className="mt-2 max-w-xs text-muted-ink">Snap a photo of your school worksheet or handwritten notes.</p>
                                         <span className="app-primary mt-6 pointer-events-none">Choose a photo</span>
                                     </>

@@ -19,12 +19,12 @@ export async function seedSiteData() {
 
     const defaultHomeContent = {
         hero: {
-            title: "Class 11 & 12 maths, taught by Sindhu.",
-            subtitle: "Class 11 and 12 maths is the backbone of every competitive exam. Learn it properly in a small batch, with past papers, practice, tests and progress together in one app.",
+            title: "Class 11 & 12 Mathematics, taught by Sindhu.",
+            subtitle: "Class 11 and 12 Mathematics is the backbone of every competitive exam. Learn it properly in a small batch, with past papers, practice, tests and progress together in one app.",
             ctaText: "Join a batch",
             ctaLink: "/register",
             showBadge: true,
-            badgeText: "Class 11 · Class 12 · Maths"
+            badgeText: "Class 11 · Class 12 · Mathematics"
         },
         // Left empty: the homepage shows live counts (questions, textbooks) until real figures are entered.
         stats: [],

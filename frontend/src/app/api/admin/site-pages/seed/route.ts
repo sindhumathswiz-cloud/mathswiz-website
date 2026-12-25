@@ -49,7 +49,7 @@ export async function POST() {
                     },
                     testimonials: {
                         items: [
-                            { id: "1", name: "Aryan", role: "Class 12 Student", comment: "Best platform for maths preparation!", avatar: "/boy.png" }
+                            { id: "1", name: "Aryan", role: "Class 12 Student", comment: "Best platform for Mathematics preparation!", avatar: "/boy.png" }
                         ],
                         style: {
                             backgroundColor: "#f3f4f6"

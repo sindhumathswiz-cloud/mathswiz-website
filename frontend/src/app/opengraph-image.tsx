@@ -6,7 +6,7 @@ import { ImageResponse } from 'next/og';
  * The picture shown when a link to the site is shared on WhatsApp, Facebook or X: the home page's navy graph paper,
  * its headline and why these two years matter. Every page uses it unless it sets its own.
  */
-export const alt = "Sindhu's Mathswiz Classes: Class 11 and 12 maths, the backbone of every competitive exam";
+export const alt = "Sindhu's Mathswiz Classes: Class 11 and 12 Mathematics, the backbone of every competitive exam";
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -28,14 +28,14 @@ export default async function OpenGraphImage() {
           {logo && <img src={logo} width={72} height={72} style={{ borderRadius: 16, backgroundColor: 'white' }} alt="" />}
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontSize: 34, letterSpacing: -0.5 }}>Sindhu&apos;s Mathswiz Classes</span>
-            <span style={{ fontSize: 20, color: '#fcd34d', letterSpacing: 4, textTransform: 'uppercase', marginTop: 4 }}>Class 11 · Class 12 · Maths</span>
+            <span style={{ fontSize: 20, color: '#fcd34d', letterSpacing: 4, textTransform: 'uppercase', marginTop: 4 }}>Class 11 · Class 12 · Mathematics</span>
           </div>
         </div>
         <span style={{ fontSize: 24, color: '#cbd5e1', marginTop: 8 }}>sindhusmathswizclasses.com</span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={{ fontSize: 76, lineHeight: 1.05, letterSpacing: -2 }}>Class 11 &amp; 12 maths,</span>
+          <span style={{ fontSize: 76, lineHeight: 1.05, letterSpacing: -2 }}>Class 11 &amp; 12 Mathematics,</span>
           <span style={{ fontSize: 76, lineHeight: 1.05, letterSpacing: -2, color: '#fcd34d' }}>taught by Sindhu.</span>
         </div>
 

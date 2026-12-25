@@ -88,7 +88,7 @@ describe("POST /api/auth/register", () => {
     }));
 
     expect(response.status).toBe(201);
-    expect(lead.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ courseInterest: "Class 11 Maths · Yearly ₹9,999" }) }));
+    expect(lead.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ courseInterest: "Class 11 Mathematics · Yearly ₹9,999" }) }));
     expect(user.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.not.objectContaining({ subscription: "PREMIUM" }) }));
   });
 });

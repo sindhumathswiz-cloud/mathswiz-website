@@ -7,14 +7,13 @@ import { Menu, X } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
 
 /**
- * The public site's navbar: the logo and name, the five places a visitor goes, Log in and Join a batch. It is a cut
+ * The public site's navbar: the logo and name, the four places a visitor goes, Log in and Join a batch. It is a cut
  * paper sheet (styles in app/public-site.css, under .hm). The student, teacher, parent and admin areas carry their own
  * shells, so it hides itself there.
  */
 
 export const PUBLIC_NAV = [
     { label: 'Batches', href: '/#batches' },
-    { label: 'Courses', href: '/exams' },
     { label: 'Fees', href: '/pricing' },
     { label: 'Free preview', href: '/free-preview' },
     { label: 'Resources', href: '/resources' },

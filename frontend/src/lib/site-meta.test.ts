@@ -20,7 +20,7 @@ describe('site metadata', () => {
   it('gives each public page its own title, description and canonical address', () => {
     expect(pageMetadata('/pricing')).toMatchObject({ title: 'Fees and plans', alternates: { canonical: '/pricing' }, openGraph: { url: '/pricing' } });
     // The home page's title is not run through the "%s | site name" template.
-    expect(pageMetadata('/').title).toEqual({ absolute: "Sindhu's Mathswiz Classes: Class 11 & 12 Maths, the backbone of every exam" });
+    expect(pageMetadata('/').title).toEqual({ absolute: "Sindhu's Mathswiz Classes: Class 11 & 12 Mathematics, the backbone of every exam" });
     expect(() => pageMetadata('/nowhere')).toThrow();
   });
 

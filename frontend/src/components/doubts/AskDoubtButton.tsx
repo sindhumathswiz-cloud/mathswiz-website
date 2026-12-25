@@ -53,7 +53,7 @@ export default function AskDoubtButton({ questionId, className = '' }: { questio
             <div className="mb-3 flex items-start justify-between gap-4">
               <div>
                 <h2 id={titleId} className="font-display text-2xl font-semibold text-foreground">Ask a doubt</h2>
-                <p className="mt-1 text-sm text-muted-ink">{questionId ? 'About this question.' : 'About anything in maths.'} You&apos;ll see your teacher&apos;s reply on <Link href="/student/doubts" className="font-bold text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">My Doubts</Link>.</p>
+                <p className="mt-1 text-sm text-muted-ink">{questionId ? 'About this question.' : 'About anything in Mathematics.'} You&apos;ll see your teacher&apos;s reply on <Link href="/student/doubts" className="font-bold text-brand underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">My Doubts</Link>.</p>
               </div>
               <button type="button" onClick={close} aria-label="Close" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-ink transition-colors duration-[var(--dur-micro)] hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-border-subtle"><X className="h-5 w-5" aria-hidden="true" /></button>
             </div>

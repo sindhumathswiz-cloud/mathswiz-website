@@ -155,6 +155,8 @@ html, body { overflow-x: clip; }
 /* ---------- Hero ---------- */
 .hm-hero { padding-block: var(--space-2xl) var(--space-3xl); min-height: calc(100svh - 86px); display: grid; align-items: center; }
 .hm-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-3xl); align-items: center; }
+/* Keeps "taught by Sindhu." on one line beside the card. */
+@media (min-width: 60.01rem) { .hm .hm-hero h1 { font-size: min(var(--text-display), 5vw); } }
 .hm-hero__text { display: grid; gap: var(--space-lg); justify-items: start; }
 .hm-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); }
 .hm-hero__aside { font-size: var(--text-sm); color: var(--color-muted); display: grid; gap: var(--space-2xs); }

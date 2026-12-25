@@ -102,8 +102,8 @@ export default function GlobalMathToolbar({ className = '' }: GlobalMathToolbarP
                     value={query}
                     onChange={e => { setQuery(e.target.value); setOpen(true); }}
                     onFocus={() => query && setOpen(true)}
-                    placeholder="Search math symbols (e.g. alpha, frac…)"
-                    aria-label="Search math symbols to copy as LaTeX"
+                    placeholder="Search mathematical symbols (e.g. alpha, frac…)"
+                    aria-label="Search mathematical symbols to copy as LaTeX"
                     className="bg-transparent text-sm text-foreground placeholder:text-muted-ink outline-none w-full min-w-0 sm:w-44 md:w-64"
                 />
                 {copied && (

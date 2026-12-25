@@ -730,7 +730,7 @@ export default function BulkImportStudio() {
                     'Question Text': 'Find $x$ in $2x + 5 = 15$.',
                     'Option A': '5', 'Option B': '10', 'Option C': '15', 'Option D': '20',
                     'Correct Answer': 'A', 'Detailed Solution': '$2x=10 \\implies x=5$',
-                    'Difficulty': 'EASY', 'Subject': 'Math', 'Topic': 'Algebra', 'Tags': 'Linear'
+                    'Difficulty': 'EASY', 'Subject': 'Mathematics', 'Topic': 'Algebra', 'Tags': 'Linear'
                 },
                 {
                     'Question Type': 'ASSERTION_REASONING',
@@ -740,7 +740,7 @@ export default function BulkImportStudio() {
                     'Option C': 'A is true but R is false',
                     'Option D': 'A is false but R is true',
                     'Correct Answer': 'D', 'Detailed Solution': '2 is an even prime.',
-                    'Difficulty': 'MEDIUM', 'Subject': 'Math', 'Topic': 'Numbers', 'Tags': 'Logic'
+                    'Difficulty': 'MEDIUM', 'Subject': 'Mathematics', 'Topic': 'Numbers', 'Tags': 'Logic'
                 }
             ];
         } else if (type === 'SUBJECTIVE') {
@@ -751,7 +751,7 @@ export default function BulkImportStudio() {
                     'Question Text': 'Define Continuity.',
                     'Expected Answer': 'Limit equals function value.',
                     'Detailed Solution': '$\\lim_{x \\to a} f(x) = f(a)$',
-                    'Difficulty': 'EASY', 'Subject': 'Math', 'Topic': 'Calculus', 'Tags': 'Limits'
+                    'Difficulty': 'EASY', 'Subject': 'Mathematics', 'Topic': 'Calculus', 'Tags': 'Limits'
                 }
             ];
         } else if (type === 'CASE_STUDY') {

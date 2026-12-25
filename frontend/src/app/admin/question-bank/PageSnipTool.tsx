@@ -123,7 +123,7 @@ export default function PageSnipTool({
         <button type="button" onClick={() => goToPage(page + 1)} className="rounded-lg border border-gray-200 p-1.5 text-gray-500 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:opacity-80">
           <ChevronRight className="h-4 w-4" />
         </button>
-        <span className="text-xs text-gray-400">Drag a box over the text/math to snip, then extract it.</span>
+        <span className="text-xs text-gray-400">Drag a box over the text or formula to snip, then extract it.</span>
       </div>
 
       <div

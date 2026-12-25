@@ -69,7 +69,7 @@ export default function PerformanceClient({
         attempt.responses.forEach((r: any) => {
             const tags = Array.isArray(r.question?.tags) && r.question.tags.length > 0 
                 ? r.question.tags 
-                : ['General Math'];
+                : ['Mathematics'];
                 
             tags.forEach((tag: string) => {
                 if (!topicStats[tag]) topicStats[tag] = { total: 0, correct: 0 };

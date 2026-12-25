@@ -28,7 +28,7 @@ export async function POST(req: Request) {
         }
         const { firstName, lastName, mobileNumber, phone, password, role, class: studentClass, subjectExpertise, childName, childMobile, selectedPlan, paymentMethod } = parsed.data;
         if (role === "STUDENT" && selectedPlan !== "FREE" && !["Class 11", "Class 12"].includes(studentClass || "")) {
-            return NextResponse.json({ message: "Paid Maths plans are available for Class 11 or Class 12 students." }, { status: 400 });
+            return NextResponse.json({ message: "Paid Mathematics plans are available for Class 11 or Class 12 students." }, { status: 400 });
         }
 
         const existingUser = await prisma.user.findUnique({ where: { mobileNumber } });
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
                     name: `${firstName} ${lastName}`.trim(),
                     phone: mobileNumber,
                     source: "Website plan registration",
-                    courseInterest: `${studentClass} Maths · ${selectedPlan === "MONTHLY" ? "Monthly ₹999" : "Yearly ₹9,999"}`,
+                    courseInterest: `${studentClass} Mathematics · ${selectedPlan === "MONTHLY" ? "Monthly ₹999" : "Yearly ₹9,999"}`,
                     notes: `Preferred payment method: ${paymentMethod || "not selected"}. Account ID: ${user.id}. Payment confirmation required before activating full access.`,
                 }
             }).catch((leadError) => console.error("Could not record plan enquiry", leadError));

@@ -62,7 +62,7 @@ export default function MathToolbar({ onInsert, isOpen, onToggle }: MathToolbarP
             >
                 <div className="flex items-center gap-2">
                     <Sigma className="w-4 h-4 text-indigo-400" />
-                    <span className="text-sm font-semibold text-slate-200">Math Editor Toolbar</span>
+                    <span className="text-sm font-semibold text-slate-200">Mathematics Editor Toolbar</span>
                 </div>
                 {isOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
             </button>

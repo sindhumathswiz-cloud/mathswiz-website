@@ -13,7 +13,7 @@ import { mergeText, type PageText } from '@/lib/site-text';
  * at once. It closes the home page, on a torn ink sheet (styles: app/public-site.css).
  */
 
-const WHATSAPP_HELLO = "Hello Sindhu, I'd like to know about your Class 11 / 12 maths classes.";
+const WHATSAPP_HELLO = "Hello Sindhu, I'd like to know about your Class 11 / 12 Mathematics classes.";
 
 type Fields = Record<string, string>;
 const EMPTY: Fields = { name: '', phone: '', email: '', role: 'Student', studentClass: '', wants: 'Joining a batch', message: '', website: '' };
@@ -82,7 +82,7 @@ export default function EnquirySection({ text = mergeText('home', null), contact
                 </li>
               )}
               <li>
-                <a href={`mailto:${contact.email}?subject=${encodeURIComponent('Maths classes enquiry')}`} className="hm-contact">
+                <a href={`mailto:${contact.email}?subject=${encodeURIComponent('Mathematics classes enquiry')}`} className="hm-contact">
                   <span className="hm-contact__icon hm-contact__icon--sugar"><Mail aria-hidden /></span>
                   <span><b>Email</b><span>{contact.email}</span></span>
                 </a>
