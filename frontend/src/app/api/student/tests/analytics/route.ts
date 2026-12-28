@@ -12,15 +12,17 @@ export async function GET(req: Request) {
         const testId = searchParams.get('testId');
         if (!testId) return NextResponse.json({ error: "testId is required" }, { status: 400 });
 
+        // A finished attempt is SUBMITTED or AUTO_SUBMITTED; no attempt is ever stored as "COMPLETED".
+        const FINISHED = { in: ["SUBMITTED", "AUTO_SUBMITTED"] };
         const ownAttempt = await prisma.testAttempt.findFirst({
-            where: { testId, userId: session.user.id, status: "COMPLETED" },
+            where: { testId, userId: session.user.id, status: FINISHED },
             select: { id: true },
         });
         if (!ownAttempt) return NextResponse.json({ error: "You do not have access to analytics for this test" }, { status: 403 });
 
         // Retrieve all attempts for this test
         const attempts = await prisma.testAttempt.findMany({
-            where: { testId, status: "COMPLETED" },
+            where: { testId, status: FINISHED },
             select: { totalScore: true }
         });
 
