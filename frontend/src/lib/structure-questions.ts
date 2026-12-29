@@ -66,6 +66,7 @@ Return ONLY a JSON object: { "questions": [ { "type", "difficulty", "content", "
 - Use the question number printed before a "Sol."/"Detailed Solution"/marking-scheme block only to MATCH it to its question (see next bullet) — never carry that number into any field's text.
 - Attach a "Sol."/"Detailed Solution"/marking-scheme block to ITS question's explanation. If a solution appears in a DIFFERENT section or page from its question, use the question number printed before the solution to match them together. Do NOT create a separate question entry for the solution — it belongs to the matching question's explanation.
 - Multiple choice answer keys (e.g. "Ans: 1. (B) 2. (C)") are NOT questions — they belong in the correctAnswer field of their matched question.
+- The text may hold several pages, each starting with a line "=== PAGE N ===". These lines only mark where a page begins: never copy them into any field. A question, passage or solution that runs across one of these lines is still ONE question.
 
 ### INPUT TEXT
 ${rawText}

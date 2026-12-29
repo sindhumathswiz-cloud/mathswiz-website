@@ -89,9 +89,11 @@ describe('POST /api/admin/books/[id]/ingestions/[runId]/extract-questions', () =
     getPageRawText
       .mockResolvedValueOnce({ provider: 'NATIVE_TEXT', rawText: 'page one text', ocrConfidence: null })
       .mockResolvedValueOnce({ provider: 'MATHPIX_OCR', rawText: 'page two text', ocrConfidence: 0.9 });
-    structurePageQuestions
-      .mockResolvedValueOnce([{ question: { questionContent: 'Q1', type: 'SUBJECTIVE', difficulty: 'EASY', options: [], correctAnswer: '', explanation: 'sol', tags: [], topic: 'Integration by parts basics', method: 'Integration by parts', printedNumber: '', explanationType: 'FULL' }, contentHash: 'hash-1', qaIssues: [] }])
-      .mockResolvedValueOnce([{ question: { questionContent: 'Q2', type: 'INTEGER', difficulty: 'HARD', options: [], correctAnswer: '5', explanation: '', tags: [], topic: '', method: '', printedNumber: '', explanationType: 'NONE' }, contentHash: 'hash-2', qaIssues: [{ severity: 'error', code: 'X', message: 'bad' }] }]);
+    // Both pages go to the AI in one call.
+    structurePageQuestions.mockResolvedValueOnce([
+      { question: { questionContent: 'Q1', type: 'SUBJECTIVE', difficulty: 'EASY', options: [], correctAnswer: '', explanation: 'sol', tags: [], topic: 'Integration by parts basics', method: 'Integration by parts', printedNumber: '', explanationType: 'FULL' }, contentHash: 'hash-1', qaIssues: [] },
+      { question: { questionContent: 'Q2', type: 'INTEGER', difficulty: 'HARD', options: [], correctAnswer: '5', explanation: '', tags: [], topic: '', method: '', printedNumber: '', explanationType: 'NONE' }, contentHash: 'hash-2', qaIssues: [{ severity: 'error', code: 'X', message: 'bad' }] },
+    ]);
     // hash-2 already exists as an APPROVED question elsewhere -> duplicate, not saved.
     question.findMany.mockImplementation(async ({ where }: { where: { contentHash?: { in: string[] } } }) => (
       where.contentHash?.in.includes('hash-2') ? [{ contentHash: 'hash-2' }] : []
@@ -102,6 +104,8 @@ describe('POST /api/admin/books/[id]/ingestions/[runId]/extract-questions', () =
     const data = await response.json();
 
     expect(response.status).toBe(200);
+    expect(structurePageQuestions).toHaveBeenCalledTimes(1);
+    expect(structurePageQuestions).toHaveBeenCalledWith('=== PAGE 1 ===\npage one text\n\n=== PAGE 2 ===\npage two text', { distrustEmpty: false });
     expect(question.create).toHaveBeenCalledTimes(1);
     expect(question.create).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({
@@ -298,6 +302,28 @@ describe('POST /api/admin/books/[id]/ingestions/[runId]/extract-questions', () =
     expect(bookIngestionRun.update).toHaveBeenCalledWith({ where: { id: 'run-1' }, data: { providerConfig: { pastPaper: { exam: 'JEE Main', year: 2025, session: '22 Jan Shift 1' } } } });
   });
 
+  it('reads a neatly numbered official paper with patterns, without calling the AI', async () => {
+    documentPage.findMany.mockResolvedValue([
+      { id: 'page-1', pageNumber: 1, nativeText: 'text', pageImagePath: '/p1.png', processedImagePath: null, layoutData: null },
+      { id: 'page-2', pageNumber: 2, nativeText: 'text', pageImagePath: '/p2.png', processedImagePath: null, layoutData: null },
+    ]);
+    getPageRawText
+      .mockResolvedValueOnce({ provider: 'MATHPIX_OCR', rawText: '1. The value of $\\sin 30^\\circ$ is\n(a) $0$ (b) $\\frac{1}{2}$ (c) $1$ (d) $2$', ocrConfidence: 0.9 })
+      .mockResolvedValueOnce({ provider: 'MATHPIX_OCR', rawText: '2. Find the derivative of $x^3$ with respect to $x$.', ocrConfidence: 0.9 });
+
+    const { POST } = await import('./route');
+    await POST(post({ startPage: 1, batchSize: 5, pastPaper: { exam: 'JEE Main', year: 2025, session: '22 Jan Shift 1' } }), { params });
+
+    expect(structurePageQuestions).not.toHaveBeenCalled();
+    expect(question.create).toHaveBeenCalledTimes(2);
+    expect(question.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ content: 'The value of $\\sin 30^\\circ$ is', options: ['$0$', '$\\frac{1}{2}$', '$1$', '$2$'], type: 'SINGLE_CHOICE', correctAnswer: null, printedNumber: '1', sourcePageStart: 1 }),
+    }));
+    expect(question.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ content: 'Find the derivative of $x^3$ with respect to $x$.', printedNumber: '2', sourcePageStart: 2 }),
+    }));
+  });
+
   it('ignores a past-paper setting that names no known exam', async () => {
     documentPage.findMany.mockResolvedValue([
       { id: 'page-1', pageNumber: 1, nativeText: 'text', pageImagePath: '/p1.png', processedImagePath: null, layoutData: null },
@@ -384,7 +410,7 @@ describe('POST /api/admin/books/[id]/ingestions/[runId]/extract-questions', () =
   });
 
   describe('case-study page stitching', () => {
-    it('holds a passage-only page and stitches it onto the next page to save one combined question', async () => {
+    it('reads a passage and its questions on the next page in the one batch call, and saves one question across both pages', async () => {
       documentPage.findMany.mockResolvedValue([
         { id: 'page-24', pageNumber: 24, nativeText: null, pageImagePath: '/p24.png', processedImagePath: null, layoutData: { requiresVisionSegmentation: true } },
         { id: 'page-25', pageNumber: 25, nativeText: null, pageImagePath: '/p25.png', processedImagePath: null, layoutData: { requiresVisionSegmentation: true } },
@@ -392,23 +418,24 @@ describe('POST /api/admin/books/[id]/ingestions/[runId]/extract-questions', () =
       getPageRawText
         .mockResolvedValueOnce({ provider: 'MATHPIX_OCR', rawText: CASE_STUDY_PASSAGE, ocrConfidence: 0.9 })
         .mockResolvedValueOnce({ provider: 'MATHPIX_OCR', rawText: CASE_STUDY_SUBQUESTIONS, ocrConfidence: 0.92 });
-      structurePageQuestions
-        .mockResolvedValueOnce([]) // page 24 alone: nothing to segment yet -> fragment
-        .mockResolvedValueOnce([{ question: { questionContent: `${CASE_STUDY_PASSAGE}\n\n${CASE_STUDY_SUBQUESTIONS}`, type: 'CASE_STUDY', difficulty: 'MEDIUM', options: [], correctAnswer: '', explanation: 'combined solution', tags: [], topic: 'Relations and Functions', method: '', printedNumber: '', explanationType: 'FULL' }, contentHash: 'hash-cs', qaIssues: [] }]);
+      structurePageQuestions.mockResolvedValueOnce([{ question: { questionContent: `${CASE_STUDY_PASSAGE}\n\n${CASE_STUDY_SUBQUESTIONS}`, type: 'CASE_STUDY', difficulty: 'MEDIUM', options: [], correctAnswer: '', explanation: 'combined solution', tags: [], topic: 'Relations and Functions', method: '', printedNumber: '', explanationType: 'FULL' }, contentHash: 'hash-cs', qaIssues: [] }]);
 
       const { POST } = await import('./route');
       const response = (await POST(post({ startPage: 24, batchSize: 5 }), { params })) as Response;
       const data = await response.json();
 
       expect(response.status).toBe(200);
-      // structurePageQuestions' second call must have seen page 24's passage prepended.
-      expect(structurePageQuestions).toHaveBeenNthCalledWith(2, `${CASE_STUDY_PASSAGE}\n\n${CASE_STUDY_SUBQUESTIONS}`, { distrustEmpty: false });
+      expect(structurePageQuestions).toHaveBeenCalledTimes(1);
       expect(question.create).toHaveBeenCalledTimes(1);
       expect(question.create).toHaveBeenCalledWith(expect.objectContaining({
-        data: expect.objectContaining({ contentHash: 'hash-cs', sourcePageStart: 24, sourcePageEnd: 25 }),
+        data: expect.objectContaining({
+          contentHash: 'hash-cs', sourcePageStart: 24, sourcePageEnd: 25,
+          originalRawText: `${CASE_STUDY_PASSAGE}\n\n${CASE_STUDY_SUBQUESTIONS}`,
+          sourceLocator: expect.objectContaining({ documentPageIds: ['page-24', 'page-25'] }),
+        }),
       }));
-      expect(documentPage.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'page-24' }, data: expect.objectContaining({ status: 'COMPLETED', detectedQuestions: 0 }) }));
-      expect(documentPage.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'page-25' }, data: expect.objectContaining({ status: 'COMPLETED', detectedQuestions: 1 }) }));
+      expect(documentPage.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'page-24' }, data: expect.objectContaining({ status: 'COMPLETED', detectedQuestions: 1 }) }));
+      expect(documentPage.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'page-25' }, data: expect.objectContaining({ status: 'COMPLETED', detectedQuestions: 0 }) }));
       expect(data.batch.saved).toBe(1);
       // The fragment resolved within this batch -> nothing left pending.
       expect(bookIngestionRun.update).toHaveBeenLastCalledWith(expect.objectContaining({
@@ -437,21 +464,21 @@ describe('POST /api/admin/books/[id]/ingestions/[runId]/extract-questions', () =
     });
 
     it('saves a held passage with the run straight away, so a request that dies mid-batch does not lose it', async () => {
+      // The passage is on the batch's last page, so its questions are on a page the batch call did not see.
       documentPage.findMany.mockResolvedValue([
+        { id: 'page-23', pageNumber: 23, nativeText: 'text', pageImagePath: '/p23.png', processedImagePath: null, layoutData: null },
         { id: 'page-24', pageNumber: 24, nativeText: null, pageImagePath: '/p24.png', processedImagePath: null, layoutData: { requiresVisionSegmentation: true } },
-        { id: 'page-25', pageNumber: 25, nativeText: null, pageImagePath: '/p25.png', processedImagePath: null, layoutData: { requiresVisionSegmentation: true } },
       ]);
-      getPageRawText.mockResolvedValueOnce({ provider: 'MATHPIX_OCR', rawText: CASE_STUDY_PASSAGE, ocrConfidence: 0.9 });
-      structurePageQuestions.mockResolvedValueOnce([]);
-      // The connection to the database drops while page 25 is being saved: the request fails before the batch ends.
-      // (Each Mathpix page is written twice: its read as soon as it is paid for, then its result. Page 24's two
-      // writes and page 25's read succeed; saving page 25's result fails.)
-      documentPage.update.mockResolvedValueOnce({}).mockResolvedValueOnce({}).mockResolvedValueOnce({}).mockRejectedValue(new Error('Connection terminated unexpectedly'));
-      getPageRawText.mockResolvedValueOnce({ provider: 'MATHPIX_OCR', rawText: CASE_STUDY_SUBQUESTIONS, ocrConfidence: 0.92 });
-      structurePageQuestions.mockResolvedValueOnce([]);
+      getPageRawText
+        .mockResolvedValueOnce({ provider: 'NATIVE_TEXT', rawText: 'Find x if 2x + 3 = 7.', ocrConfidence: null })
+        .mockResolvedValueOnce({ provider: 'MATHPIX_OCR', rawText: CASE_STUDY_PASSAGE, ocrConfidence: 0.9 });
+      structurePageQuestions.mockResolvedValueOnce([{ question: { questionContent: 'Find x if 2x + 3 = 7.', type: 'INTEGER', difficulty: 'EASY', options: [], correctAnswer: '', explanation: '', tags: [], topic: '', method: '', printedNumber: '', explanationType: 'NONE' }, contentHash: 'hash-23', qaIssues: [] }]);
+      // The connection to the database drops while page 24 is being saved: the request fails before the batch ends.
+      // (Page 24's Mathpix read is written as soon as it is paid for, then page 23's result; saving page 24's fails.)
+      documentPage.update.mockResolvedValueOnce({}).mockResolvedValueOnce({}).mockRejectedValue(new Error('Connection terminated unexpectedly'));
 
       const { POST } = await import('./route');
-      await expect(POST(post({ startPage: 24, batchSize: 5 }), { params })).rejects.toThrow('Connection terminated');
+      await expect(POST(post({ startPage: 23, batchSize: 5 }), { params })).rejects.toThrow('Connection terminated');
 
       expect(bookIngestionRun.update).toHaveBeenCalledWith(expect.objectContaining({
         data: { providerConfig: expect.objectContaining({ pendingCaseStudyFragment: expect.objectContaining({ startPage: 24, lastPage: 24, text: CASE_STUDY_PASSAGE }) }) },
@@ -644,9 +671,7 @@ describe('POST /api/admin/books/[id]/ingestions/[runId]/extract-questions', () =
       getPageRawText
         .mockResolvedValueOnce({ provider: 'MATHPIX_OCR', rawText: CASE_STUDY_PASSAGE, ocrConfidence: 0.9, diagramRegions: [{ x: 20, y: 20, width: 150, height: 150, type: 'chart' }], ocrImagePath: '/private/page-24.jpg' })
         .mockResolvedValueOnce({ provider: 'MATHPIX_OCR', rawText: CASE_STUDY_SUBQUESTIONS, ocrConfidence: 0.92, diagramRegions: [], ocrImagePath: '/private/page-25.jpg' });
-      structurePageQuestions
-        .mockResolvedValueOnce([])
-        .mockResolvedValueOnce([{ question: { questionContent: `${CASE_STUDY_PASSAGE}\n\n${CASE_STUDY_SUBQUESTIONS}`, type: 'CASE_STUDY', difficulty: 'MEDIUM', options: [], correctAnswer: '', explanation: 'combined solution', tags: [], topic: 'Relations and Functions', method: '', printedNumber: '', explanationType: 'FULL' }, contentHash: 'hash-cs-img', qaIssues: [] }]);
+      structurePageQuestions.mockResolvedValueOnce([{ question: { questionContent: `${CASE_STUDY_PASSAGE}\n\n${CASE_STUDY_SUBQUESTIONS}`, type: 'CASE_STUDY', difficulty: 'MEDIUM', options: [], correctAnswer: '', explanation: 'combined solution', tags: [], topic: 'Relations and Functions', method: '', printedNumber: '', explanationType: 'FULL' }, contentHash: 'hash-cs-img', qaIssues: [] }]);
       question.create.mockResolvedValue({ id: 'q-cs-1' });
 
       const { POST } = await import('./route');

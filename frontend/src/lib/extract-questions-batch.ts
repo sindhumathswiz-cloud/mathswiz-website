@@ -1,7 +1,9 @@
 import type { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { recordAuditLog } from '@/lib/audit-log';
-import { getPageRawText, structurePageQuestions } from '@/lib/extract-book-page';
+import { getPageRawText, structurePageQuestions, type PageRawText } from '@/lib/extract-book-page';
+import { assignToPages, combinePages, type GroupedQuestion, type PageText } from '@/lib/page-group';
+import { splitNumberedQuestions, toCanonical, toExtracted } from '@/lib/pattern-questions';
 import { textLayerUpdate as ocrTextLayerUpdate } from '@/lib/page-text-layer';
 import { startDraftClock } from '@/lib/draft-retention';
 import { isLikelyCaseStudyFragment } from '@/lib/case-study-fragment';
@@ -233,7 +235,7 @@ export async function runExtractQuestionsBatch({ bookId: id, runId, body, actorI
     return respond({ error: 'Render this book\'s pages before extracting questions' }, { status: 409 });
   }
 
-  const book = await prisma.book.findUnique({ where: { id }, select: { className: true, subject: true } });
+  const book = await prisma.book.findUnique({ where: { id }, select: { className: true, subject: true, title: true } });
   if (!book) return respond({ error: 'Book not found' }, { status: 404 });
 
   // Read every page from its rendered image (Mathpix) instead of the PDF's own text layer. For books whose text layer
@@ -455,6 +457,9 @@ export async function runExtractQuestionsBatch({ bookId: id, runId, body, actorI
   const savePendingFragment = (fragment: PendingCaseStudyFragment | null) =>
     prisma.bookIngestionRun.update({ where: { id: run.id }, data: { providerConfig: { ...runConfig, pendingCaseStudyFragment: fragment } as unknown as Prisma.InputJsonValue } });
 
+  // Every page is read first, then the batch's pages go to the AI together in one call rather than one call per page:
+  // Gemini's free tier allows about 20 calls a day. A page whose read failed keeps the error and fails on its own below.
+  const reads = new Map<string, PageRawText | Error>();
   for (const page of pages) {
     const layout = page.layoutData && typeof page.layoutData === 'object' && !Array.isArray(page.layoutData)
       ? (page.layoutData as { requiresVisionSegmentation?: boolean })
@@ -485,6 +490,42 @@ export async function runExtractQuestionsBatch({ bookId: id, runId, body, actorI
           data: { rawMarkdown: pageRaw.rawText, ocrProvider: 'MATHPIX_OCR', ocrConfidence: pageRaw.ocrConfidence, ...ocrTextLayerUpdate(pageRaw.textLayer) },
         });
       }
+      reads.set(page.id, pageRaw);
+    } catch (error) {
+      reads.set(page.id, error instanceof Error ? error : new Error('Question extraction failed'));
+    }
+  }
+
+  const readable: PageText[] = pages.flatMap((page) => {
+    const read = reads.get(page.id);
+    return read && !(read instanceof Error) && read.rawText.trim() ? [{ id: page.id, pageNumber: page.pageNumber, text: read.rawText }] : [];
+  });
+  let grouped: Map<number, GroupedQuestion[]> | null = null;
+  // Official papers and NCERT books are numbered neatly enough to read with patterns, with no AI call at all. The
+  // patterns give up (null) on anything less clean, and the AI reads it. A page that opens with more than a running
+  // header (the end of a question from the batch before) is left to the AI, which joins it to the page before.
+  const patternRead = (pastPaper || /\bNCERT\b/i.test(book.title ?? '')) && readable.length
+    ? splitNumberedQuestions(combinePages(readable), { maxPreambleChars: 80 })
+    : null;
+  if (patternRead) {
+    grouped = assignToPages(patternRead.map((q) => toExtracted(toCanonical(q))), readable);
+  } else if (readable.length > 1) {
+    try {
+      const distrust = readable.some((p) => Boolean(sectionForPage(confirmedChapters, p.pageNumber)));
+      grouped = assignToPages(await structurePageQuestions(combinePages(readable), { distrustEmpty: distrust }), readable);
+    } catch {
+      // A failed or cut-off batch reply: each page is then sent on its own below, as before.
+      grouped = null;
+    }
+  }
+  const lastGroupedPage = readable[readable.length - 1]?.pageNumber;
+  // Pages whose text is the end of a question that starts on the page before: already used, so never held as a fragment.
+  const runOnPages = new Set([...(grouped?.entries() ?? [])].flatMap(([pageNumber, list]) => list.filter((g) => g.endPage !== pageNumber).map((g) => g.endPage)));
+
+  for (const page of pages) {
+    try {
+      const pageRaw = reads.get(page.id);
+      if (!pageRaw || pageRaw instanceof Error) throw pageRaw ?? new Error('Question extraction failed');
 
       const stitching = pendingFragment && pendingFragment.lastPage + 1 === page.pageNumber;
       const textForStructuring = stitching ? `${pendingFragment!.text}\n\n${pageRaw.rawText}` : pageRaw.rawText;
@@ -510,8 +551,16 @@ export async function runExtractQuestionsBatch({ bookId: id, runId, body, actorI
       const distrustEmpty = Boolean(sectionForPage(confirmedChapters, page.pageNumber));
       if (distrustEmpty) distrustEmptyPages++;
 
-      const structured = await structurePageQuestions(textForStructuring, { distrustEmpty });
-      const stillFragment = chainLength < MAX_FRAGMENT_CHAIN_PAGES
+      // This page's share of the batch's one AI call. A page stitched onto a held fragment, or an empty one inside a
+      // question section, is sent on its own instead.
+      const fromGroup = stitching ? undefined : grouped?.get(page.pageNumber);
+      const groupResult = fromGroup && !(distrustEmpty && fromGroup.length === 0) ? fromGroup : null;
+      const structured = groupResult
+        ? groupResult.map((g) => g.extracted)
+        : await structurePageQuestions(textForStructuring, { distrustEmpty });
+      // The AI saw the pages after this one in the same call, so only the batch's last page can end mid-question.
+      const stillFragment = (!groupResult || (page.pageNumber === lastGroupedPage && !runOnPages.has(page.pageNumber)))
+        && chainLength < MAX_FRAGMENT_CHAIN_PAGES
         && (isLikelyCaseStudyFragment(textForStructuring, structured.map((s) => s.question))
           || isLikelyIncompletePage(textForStructuring, structured));
 
@@ -670,7 +719,12 @@ export async function runExtractQuestionsBatch({ bookId: id, runId, body, actorI
         // "Hint Available" itself (unlikely, but possible) shouldn't end up
         // listed twice.
         // A question whose text is not on its page was reworded or made up by the model: flag it for a person (lib/source-agreement).
-        const onPage = sourceAgreement(question.questionContent, textForStructuring);
+        // A question from the batch call that runs on to the next page is filed across both pages.
+        const runOnPage = groupResult && groupResult[index].endPage !== page.pageNumber
+          ? readable.find((p) => p.pageNumber === groupResult[index].endPage)
+          : undefined;
+        const questionSourceText = runOnPage ? `${textForStructuring}\n\n${runOnPage.text}` : textForStructuring;
+        const onPage = sourceAgreement(question.questionContent, questionSourceText);
         const notOnPage = onPage < SOURCE_AGREEMENT_THRESHOLD;
         const tags = Array.from(new Set([...(question.tags ?? []), ...(pastPaper ? ['PYQ', pastPaperLabel(pastPaper)] : []), ...deriveExplanationTags(question.explanationType), ...(notOnPage ? [NOT_ON_PAGE_TAG] : [])]));
         const created = await prisma.question.create({
@@ -693,15 +747,15 @@ export async function runExtractQuestionsBatch({ bookId: id, runId, body, actorI
             status: 'DRAFT',
             scope: 'PUBLIC',
             provenance: 'BOOK_SOURCED',
-            originalRawText: textForStructuring,
+            originalRawText: questionSourceText,
             createdById: actorId,
             bookId: id,
             bookChapterId,
             // The exercise too, when the confirmed manifest puts the start page in exactly one (lib/exercise-link).
             bookExerciseId: manifestChapter ? exerciseForPage(manifestChapter.exercises, sourcePageStart) : null,
             sourcePageStart,
-            sourcePageEnd,
-            sourceLocator: { ingestionRunId: run.id, documentPageIds: sourceDocumentPageIds, ocrProvider: pageRaw.provider } as Prisma.InputJsonValue,
+            sourcePageEnd: runOnPage?.pageNumber ?? sourcePageEnd,
+            sourceLocator: { ingestionRunId: run.id, documentPageIds: runOnPage ? [...sourceDocumentPageIds, runOnPage.id] : sourceDocumentPageIds, ocrProvider: pageRaw.provider } as Prisma.InputJsonValue,
             confidence,
             verificationStatus: severity === 'error' || notOnPage ? 'NEEDS_REVIEW' : 'STRUCTURALLY_VALID',
             reviewNotes: notOnPage ? notOnPageNote(onPage) : null,
