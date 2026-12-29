@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import {
     LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-    Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, BarChart, Bar, Cell
+    Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, BarChart, Bar, Cell, Legend
 } from 'recharts';
 import { TrendingUp, Target, Clock, Zap, BookOpen } from 'lucide-react';
 
@@ -42,6 +42,7 @@ export default function PerformanceAnalytics({ attempts }: PerformanceAnalyticsP
     const timelineData = [...trendAttempts].reverse().map((a, i) => ({
         index: i + 1,
         score: Math.round((a.totalScore / (a.test?.totalMarks || 100)) * 100),
+        accuracy: a.totalCorrect + a.totalIncorrect > 0 ? Math.round((a.totalCorrect / (a.totalCorrect + a.totalIncorrect)) * 100) : 0,
         date: new Date(a.endTime).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
     }));
 
@@ -107,7 +108,7 @@ export default function PerformanceAnalytics({ attempts }: PerformanceAnalyticsP
                 <section className={`${PANEL} p-5 sm:p-6`} aria-labelledby="score-progression">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <h3 id="score-progression" className="flex items-center gap-2 text-lg font-bold text-foreground">
-                            <TrendingUp className="h-5 w-5 text-muted-ink" aria-hidden="true" /> Score Progression
+                            <TrendingUp className="h-5 w-5 text-muted-ink" aria-hidden="true" /> Score &amp; accuracy
                         </h3>
                         <div className="dashboard-tabs" role="group" aria-label="Which tests">
                             {([
@@ -135,8 +136,10 @@ export default function PerformanceAnalytics({ attempts }: PerformanceAnalyticsP
                                     <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: 'var(--muted-ink)', fontSize: 12, fontWeight: 'bold' }} dy={10} />
                                     <YAxis domain={[0, 100]} hide />
                                     <Tooltip contentStyle={{ borderRadius: '16px', border: '1px solid var(--border-subtle)', background: 'var(--surface)', color: 'var(--foreground)', boxShadow: 'var(--shadow-card)' }} />
+                                    <Legend />
                                     <Area
                                         type="monotone"
+                                        name="Score %"
                                         dataKey="score"
                                         stroke="var(--brand)"
                                         strokeWidth={3}
@@ -145,6 +148,7 @@ export default function PerformanceAnalytics({ attempts }: PerformanceAnalyticsP
                                         dot={{ r: 4, fill: 'var(--brand)', strokeWidth: 2, stroke: 'var(--surface)' }}
                                         activeDot={{ r: 6, strokeWidth: 0 }}
                                     />
+                                    <Line type="monotone" name="Accuracy %" dataKey="accuracy" stroke="#10b981" strokeWidth={2} dot={false} />
                                 </AreaChart>
                             </ResponsiveContainer>
                         ) : (

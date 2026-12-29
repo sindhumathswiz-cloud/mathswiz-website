@@ -3,6 +3,9 @@ import prisma from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { masterySummary } from '@/lib/mastery-view';
+import { buildWeeklyEngagement } from '@/lib/teacher-dashboard-metrics';
+import { buildWeeklyLearningMinutes } from '@/lib/analytics/weekly-time';
+import { FINISHED_ATTEMPT_STATUSES } from '@/lib/analytics/attempt-status';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +34,8 @@ export async function GET(req: Request) {
 
   try {
     const weekAgo = new Date(Date.now() - WEEK_MS);
+    // ~7 weeks back so the weekly builders cover their full 6 Sunday-aligned weeks.
+    const sixWeekWindow = new Date(Date.now() - 50 * 24 * 60 * 60 * 1000);
 
     const [
       weeklyResponses,
@@ -42,6 +47,8 @@ export async function GET(req: Request) {
       allSubmittedAttempts,
       recentAttempts,
       enrollments,
+      sixWeekAttempts,
+      sixWeekTimeResponses,
     ] = await Promise.all([
       prisma.testResponse.findMany({
         where: { attempt: { userId: studentId, startTime: { gte: weekAgo } } },
@@ -75,6 +82,14 @@ export async function GET(req: Request) {
         select: { testId: true, totalScore: true, endTime: true, startTime: true },
       }),
       prisma.batchEnrollment.findMany({ where: { studentId, status: 'APPROVED' }, select: { batchId: true } }),
+      prisma.testAttempt.findMany({
+        where: { userId: studentId, status: { in: [...FINISHED_ATTEMPT_STATUSES] }, startTime: { gte: sixWeekWindow } },
+        select: { startTime: true, endTime: true, totalScore: true, test: { select: { totalMarks: true } } },
+      }),
+      prisma.testResponse.findMany({
+        where: { attempt: { userId: studentId, startTime: { gte: sixWeekWindow } } },
+        select: { timeSpent: true, attempt: { select: { startTime: true } } },
+      }),
     ]);
 
     const weeklyTimeSpentMinutes = Math.round(weeklyResponses.reduce((sum, r) => sum + r.timeSpent, 0) / 60);
@@ -154,10 +169,17 @@ export async function GET(req: Request) {
       date: new Date(a.endTime || a.startTime).toLocaleDateString('en-IN'),
     }));
 
+    const weeklyScoreTrend = buildWeeklyEngagement(sixWeekAttempts);
+    const weeklyTimeTrend = buildWeeklyLearningMinutes(
+      sixWeekTimeResponses.map((r) => ({ at: r.attempt.startTime, seconds: r.timeSpent })),
+    );
+
     return NextResponse.json({
       success: true,
       stats: {
         weeklyTimeSpentMinutes,
+        weeklyScoreTrend,
+        weeklyTimeTrend,
         completedThisWeek,
         strengths: secure.map((s) => s.topic),
         risks: needsSupport.map((s) => s.topic),

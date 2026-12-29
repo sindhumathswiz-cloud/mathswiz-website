@@ -22,6 +22,8 @@ import toast from 'react-hot-toast';
 import { signIn, useSession } from 'next-auth/react';
 
 import { PlatformOverview } from "@/components/admin/PlatformOverview";
+import AdminEngagementTrends from "@/components/analytics/AdminEngagementTrends";
+import AdminConversionFunnel from "@/components/analytics/AdminConversionFunnel";
 import { UserDirectoryTable } from "@/components/admin/UserDirectoryTable";
 import { QuestionBankStudio } from "@/components/admin/QuestionBankStudio";
 import QuestionBankStats from "@/components/admin/QuestionBankStats";
@@ -597,6 +599,8 @@ export default function AdminDashboardClient({
                     {activeTab === 'Lead CRM' && <div><LeadCRM leads={leads} /></div>}
                     {activeTab === 'Reports & Export' && (
                         <div className="space-y-10">
+                            <AdminEngagementTrends />
+                            <AdminConversionFunnel />
                             <ReportsExport stats={stats} users={users} leads={leads} payments={payments} />
                             <AdminReportingPanel />
                         </div>

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import MathRenderer from '@/components/MathRenderer';
 import QuestionFigures from '@/components/QuestionFigures';
+import TeacherAssignmentFunnel from '@/components/analytics/TeacherAssignmentFunnel';
+import TeacherItemAnalysis from '@/components/analytics/TeacherItemAnalysis';
 
 type Batch = { id: string; name: string };
 type TopicHeat = { topic: string; avgMastery: number; studentCount: number };
@@ -150,6 +152,11 @@ export default function TeacherHeatmapPage() {
           </section>
         </div>
       )}
+
+      <div className="mt-6 space-y-6">
+        <TeacherAssignmentFunnel />
+        <TeacherItemAnalysis />
+      </div>
     </div>
   );
 }

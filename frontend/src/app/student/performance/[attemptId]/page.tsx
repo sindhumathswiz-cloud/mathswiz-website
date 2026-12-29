@@ -28,6 +28,7 @@ import { isWrittenType } from '@/lib/exam-view';
 import { decodeImageRefs } from '@/lib/answer-images';
 import QuestionTrustBadge from '@/components/QuestionTrustBadge';
 import ExamQualityPanel from './ExamQualityPanel';
+import SectionTimingPanel from '@/components/analytics/SectionTimingPanel';
 import toast from 'react-hot-toast';
 import AskDoubtButton from '@/components/doubts/AskDoubtButton';
 import { MISTAKE_TYPES, tallyMistakes } from '@/lib/mistake-types';
@@ -215,6 +216,8 @@ export default function PerformanceAnalytics() {
                 )}
 
                 {examAnalysis && <ExamQualityPanel analysis={examAnalysis} />}
+
+                <SectionTimingPanel attemptId={String(attemptId)} />
 
                 {/* Behavioral & Time Analytics */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

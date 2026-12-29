@@ -6,6 +6,7 @@ import { linkStudentAction, unlinkStudentAction } from "@/actions/parentActions"
 import { toast } from "react-hot-toast";
 import { useSession } from 'next-auth/react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import ParentWeeklyTrend from '@/components/analytics/ParentWeeklyTrend';
 
 type ActionCard = { title: string; detail: string; tone: 'attention' | 'neutral' | 'success'; href: string };
 
@@ -28,6 +29,8 @@ type DashboardStats = {
     currentStreak: number;
     globalRank: number | null;
     recentScores: { test: string; score: number; avg: number; date: string }[];
+    weeklyScoreTrend?: { week: string; score: number }[];
+    weeklyTimeTrend?: { week: string; minutes: number }[];
 };
 
 /** One figure and its label, in tabular numerals: no icon tile, no card of its own. */
@@ -199,6 +202,8 @@ export default function ParentDashboardClient({ initialStudents = [] }: { initia
                                             <p className="text-sm text-muted-ink">No test attempts recorded yet.</p>
                                         )}
                                     </section>
+
+                                    {stats && <ParentWeeklyTrend scoreTrend={stats.weeklyScoreTrend} timeTrend={stats.weeklyTimeTrend} />}
 
                                     {/* Strengths & risks */}
                                     {stats && (stats.strengths.length > 0 || stats.risks.length > 0) && (
