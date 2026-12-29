@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Plus, FileText, Clock, BookOpen, Loader2, ChevronRight, Layers, Copy, Printer } from 'lucide-react';
+import { Plus, FileText, FileUp, Clock, BookOpen, Loader2, ChevronRight, Layers, Copy, Printer } from 'lucide-react';
 
 type TestSummary = {
   id: string;
@@ -86,9 +86,14 @@ export default function TeacherTestsLedger() {
           <h1 className="font-display text-3xl font-semibold text-foreground">Test & Exam Ledger</h1>
           <p className="mt-1 text-muted-ink">Manage all your assembled tests and assignments.</p>
         </div>
-        <Link href="/teacher/tests/create" className="app-primary">
-          <Plus className="h-4 w-4" aria-hidden /> Create New Test
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/teacher/tests/from-pdf" className="app-secondary">
+            <FileUp className="h-4 w-4" aria-hidden /> Test from a PDF
+          </Link>
+          <Link href="/teacher/tests/create" className="app-primary">
+            <Plus className="h-4 w-4" aria-hidden /> Create New Test
+          </Link>
+        </div>
       </header>
 
       {/* The ledger's four figures, read in one line rather than four decorated cards */}
