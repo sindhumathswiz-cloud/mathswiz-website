@@ -17,11 +17,9 @@ export async function GET(req: Request) {
   const testId = searchParams.get("testId");
   const minAttempts = Number(searchParams.get("minAttempts")) || 5;
 
-  const testWhere = testId
-    ? { id: testId }
-    : auth.user.role === "ADMIN"
-      ? {}
-      : { createdById: auth.user.id };
+  const ownScope = auth.user.role === "ADMIN" ? {} : { createdById: auth.user.id };
+  // testId must still obey the teacher's own-tests scope, or it becomes an IDOR.
+  const testWhere = testId ? { id: testId, ...ownScope } : ownScope;
 
   const tests = await prisma.test.findMany({ where: testWhere, select: { id: true } });
   const testIds = tests.map((t) => t.id);
