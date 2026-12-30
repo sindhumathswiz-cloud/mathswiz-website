@@ -97,7 +97,7 @@ export default function ParentDashboardClient({ initialStudents = [] }: { initia
 
     return (
         <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-2 border-foreground pb-6">
                 <div className="min-w-0">
                     <h1 className="font-display text-3xl font-semibold text-foreground">Parent Portal</h1>
                     <p className="mt-1 text-base text-muted-ink">How the students linked to {(session?.user as any)?.firstName || 'Guardian'}&apos;s account are getting on.</p>
@@ -209,14 +209,14 @@ export default function ParentDashboardClient({ initialStudents = [] }: { initia
                                     {stats && (stats.strengths.length > 0 || stats.risks.length > 0) && (
                                         <section>
                                             <h3 className="mb-3 text-sm font-bold text-muted-ink">Strengths &amp; risks</h3>
-                                            <ul className="flex flex-wrap gap-2">
+                                            <ul className="flex flex-wrap gap-x-5 gap-y-2">
                                                 {stats.strengths.map((topic) => (
-                                                    <li key={`s-${topic}`} className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+                                                    <li key={`s-${topic}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-800 dark:text-emerald-300">
                                                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> {topic}
                                                     </li>
                                                 ))}
                                                 {stats.risks.map((topic) => (
-                                                    <li key={`r-${topic}`} className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1.5 text-sm font-bold text-rose-800 dark:bg-rose-500/10 dark:text-rose-300">
+                                                    <li key={`r-${topic}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-rose-800 dark:text-rose-300">
                                                         <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" /> {topic}
                                                     </li>
                                                 ))}
