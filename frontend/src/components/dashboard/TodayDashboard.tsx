@@ -52,14 +52,14 @@ export function TodayDashboard({ role, title, description, metrics, priorities, 
 
     return (
         <section className="today-shell" aria-labelledby="today-heading">
-            <div className="today-hero">
+            <div className="today-hero today-hero--plain">
                 <div className="max-w-3xl">
-                    <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-slate-300 dark:text-muted-ink">
+                    <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-muted-ink">
                         <span>{role}</span>
                         <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4" aria-hidden="true" />{dateLabel}</span>
                     </p>
                     <h1 id="today-heading" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-                    <p className="mt-3 max-w-2xl text-base leading-7 text-slate-300 dark:text-muted-ink">{description}</p>
+                    <p className="mt-3 max-w-2xl text-base leading-7 text-muted-ink">{description}</p>
                 </div>
             </div>
 

@@ -27,7 +27,7 @@
   --dark-primary-ink: oklch(20% 0.014 255);
   --dark-muted-ink: oklch(74% 0.012 95);
   --dark-focus: oklch(74% 0.12 250);
-  --dark-shadow-card: 0 1px 2px oklch(0% 0 0 / 0.3), 0 12px 28px -14px oklch(0% 0 0 / 0.5);
+  --dark-shadow-card: 0 1px 2px oklch(0% 0 0 / 0.3);
   --print-paper: oklch(99.5% 0.005 95); /* the printed sheet: plain paper white, print only */
   --background: oklch(97% 0.012 95);
   --foreground: oklch(20% 0.014 255);
@@ -43,9 +43,9 @@
   --primary-ink: oklch(20% 0.014 255);
   --muted-ink: oklch(45% 0.014 255);
   --focus: oklch(50% 0.17 250);
-  --radius-card: 1.5rem;
-  --radius-control: 0.875rem;
-  --shadow-card: 0 1px 2px oklch(20% 0.014 255 / 0.06), 0 12px 28px -14px oklch(20% 0.014 255 / 0.22);
+  --radius-card: 0.75rem;
+  --radius-control: 0.5rem;
+  --shadow-card: 0 1px 2px oklch(20% 0.014 255 / 0.06);
   --dur-micro: 120ms;
   --dur-short: 220ms;
   --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
@@ -123,6 +123,10 @@
   --color-blue-900: oklch(31% 0.1 250);     --color-blue-950: oklch(24% 0.07 250);
 
   /* Three weights in running use: Nunito 500 and 700, and 800 wherever a screen asks for black or extra-bold. */
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
+
   --font-weight-extrabold: 800;
   --font-weight-black: 800;
 }
@@ -149,6 +153,7 @@ h1, h2 { font-family: var(--font-hm-display), ui-rounded, ui-sans-serif, sans-se
   .today-shell { @apply mb-8 space-y-5; }
   /* The day's summary: a sheet of ink with paper-coloured type, flat, no glow. */
   .today-hero { @apply relative overflow-hidden rounded-3xl bg-slate-900 p-7 text-[var(--background)] shadow-[var(--shadow-card)] sm:p-9 dark:bg-surface-muted dark:text-foreground; }
+  .today-hero--plain { @apply rounded-none border-b-2 border-foreground bg-transparent px-0 pt-1 pb-5 text-foreground shadow-none sm:px-0 sm:pt-1 sm:pb-6 dark:bg-transparent; }
   .today-hero-orb { @apply hidden; }
   /* The figures: one panel, the cells divided by hairlines (the gap shows the border colour). */
   .today-metrics { @apply grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-border-subtle bg-border-subtle sm:grid-cols-2 xl:grid-cols-4; }
