@@ -309,19 +309,19 @@ export const ReportsExport = ({ stats, users, leads, payments }: ReportsExportPr
 
                 {/* Right: Preview/Insights */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="today-hero">
+                    <div className="today-hero today-hero--plain">
                         <div>
-                            <div className="flex items-center gap-2 text-slate-300 mb-3">
+                            <div className="flex items-center gap-2 text-muted-ink mb-3">
                                 <BarChart3 className="w-5 h-5" aria-hidden="true" />
                                 <span className="text-sm font-bold">Intelligence preview</span>
                             </div>
                             <h3 className="font-display text-3xl font-black mb-2">{entity} Executive Summary</h3>
-                            <p className="text-slate-300 text-base leading-7 max-w-xl">Real counts from the currently loaded {entity.toLowerCase()} records (reporting period filter: {dateRange.toLowerCase()}, not yet applied server-side).</p>
+                            <p className="text-muted-ink text-base leading-7 max-w-xl">Real counts from the currently loaded {entity.toLowerCase()} records (reporting period filter: {dateRange.toLowerCase()}, not yet applied server-side).</p>
 
                             <div className="grid grid-cols-3 gap-6 mt-8">
                                 {summary.tiles.map((tile) => (
-                                    <div key={tile.label} className="border-t border-white/15 pt-3">
-                                        <p className="text-sm font-bold text-slate-300 mb-1">{tile.label}</p>
+                                    <div key={tile.label} className="border-t border-border-subtle pt-3">
+                                        <p className="text-sm font-bold text-muted-ink mb-1">{tile.label}</p>
                                         <p className="font-display text-2xl font-semibold tabular-nums">{tile.value}</p>
                                     </div>
                                 ))}

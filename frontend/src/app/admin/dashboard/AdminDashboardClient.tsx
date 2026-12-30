@@ -414,7 +414,7 @@ export default function AdminDashboardClient({
     return (
         <div className="min-h-full pb-12">
             <div className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
-                <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                <header className={`mb-6 flex flex-wrap items-end justify-between gap-4 ${visibleHeading ? 'border-b-2 border-foreground pb-6' : ''}`}>
                     {visibleHeading ? (
                         <div className="min-w-0">
                             {activeTab === 'Platform Overview' && <p className="text-sm font-bold text-muted-ink">{today}</p>}
