@@ -100,7 +100,7 @@ export default function ParentDashboardClient({ initialStudents = [] }: { initia
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-2 border-foreground pb-6">
                 <div className="min-w-0">
                     <h1 className="font-display text-3xl font-semibold text-foreground">Parent Portal</h1>
-                    <p className="mt-1 text-base text-muted-ink">How the students linked to {(session?.user as any)?.firstName || 'Guardian'}&apos;s account are getting on.</p>
+                    <p className="mt-1 text-base text-muted-ink">How the students linked to your account are getting on.</p>
                 </div>
                 <button type="button" onClick={() => setIsLinkModalOpen(true)} className="app-primary">
                     <Plus className="h-4 w-4" aria-hidden="true" /> Link Student
@@ -117,7 +117,7 @@ export default function ParentDashboardClient({ initialStudents = [] }: { initia
                     </button>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <div className="grid grid-cols-1 gap-6">
                     {students.map((student: any) => {
                         const chartData = student.testAttempts.map((att: any) => ({
                             date: new Date(att.endTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
@@ -154,7 +154,7 @@ export default function ParentDashboardClient({ initialStudents = [] }: { initia
                                 </dl>
 
                                 {stats && (
-                                    <dl className="grid grid-cols-2 divide-border-subtle border-b border-border-subtle sm:grid-cols-5 sm:divide-x">
+                                    <dl className="grid grid-cols-2 divide-border-subtle border-b border-border-subtle md:grid-cols-5 md:divide-x">
                                         <Figure label="This week" value={`${stats.weeklyTimeSpentMinutes}m`} />
                                         <Figure label="Completed" value={stats.completedThisWeek} />
                                         <Figure label="Streak" value={`${stats.currentStreak}d`} />
