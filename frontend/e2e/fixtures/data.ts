@@ -26,6 +26,14 @@ export const E2E_ADMIN = {
   lastName: "Admin",
 };
 
+// Linked to E2E_STUDENT by the seed, so the parent dashboard has a child to show.
+export const E2E_PARENT = {
+  mobileNumber: "9990000004",
+  password: "E2eParent!Pass1",
+  firstName: "E2E",
+  lastName: "Parent",
+};
+
 // Books the book-import spec creates are named with this prefix so the seed can clear them between runs.
 export const E2E_BOOK_PREFIX = "E2E ";
 export const E2E_READER_TAG = "E2E-Reader";

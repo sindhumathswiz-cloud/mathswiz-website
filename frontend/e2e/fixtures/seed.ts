@@ -20,6 +20,7 @@ import {
   E2E_TEACHER,
   E2E_STUDENT,
   E2E_ADMIN,
+  E2E_PARENT,
   E2E_BOOK_PREFIX,
   E2E_READER_TAG,
   E2E_BATCH_CODE,
@@ -53,7 +54,7 @@ export async function closeSeedConnections() {
   await pool.end();
 }
 
-async function upsertUser(fixture: { mobileNumber: string; password: string; firstName: string; lastName: string }, role: "TEACHER" | "STUDENT" | "ADMIN") {
+async function upsertUser(fixture: { mobileNumber: string; password: string; firstName: string; lastName: string }, role: "TEACHER" | "STUDENT" | "ADMIN" | "PARENT") {
   const hashed = await hash(fixture.password, 12);
   return prisma.user.upsert({
     where: { mobileNumber: fixture.mobileNumber },
@@ -148,6 +149,12 @@ export async function runSeed() {
   const teacher = await upsertUser(E2E_TEACHER, "TEACHER");
   const student = await upsertUser(E2E_STUDENT, "STUDENT");
   await upsertUser(E2E_ADMIN, "ADMIN");
+  const parent = await upsertUser(E2E_PARENT, "PARENT");
+  await prisma.parentLink.upsert({
+    where: { parentId_studentId: { parentId: parent.id, studentId: student.id } },
+    update: {},
+    create: { parentId: parent.id, studentId: student.id },
+  });
 
   const batch = await prisma.batch.upsert({
     where: { code: E2E_BATCH_CODE },

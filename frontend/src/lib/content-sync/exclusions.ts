@@ -5,7 +5,7 @@ import type { Exclusions } from './plan';
  * Must match e2e/fixtures/data.ts (a test checks they agree).
  */
 export const E2E_EXCLUSIONS: Exclusions = {
-  userMobiles: ['9990000001', '9990000002', '9990000003'],
+  userMobiles: ['9990000001', '9990000002', '9990000003', '9990000004'],
   idPrefix: 'e2e-',
   questionTag: 'E2E-Reader',
   bookTitlePrefix: 'E2E ',
