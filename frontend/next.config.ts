@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
     // silently truncates it at 10MB by default — raise that ceiling above
     // the app's own limit so large book PDFs aren't cut off mid-upload.
     proxyClientMaxBodySize: "260mb",
+    // The build pre-renders pages that read the database, and the database takes only 15 connections, shared with the
+    // live site still running during a deploy. The default (a worker per CPU, 8 pages at once each) ran out of them
+    // and failed deploys, so build with 2 workers rendering 2 pages each.
+    cpus: 2,
+    staticGenerationMaxConcurrency: 2,
   },
   // Public pages merged in the 2026-12 redesign: old addresses (bookmarks, search results, shared links) land on
   // the page that now carries their content.
